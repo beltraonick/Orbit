@@ -38,8 +38,9 @@ export function AppleBillingSection() {
     if (res.overview.access.interval) setInterval_(res.overview.access.interval)
     if (!res.overview.appleReady) return
     try {
-      await configurePurchases(res.overview.companyId)
-      setPlans(await loadApplePlans())
+      const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000))
+      await Promise.race([configurePurchases(res.overview.companyId), timeout])
+      setPlans(await Promise.race([loadApplePlans(), timeout]))
     } catch {
       setPlans([])
       setError(b('appleLoadError'))

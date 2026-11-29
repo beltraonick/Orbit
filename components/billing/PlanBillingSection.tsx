@@ -157,7 +157,7 @@ export function PlanBillingSection() {
           <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{b('managedByApple')}</div>
         )}
         {notice && <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{notice}</div>}
-        {!overview.stripeReady && <div className="rounded-input bg-amber/10 border border-amber/20 px-3 py-2 text-sm text-primary">{b('notSetUp')}</div>}
+        {!overview.stripeReady && !(access.provider === 'apple' && access.subscribed) && <div className="rounded-input bg-amber/10 border border-amber/20 px-3 py-2 text-sm text-primary">{b('notSetUp')}</div>}
         {error && <div className="rounded-input bg-danger/10 border border-danger/20 px-3 py-2 text-sm text-danger">{error}</div>}
 
         {!(access.provider === 'apple' && access.subscribed) && <>
