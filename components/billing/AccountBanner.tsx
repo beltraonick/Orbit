@@ -6,8 +6,8 @@ import { useIsNativeApp } from '@/lib/use-native-app'
 import type { AccessState } from '@/lib/billing'
 
 // Top-of-screen notice about the company's plan: trial ending, payment
-// failed, or trial over (team can't clock in). Inside the iOS app it never
-// shows prices or a way to pay — only that the account needs attention.
+// failed, or trial over. "Choose a plan" opens Settings → Plan & Billing,
+// which is Stripe on the website and Apple In-App Purchase in the iOS app.
 
 export function AccountBanner({
   role,
@@ -36,14 +36,13 @@ export function AccountBanner({
     text = b('bannerEmployee')
   } else if (blocked) {
     tone = 'red'
-    text = native ? b('bannerAttention') : b('bannerBlocked')
+    text = b('bannerBlocked')
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
   } else if (state === 'past_due') {
     tone = 'amber'
-    text = native ? b('bannerAttention') : b('bannerPastDue')
-    link = { href: '/admin/settings#plan', label: b('updateCardLink') }
+    text = native ? b('applePastDue') : b('bannerPastDue')
+    link = native ? null : { href: '/admin/settings#plan', label: b('updateCardLink') }
   } else if (state === 'trial' && !subscribed && trialDaysLeft != null && trialDaysLeft <= 9) {
-    if (native !== false) return null // trial reminders are a website thing
     tone = 'amber'
     text = b('bannerTrialEnding', trialDaysLeft)
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
@@ -55,7 +54,7 @@ export function AccountBanner({
   return (
     <div className={`mx-4 md:mx-8 mt-3 rounded-input border px-4 py-3 text-sm flex items-center justify-between gap-3 flex-wrap ${cls}`} role="status">
       <span>{text}</span>
-      {link && native === false && (
+      {link && native !== null && (
         <Link href={link.href} className="font-semibold underline whitespace-nowrap">{link.label}</Link>
       )}
     </div>

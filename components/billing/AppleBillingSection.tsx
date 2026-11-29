@@ -1,0 +1,232 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { useTranslation } from '@/lib/i18n/LocaleContext'
+import { PLANS, PLAN_ORDER, type BillingInterval, type PlanKey } from '@/lib/plans'
+import { getBillingOverview, syncAppleSubscription, type BillingOverview } from '@/app/actions/billing'
+import {
+  APPLE_MANAGE_SUBSCRIPTIONS_URL, buyApplePlan, configurePurchases, loadApplePlans, restoreApplePurchases,
+  type ApplePlanOption,
+} from '@/lib/apple-iap'
+
+// Settings → Plan & Billing inside the iOS app: plans are bought with Apple
+// In-App Purchase (App Store guideline 3.1.1). Prices shown are the App
+// Store's own, in the person's currency. Apple handles renewals, receipts
+// and cancelling; the server confirms every purchase with RevenueCat.
+
+const fill = (s: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), s)
+
+export function AppleBillingSection() {
+  const { t } = useTranslation()
+  const b = (key: string, vars: Record<string, string | number> = {}) => fill(t(`admin.billing.${key}`), vars)
+
+  const [overview, setOverview] = useState<BillingOverview | null>(null)
+  const [plans, setPlans] = useState<ApplePlanOption[] | null>(null)
+  const [interval, setInterval_] = useState<BillingInterval>('month')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const load = useCallback(async () => {
+    const res = await getBillingOverview()
+    if (res.error || !res.overview) { setError(res.error ?? ''); return }
+    setOverview(res.overview)
+    if (res.overview.access.interval) setInterval_(res.overview.access.interval)
+    if (!res.overview.appleReady) return
+    try {
+      await configurePurchases(res.overview.companyId)
+      setPlans(await loadApplePlans())
+    } catch {
+      setPlans([])
+      setError(b('appleLoadError'))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  if (!overview) {
+    return <Card><div className="h-16 bg-surface-elevated rounded-input animate-pulse" /></Card>
+  }
+
+  const { access } = overview
+  const live = access.subscribed && access.state !== 'canceled'
+  const paysOnWebsite = live && access.provider === 'stripe'
+
+  const statusBadge = {
+    trial: <Badge variant="blue">{b('statusTrial')}</Badge>,
+    active: <Badge variant="green">{b('statusActive')}</Badge>,
+    past_due: <Badge variant="amber">{b('statusPastDue')}</Badge>,
+    expired: <Badge variant="red">{b('statusExpired')}</Badge>,
+    canceled: <Badge variant="red">{b('statusCanceled')}</Badge>,
+  }[access.state]
+
+  async function confirmWithServer(): Promise<boolean> {
+    // RevenueCat can take a moment to see a brand-new purchase.
+    for (let i = 0; i < 4; i++) {
+      const res = await syncAppleSubscription()
+      if (res.overview) {
+        setOverview(res.overview)
+        if (res.overview.access.subscribed && res.overview.access.state !== 'canceled') return true
+      }
+      await new Promise(r => setTimeout(r, 2000))
+    }
+    return false
+  }
+
+  async function buy(option: ApplePlanOption) {
+    setError(''); setNotice('')
+    setBusy(`${option.plan}.${option.interval}`)
+    try {
+      const bought = await buyApplePlan(option)
+      if (!bought) return
+      setNotice((await confirmWithServer()) ? b('appleThanks') : b('applePending'))
+    } catch {
+      setError(b('applePurchaseError'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function restore() {
+    setError(''); setNotice('')
+    setBusy('restore')
+    try {
+      await restoreApplePurchases()
+      setNotice((await confirmWithServer()) ? b('appleRestored') : b('appleNothingToRestore'))
+    } catch {
+      setError(b('applePurchaseError'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const forInterval = (plans ?? []).filter(p => p.interval === interval)
+    .sort((x, y) => PLAN_ORDER.indexOf(x.plan) - PLAN_ORDER.indexOf(y.plan))
+
+  const planFeatures = (key: PlanKey) =>
+    key === 'crew' ? b('featuresCrew') : key === 'pro' ? b('featuresPro') : b('featuresBusiness')
+
+  return (
+    <Card>
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-0.5">{b('currentPlan')}</p>
+            <p className="text-base font-semibold text-primary">
+              {access.state === 'trial' && !access.subscribed ? `${b('statusTrial')} · Pro` : PLANS[access.planKey].name}
+              {live && access.interval && (
+                <span className="text-secondary font-normal"> · {access.interval === 'year' ? b('annual') : b('monthly')}</span>
+              )}
+            </p>
+          </div>
+          {statusBadge}
+        </div>
+
+        {access.unlimited && <p className="text-xs text-secondary">{b('unlimited')}</p>}
+        {access.state === 'trial' && access.trialDaysLeft != null && !access.subscribed && (
+          <p className="text-sm text-secondary">
+            {access.trialDaysLeft <= 1 ? b('trialLastDay') : b('trialDaysLeft', { n: access.trialDaysLeft })}
+          </p>
+        )}
+        {access.state === 'past_due' && <p className="text-sm text-amber">{b('applePastDue')}</p>}
+        {access.blocked && <p className="text-sm text-danger">{b('appleBlockedNote')}</p>}
+
+        <p className="text-xs text-secondary">
+          {overview.fieldTeamLimit != null
+            ? b('teamUsage', { used: overview.fieldTeamUsed, limit: overview.fieldTeamLimit })
+            : b('teamUsageUnlimited', { used: overview.fieldTeamUsed })}
+          {overview.adminLimit != null && <> · {b('adminUsage', { used: overview.adminsUsed, limit: overview.adminLimit })}</>}
+        </p>
+
+        {notice && <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{notice}</div>}
+        {error && <div className="rounded-input bg-danger/10 border border-danger/20 px-3 py-2 text-sm text-danger">{error}</div>}
+
+        {/* Paying through another channel, or nothing to sell here */}
+        {paysOnWebsite || access.unlimited ? (
+          <p className="text-sm text-secondary">{b('applePlanActive')}</p>
+        ) : !overview.appleReady ? (
+          <p className="text-sm text-secondary">{b('appleNotSetUp')}</p>
+        ) : (
+          <>
+            <div className="inline-flex rounded-input border border-[var(--border)] p-0.5 bg-surface-elevated">
+              {(['month', 'year'] as BillingInterval[]).map(iv => (
+                <button
+                  key={iv}
+                  type="button"
+                  onClick={() => setInterval_(iv)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${interval === iv ? 'bg-surface text-primary shadow-sm' : 'text-secondary'}`}
+                >
+                  {iv === 'month' ? b('monthly') : <>{b('annual')} <span className="text-green">· {b('annualSave')}</span></>}
+                </button>
+              ))}
+            </div>
+
+            {plans == null ? (
+              <div className="h-24 bg-surface-elevated rounded-input animate-pulse" />
+            ) : (
+              <div className="grid gap-3">
+                {forInterval.map(option => {
+                  const def = PLANS[option.plan]
+                  const isCurrent = live && access.provider === 'apple' && access.planKey === option.plan && access.interval === option.interval
+                  return (
+                    <div
+                      key={option.pkg.identifier}
+                      className={`rounded-input border p-4 space-y-2 ${def.popular ? 'border-brand/50' : 'border-[var(--border)]'}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-base font-semibold text-primary">
+                          {def.name}
+                          {def.popular && <span className="ml-2 text-xs font-semibold text-brand">{b('mostPopular')}</span>}
+                        </p>
+                        <p className="text-base font-semibold text-primary">
+                          {option.price}
+                          <span className="text-xs text-secondary font-normal">{option.interval === 'year' ? b('perYear') : b('perMonth')}</span>
+                        </p>
+                      </div>
+                      <p className="text-xs text-secondary">
+                        {b('fieldTeam', { n: def.fieldTeam })} · {def.admins == null ? b('adminsUnlimited') : def.admins === 1 ? b('adminsOne') : b('admins', { n: def.admins })}
+                      </p>
+                      <p className="text-xs text-secondary">{planFeatures(option.plan)}</p>
+                      <Button
+                        className="w-full"
+                        variant={isCurrent ? 'secondary' : 'primary'}
+                        onClick={() => buy(option)}
+                        loading={busy === `${option.plan}.${option.interval}`}
+                        disabled={isCurrent || !!busy}
+                      >
+                        {isCurrent ? b('current') : live ? b('switchTo', { plan: def.name }) : b('choose', { plan: def.name })}
+                      </Button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={restore} loading={busy === 'restore'} disabled={!!busy}>
+                {b('appleRestore')}
+              </Button>
+              <a
+                href={APPLE_MANAGE_SUBSCRIPTIONS_URL}
+                className="inline-flex items-center justify-center rounded-button border border-[var(--border)] bg-surface-elevated text-sm font-medium text-primary h-10 px-3"
+              >
+                {b('appleManage')}
+              </a>
+            </div>
+
+            {/* Required subscription disclosure (App Store guideline 3.1.2) */}
+            <p className="text-[11px] leading-relaxed text-tertiary">
+              {b('appleDisclosure')}{' '}
+              <a href="/terms" className="underline">{b('termsLink')}</a> · <a href="/privacy" className="underline">{b('privacyLink')}</a>
+            </p>
+          </>
+        )}
+      </div>
+    </Card>
+  )
+}

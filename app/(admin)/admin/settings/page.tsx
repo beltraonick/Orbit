@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase/client'
 import { DEFAULT_CLOCK_WINDOW, COMMON_TIMEZONES } from '@/lib/clock-window'
 import { getPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
 import { useIsNativeApp } from '@/lib/use-native-app'
+import { AppleBillingSection } from '@/components/billing/AppleBillingSection'
 
 const VERSION = '1.0.0'
 
@@ -639,11 +640,11 @@ export default function SettingsPage() {
         <p className="text-sm text-secondary mt-1">{t('admin.settings.subtitle')}</p>
       </div>
 
-      {/* Plan & Billing — not in the iOS app: no plan prices or plan purchase there (see lib/use-native-app.ts). */}
-      {native === false && (
+      {/* Plan & Billing — website: Stripe. iOS app: Apple In-App Purchase (App Store 3.1.1). */}
+      {native !== null && (
         <div id="plan">
           <Section title={t('admin.billing.title')}>
-            <PlanBillingSection />
+            {native ? <AppleBillingSection /> : <PlanBillingSection />}
           </Section>
         </div>
       )}

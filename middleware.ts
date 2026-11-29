@@ -19,6 +19,7 @@ const PUBLIC_API_PATHS = [
   '/api/version',        // Returns build ID for AppUpdater hot-reload detection
   '/api/auth/signed-out', // Only clears the session cookie and goes to /login
   '/api/billing/webhook', // Stripe → OrbitOps, verified by its signature
+  '/api/billing/revenuecat', // RevenueCat → OrbitOps, verified by its auth header
 ]
 
 export function middleware(request: NextRequest) {

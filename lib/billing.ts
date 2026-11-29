@@ -30,7 +30,11 @@ export interface CompanyAccess {
   interval: BillingInterval | null
   extraSeats: number
   unlimited: boolean
+  /** Who bills the subscription: Stripe (website) or Apple (in-app purchase). */
+  provider: BillingProvider | null
 }
+
+export type BillingProvider = 'stripe' | 'apple'
 
 interface CompanyBillingRow {
   subscription_status: string | null
@@ -40,13 +44,19 @@ interface CompanyBillingRow {
   extra_seats: number | null
   unlimited_override: boolean | null
   plan: { key: string } | { key: string }[] | null
+  billing_provider?: string | null
 }
 
 export function accessFromRow(row: CompanyBillingRow | null, now = Date.now()): CompanyAccess {
   const planRel = Array.isArray(row?.plan) ? row?.plan[0] : row?.plan
   const planKey = normalizePlanKey(planRel?.key) ?? 'pro'
   const unlimited = !!row?.unlimited_override
-  const subscribed = !!row?.stripe_subscription_id
+  const provider: BillingProvider | null =
+    row?.billing_provider === 'apple' ? 'apple' : row?.stripe_subscription_id ? 'stripe' : null
+  // An App Store subscription has no Stripe id: it counts as subscribed while
+  // Apple says it's active (or retrying a payment).
+  const subscribed = !!row?.stripe_subscription_id ||
+    (provider === 'apple' && (row?.subscription_status === 'active' || row?.subscription_status === 'past_due'))
   const trialEndsAt = row?.trial_ends_at ?? null
   const trialEndMs = trialEndsAt ? new Date(trialEndsAt).getTime() : null
   const status = row?.subscription_status ?? 'trialing'
@@ -73,6 +83,7 @@ export function accessFromRow(row: CompanyBillingRow | null, now = Date.now()): 
     interval: row?.billing_interval === 'year' ? 'year' : row?.billing_interval === 'month' ? 'month' : null,
     extraSeats: Math.max(0, row?.extra_seats ?? 0),
     unlimited,
+    provider,
   }
 }
 
@@ -85,13 +96,20 @@ export const COMPANY_BILLING_COLUMNS =
 const LEGACY_BILLING_COLUMNS =
   'subscription_status, trial_ends_at, stripe_subscription_id, unlimited_override, plan:plan_id(key)'
 
+// billing_provider comes from migration 056. Read on its own so a database
+// without it still works exactly as before (Stripe or no subscription).
+async function readBillingProvider(supabase: SupabaseClient, companyId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('companies').select('billing_provider').eq('id', companyId).maybeSingle()
+  if (error) return null
+  return (data as { billing_provider?: string | null } | null)?.billing_provider ?? null
+}
+
 export async function getCompanyAccess(supabase: SupabaseClient, companyId: string): Promise<CompanyAccess> {
-  const { data, error } = await supabase
-    .from('companies')
-    .select(COMPANY_BILLING_COLUMNS)
-    .eq('id', companyId)
-    .maybeSingle()
-  if (!error) return accessFromRow(data as CompanyBillingRow | null)
+  const [{ data, error }, billingProvider] = await Promise.all([
+    supabase.from('companies').select(COMPANY_BILLING_COLUMNS).eq('id', companyId).maybeSingle(),
+    readBillingProvider(supabase, companyId),
+  ])
+  if (!error) return accessFromRow(data ? { ...(data as CompanyBillingRow), billing_provider: billingProvider } : null)
 
   const legacy = await supabase
     .from('companies')
@@ -99,7 +117,7 @@ export async function getCompanyAccess(supabase: SupabaseClient, companyId: stri
     .eq('id', companyId)
     .maybeSingle()
   const row = legacy.data as Omit<CompanyBillingRow, 'billing_interval' | 'extra_seats'> | null
-  return accessFromRow(row ? { ...row, billing_interval: null, extra_seats: 0 } : null)
+  return accessFromRow(row ? { ...row, billing_interval: null, extra_seats: 0, billing_provider: billingProvider } : null)
 }
 
 export function accessHasFeature(access: CompanyAccess, feature: Feature): boolean {

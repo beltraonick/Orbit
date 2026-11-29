@@ -2,6 +2,7 @@ import 'server-only'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { isPlanKey, type PlanKey } from '@/lib/plans'
 import { SEAT_PRODUCT_ID, planProductId, type StripeSubscription } from '@/lib/stripe'
+import { writeCompanyBilling } from '@/lib/company-billing-write'
 
 // Copies a Stripe subscription onto its company row (status, plan, interval,
 // extra people, trial/period dates). Called by the webhook and right after
@@ -48,6 +49,7 @@ export async function syncCompanyFromSubscription(sub: StripeSubscription): Prom
   const updates: Record<string, unknown> = {
     stripe_customer_id: sub.customer,
     stripe_subscription_id: sub.id,
+    billing_provider: 'stripe',
     current_period_end: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
   }
 
@@ -68,6 +70,7 @@ export async function syncCompanyFromSubscription(sub: StripeSubscription): Prom
   if (interval === 'month' || interval === 'year') updates.billing_interval = interval
   updates.extra_seats = seatItem?.quantity ?? 0
 
-  await supabase.from('companies').update(updates).eq('id', companyId)
+  const { error } = await writeCompanyBilling(supabase, companyId, updates)
+  if (error) throw new Error(`Could not save the Stripe subscription: ${error}`)
   return { companyId }
 }

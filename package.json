@@ -12,6 +12,7 @@
     "@anthropic-ai/sdk": "^0.112.3",
     "@capacitor/core": "^6.2.0",
     "@react-pdf/renderer": "^4.5.1",
+    "@revenuecat/purchases-capacitor": "^9.2.2",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.0",
     "@types/bcryptjs": "^2.4.6",

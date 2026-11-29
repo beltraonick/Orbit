@@ -11,8 +11,8 @@ import {
   type BillingOverview,
 } from '@/app/actions/billing'
 
-// Settings → Plan & Billing. Website only: the Settings page doesn't render
-// this inside the iOS app (no prices or purchase there — App Store rules).
+// Settings → Plan & Billing on the website (Stripe). Inside the iOS app the
+// Settings page shows AppleBillingSection instead (Apple In-App Purchase).
 
 const fill = (s: string, vars: Record<string, string | number>) =>
   Object.entries(vars).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), s)
@@ -153,10 +153,14 @@ export function PlanBillingSection() {
           {overview.adminLimit != null && <> · {b('adminUsage', { used: overview.adminsUsed, limit: overview.adminLimit })}</>}
         </p>
 
+        {access.provider === 'apple' && access.subscribed && (
+          <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{b('managedByApple')}</div>
+        )}
         {notice && <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{notice}</div>}
         {!overview.stripeReady && <div className="rounded-input bg-amber/10 border border-amber/20 px-3 py-2 text-sm text-primary">{b('notSetUp')}</div>}
         {error && <div className="rounded-input bg-danger/10 border border-danger/20 px-3 py-2 text-sm text-danger">{error}</div>}
 
+        {!(access.provider === 'apple' && access.subscribed) && <>
         {/* Monthly / annual */}
         <div className="inline-flex rounded-input border border-[var(--border)] p-0.5 bg-surface-elevated">
           {(['month', 'year'] as BillingInterval[]).map(iv => (
@@ -250,6 +254,7 @@ export function PlanBillingSection() {
             </Button>
           </div>
         )}
+        </>}
       </div>
     </Card>
   )

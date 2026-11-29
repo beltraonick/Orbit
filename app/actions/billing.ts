@@ -8,14 +8,17 @@ import { accessLimits, getCompanyAccess, type CompanyAccess } from '@/lib/billin
 import { countAdmins, countFieldTeam } from '@/lib/plan-limits'
 import { PLANS, PLAN_ORDER, isPlanKey, type BillingInterval, type PlanKey } from '@/lib/plans'
 import { syncCompanyFromSubscription } from '@/lib/billing-sync'
+import { appleConfigured, syncCompanyFromRevenueCat } from '@/lib/apple-billing'
 import {
   SEAT_PRODUCT_ID, StripeError, ensureProducts, planPriceData, seatPriceData, stripe, stripeConfigured,
   type StripeSubscription,
 } from '@/lib/stripe'
 
-// Plan & Billing in Settings (website only — the iOS app never shows prices
-// or purchase buttons). All payment pages are Stripe's own: Checkout to
-// subscribe, the Customer Portal for card, invoices and cancelling.
+// Plan & Billing in Settings. On the website, payment pages are Stripe's
+// own: Checkout to subscribe, the Customer Portal for card, invoices and
+// cancelling. Inside the iOS app the company subscribes with Apple In-App
+// Purchase instead (components/billing/AppleBillingSection.tsx,
+// lib/apple-billing.ts). A company pays through one of the two, never both.
 
 export interface BillingOverview {
   access: CompanyAccess
@@ -24,6 +27,16 @@ export interface BillingOverview {
   fieldTeamLimit: number | null
   adminLimit: number | null
   stripeReady: boolean
+  /** In-app purchase is set up (RevenueCat keys present). */
+  appleReady: boolean
+  companyId: string
+}
+
+const MANAGED_BY_APPLE =
+  'This subscription was bought in the iPhone app and is managed by Apple. Change or cancel it on the iPhone: Settings > your name > Subscriptions.'
+
+function appleManaged(access: CompanyAccess): boolean {
+  return access.provider === 'apple' && access.subscribed
 }
 
 function requireAdmin() {
@@ -64,8 +77,27 @@ export async function getBillingOverview(): Promise<{ error?: string; overview?:
       fieldTeamLimit: limits.fieldTeam,
       adminLimit: limits.admins,
       stripeReady: stripeConfigured(),
+      appleReady: appleConfigured() && !!process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY,
+      companyId: user.company_id,
     },
   }
+}
+
+/**
+ * Called by the iOS app right after a purchase or "Restore purchases": the
+ * server checks with RevenueCat what the company really has and saves it.
+ */
+export async function syncAppleSubscription(): Promise<{ error?: string; overview?: BillingOverview }> {
+  const user = requireAdmin()
+  if (!user) return { error: 'Not authorized.' }
+  if (!appleConfigured()) return { error: 'In-app purchase is not set up yet.' }
+  try {
+    await syncCompanyFromRevenueCat(user.company_id as string)
+  } catch (err) {
+    console.error('[billing] apple sync failed', err)
+    return { error: 'Could not confirm the purchase with the App Store. Please try again.' }
+  }
+  return getBillingOverview()
 }
 
 /** Extra people needed so the current team fits `plan` (never fewer than already bought). */
@@ -106,6 +138,7 @@ export async function startCheckout(planKey: string, interval: string): Promise<
 
   const supabase = createClient()
   const access = await getCompanyAccess(supabase, companyId)
+  if (appleManaged(access)) return { error: MANAGED_BY_APPLE }
   if (access.subscribed && access.state !== 'canceled') {
     return { error: 'This company already has a subscription. Use "Change plan" instead.' }
   }
@@ -167,6 +200,7 @@ export async function changeSubscription(planKey: string, interval: string): Pro
   if (!isPlanKey(planKey) || (interval !== 'month' && interval !== 'year')) return { error: 'Invalid plan.' }
   const companyId = user.company_id as string
 
+  if (appleManaged(await getCompanyAccess(createClient(), companyId))) return { error: MANAGED_BY_APPLE }
   const fitError = await checkFitsPlan(companyId, planKey)
   if (fitError) return { error: fitError }
 
@@ -221,6 +255,7 @@ export async function setExtraSeats(count: number): Promise<{ error?: string }> 
 
   const supabase = createClient()
   const access = await getCompanyAccess(supabase, companyId)
+  if (appleManaged(access)) return { error: 'Extra people aren’t available for App Store subscriptions. Choose a bigger plan in the iPhone app.' }
   const used = await countFieldTeam(supabase, companyId)
   if (PLANS[access.planKey].fieldTeam + seats < used && !access.unlimited) {
     return { error: `You have ${used} people on the field team. Deactivate people first to go below that.` }
