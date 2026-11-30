@@ -13,7 +13,7 @@ import { useCompanyId } from '@/lib/company-context'
 import { createClient } from '@/lib/supabase/client'
 import { DEFAULT_CLOCK_WINDOW, COMMON_TIMEZONES } from '@/lib/clock-window'
 import { getPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
-import { useIsNativeApp } from '@/lib/use-native-app'
+import { useSalesChannel } from '@/lib/use-native-app'
 import { AppleBillingSection } from '@/components/billing/AppleBillingSection'
 
 const VERSION = '1.0.0'
@@ -357,7 +357,7 @@ export default function SettingsPage() {
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [inviteLoading, setInviteLoading] = useState(true)
   const [inviteRegenerating, setInviteRegenerating] = useState(false)
-  const native = useIsNativeApp()
+  const salesChannel = useSalesChannel()
 
   // Company settings state
   const [companyName, setCompanyName] = useState('')
@@ -640,11 +640,12 @@ export default function SettingsPage() {
         <p className="text-sm text-secondary mt-1">{t('admin.settings.subtitle')}</p>
       </div>
 
-      {/* Plan & Billing — website: Stripe. iOS app: Apple In-App Purchase (App Store 3.1.1). */}
-      {native !== null && (
+      {/* Plan & Billing — website: Stripe. iOS builds with IAP: Apple In-App
+          Purchase. iOS 1.0 (no IAP): not shown at all (App Store 3.1.1). */}
+      {(salesChannel === 'web' || salesChannel === 'apple') && (
         <div id="plan">
           <Section title={t('admin.billing.title')}>
-            {native ? <AppleBillingSection /> : <PlanBillingSection />}
+            {salesChannel === 'apple' ? <AppleBillingSection /> : <PlanBillingSection />}
           </Section>
         </div>
       )}

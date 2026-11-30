@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
-import { useIsNativeApp } from '@/lib/use-native-app'
+import { useSalesChannel } from '@/lib/use-native-app'
 import type { AccessState } from '@/lib/billing'
 
 // Top-of-screen notice about the company's plan: trial ending, payment
@@ -23,7 +23,11 @@ export function AccountBanner({
   subscribed: boolean
 }) {
   const { t } = useTranslation()
-  const native = useIsNativeApp()
+  const channel = useSalesChannel()
+  // iOS 1.0 (no in-app purchase): never a price, a plan or a way to pay —
+  // only that the account needs attention (as approved by Apple).
+  const noSales = channel !== 'web' && channel !== 'apple'
+  const native = channel === 'apple' || channel === 'none'
   const b = (key: string, n?: number) => t(`admin.billing.${key}`).split('{n}').join(String(n ?? ''))
 
   let tone: 'red' | 'amber' | null = null
@@ -36,13 +40,14 @@ export function AccountBanner({
     text = b('bannerEmployee')
   } else if (blocked) {
     tone = 'red'
-    text = b('bannerBlocked')
+    text = noSales ? b('bannerAttention') : b('bannerBlocked')
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
   } else if (state === 'past_due') {
     tone = 'amber'
-    text = native ? b('applePastDue') : b('bannerPastDue')
+    text = noSales ? b('bannerAttention') : native ? b('applePastDue') : b('bannerPastDue')
     link = native ? null : { href: '/admin/settings#plan', label: b('updateCardLink') }
   } else if (state === 'trial' && !subscribed && trialDaysLeft != null && trialDaysLeft <= 9) {
+    if (noSales) return null
     tone = 'amber'
     text = b('bannerTrialEnding', trialDaysLeft)
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
@@ -54,7 +59,7 @@ export function AccountBanner({
   return (
     <div className={`mx-4 md:mx-8 mt-3 rounded-input border px-4 py-3 text-sm flex items-center justify-between gap-3 flex-wrap ${cls}`} role="status">
       <span>{text}</span>
-      {link && native !== null && (
+      {link && !noSales && (
         <Link href={link.href} className="font-semibold underline whitespace-nowrap">{link.label}</Link>
       )}
     </div>

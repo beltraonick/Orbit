@@ -7,6 +7,7 @@ import { login } from '@/app/actions/auth'
 import { Input } from '@/components/ui/Input'
 import { t, translateError, type Locale } from '@/lib/i18n/login'
 import { saveRememberToken, roleRedirectPath } from '@/lib/auth/remember'
+import { useSalesChannel } from '@/lib/use-native-app'
 
 type RoleOption = 'admin' | 'employee' | 'client' | 'owner'
 
@@ -22,6 +23,11 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
   const [selectedRole, setSelectedRole] = useState<RoleOption>('admin')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // Company sign-up: website, and iOS builds with Apple In-App Purchase.
+  // The iOS 1.0 build (no IAP) keeps it hidden, as approved (App Store 3.1.1).
+  // Employees can always join their company with an invite code.
+  const channel = useSalesChannel()
+  const companySignupHidden = channel !== 'web' && channel !== 'apple'
 
   const ROLES: { id: RoleOption; label: string; sub: string; icon: React.ReactNode }[] = [
     {
@@ -176,7 +182,7 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
       </form>
 
       {/* Dynamic create-account link based on selected role */}
-      {selectedRole !== 'owner' && (
+      {selectedRole !== 'owner' && !(selectedRole === 'admin' && companySignupHidden) && (
         <p className="text-center text-sm text-secondary pt-1">
           {t(locale, 'noAccount')}{' '}
           <Link
