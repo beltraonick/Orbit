@@ -1,10 +1,10 @@
 # iOS 1.1 — company sign-up + Apple In-App Purchase
 
-> ⚠️ **DO NOT MERGE TO MAIN UNTIL APPLE APPROVES iOS 1.0.**
-> The iOS app loads the live website. Merging this branch puts company
-> sign-up back inside the app immediately — while 1.0 (which has no
-> sign-up) is still in review, that would get it rejected under 3.1.1.
-> Merge only after 1.0 is approved, and only with the CEO's go-ahead.
+> iOS 1.0 was approved by Apple (Nov 30, 2026). The website code is safe to
+> run for every installed app: `useSalesChannel()` keeps the 1.0 build
+> exactly as approved (no company sign-up, no plans) and only builds that
+> include the RevenueCat "Purchases" plugin (1.1+) show sign-up + IAP.
+> In-app purchase stays off until the steps below are done.
 
 ## What this branch changes
 

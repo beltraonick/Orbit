@@ -14,6 +14,7 @@ import { PrintPageButton } from '@/components/PrintPageButton'
 import type { ExportData } from '@/lib/exports/exportPayrollXLSX'
 import { calcEntryPay, findDailyPayCaps } from '@/lib/payroll-calc'
 import type { PeriodType } from '@/lib/employee-period'
+import { getPayPeriodRange, getPreviousPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
 
 interface ReportRow {
   personId: string
@@ -805,12 +806,33 @@ type ReportTab = 'payroll' | 'expenses' | 'mileage'
 
 export default function ReportsPage() {
   const { t } = useTranslation()
+  const companyId = useCompanyId()
   const PERIOD_OPTIONS = usePeriodOptions()
   const [period, setPeriod] = usePersistentState<string>('reports.period', 'all', oneOf(['week', 'last_week', 'month', 'last_month', 'all', 'custom'] as const))
   const [tab, setTab] = usePersistentState<ReportTab>('reports.tab', 'payroll', oneOf(['payroll', 'expenses', 'mileage'] as const))
   const [customStart, setCustomStart] = useState('')
   const [customEnd, setCustomEnd] = useState('')
   const [exportingXLSX, setExportingXLSX] = useState(false)
+  // Same quick filter as Payroll: "Pay Period" / "Previous Period" use the
+  // company's own pay cycle (lib/employee-period.ts) and are applied as a
+  // custom date range, so every report, the PDF and the XLSX use those dates.
+  const [preset, setPreset] = usePersistentState<'pay' | 'prev' | 'other'>('reports.preset', 'other', oneOf(['pay', 'prev', 'other'] as const))
+
+  const applyPreset = useCallback(async (which: 'pay' | 'prev') => {
+    if (!companyId) return
+    const settings = await loadCompanyPeriodSettings(createClient(), companyId)
+    const range = which === 'pay' ? getPayPeriodRange(settings) : getPreviousPayPeriodRange(settings)
+    setCustomStart(toDateStr(range.start))
+    setCustomEnd(toDateStr(range.end))
+    setPeriod('custom')
+    setPreset(which)
+  }, [companyId, setPeriod, setPreset])
+
+  // Re-apply a saved preset on load (dates move as pay periods roll over).
+  useEffect(() => {
+    if (preset === 'pay' || preset === 'prev') applyPreset(preset)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId])
 
   // Custom period → also send its dates (browser-local start/end of day as
   // ISO, the same range the screen uses); otherwise the receipt and the
@@ -853,6 +875,23 @@ export default function ReportsPage() {
           <p className="text-sm text-secondary mt-1">{t('admin.reports.subtitle')}</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
+          <div className="inline-flex rounded-button border border-[var(--border)] overflow-hidden bg-surface">
+            {([
+              ['pay', t('admin.payroll.currentQuinzena')],
+              ['prev', t('admin.payroll.lastQuinzena')],
+              ['other', t('admin.reports.periodOther')],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => (key === 'other' ? setPreset('other') : applyPreset(key))}
+                className={`px-3 py-2 text-xs font-medium transition-colors ${preset === key ? 'bg-brand text-white' : 'text-secondary hover:text-primary'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {preset === 'other' && (
           <div className="w-44">
             <Select
               options={PERIOD_OPTIONS}
@@ -860,7 +899,8 @@ export default function ReportsPage() {
               onChange={e => setPeriod(e.target.value)}
             />
           </div>
-          {period === 'custom' && (
+          )}
+          {period === 'custom' && preset === 'other' && (
             <div className="flex items-center gap-2">
               <input
                 type="date"
