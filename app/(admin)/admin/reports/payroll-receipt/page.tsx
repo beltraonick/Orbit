@@ -5,6 +5,7 @@ import { calcEntryPay } from '@/lib/payroll-calc'
 import { SharePdfButton } from '@/components/SharePdfButton'
 import { PrintPageButton } from '@/components/PrintPageButton'
 import { t } from '@/lib/i18n/translate'
+import { dateKey, formatYmd, plainDate } from '@/lib/report-dates'
 
 const fmt$ = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
@@ -68,6 +69,7 @@ const printCss = `
   #receipt-root, #receipt-root * { visibility: visible !important; }
   #receipt-root { position: fixed; inset: 0; padding: 0.5in; }
   .no-print { display: none !important; }
+  .receipt-sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   @page { size: letter; margin: 0; }
 }
 `
@@ -75,7 +77,7 @@ const printCss = `
 export default async function PayrollReceiptPage({
   searchParams,
 }: {
-  searchParams: { period?: string; start?: string; end?: string }
+  searchParams: { period?: string; start?: string; end?: string; from?: string; to?: string }
 }) {
   const user = getCurrentUser()
   if (!user) redirect('/login')
@@ -83,6 +85,11 @@ export default async function PayrollReceiptPage({
 
   const period = searchParams.period ?? 'month'
   const { start, end } = periodDates(period, searchParams.start, searchParams.end)
+  // Picked calendar dates (custom / pay-period range) — see lib/report-dates.ts.
+  const fromDay = plainDate(searchParams.from)
+  const toDay = plainDate(searchParams.to)
+  const startKey = dateKey(fromDay, start)
+  const endKey = dateKey(toDay, end)
   const supabase = createClient()
   const cid = user.company_id
 
@@ -106,8 +113,8 @@ export default async function PayrollReceiptPage({
     .eq('company_id', cid)
     .eq('approval_status', 'approved')
     .limit(1000)
-  if (start) expQuery = expQuery.gte('expense_date', start.toISOString().slice(0, 10))
-  if (end) expQuery = expQuery.lte('expense_date', end.toISOString().slice(0, 10))
+  if (start) expQuery = expQuery.gte('expense_date', startKey!)
+  if (end) expQuery = expQuery.lte('expense_date', endKey!)
 
   let milQuery = supabase
     .from('mileage_trips')
@@ -117,16 +124,16 @@ export default async function PayrollReceiptPage({
     .eq('company_id', cid)
     .eq('approval_status', 'approved')
     .limit(1000)
-  if (start) milQuery = milQuery.gte('trip_date', start.toISOString().slice(0, 10))
-  if (end) milQuery = milQuery.lte('trip_date', end.toISOString().slice(0, 10))
+  if (start) milQuery = milQuery.gte('trip_date', startKey!)
+  if (end) milQuery = milQuery.lte('trip_date', endKey!)
 
   // Paid (finalized) periods use their frozen rate/day type, same as Reports.
   let frozenQuery = supabase
     .from('payroll_period_entries')
     .select('source_time_entry_id, daily_rate, hourly_rate, hours_worked, is_full_day')
     .eq('company_id', cid)
-  if (start) frozenQuery = frozenQuery.gte('entry_date', start.toISOString().slice(0, 10))
-  if (end) frozenQuery = frozenQuery.lte('entry_date', end.toISOString().slice(0, 10))
+  if (start) frozenQuery = frozenQuery.gte('entry_date', startKey!)
+  if (end) frozenQuery = frozenQuery.lte('entry_date', endKey!)
 
   // Manual compensation (extra work, bonus, correction, production): live
   // table for unpaid periods, frozen snapshot once paid — same as Reports/XLSX.
@@ -135,15 +142,15 @@ export default async function PayrollReceiptPage({
     .select('person_name, amount, description')
     .eq('company_id', cid)
     .is('payroll_period_id', null)
-  if (start) liveManualQuery = liveManualQuery.gte('compensation_date', start.toISOString().slice(0, 10))
-  if (end) liveManualQuery = liveManualQuery.lte('compensation_date', end.toISOString().slice(0, 10))
+  if (start) liveManualQuery = liveManualQuery.gte('compensation_date', startKey!)
+  if (end) liveManualQuery = liveManualQuery.lte('compensation_date', endKey!)
   let frozenManualQuery = supabase
     .from('payroll_period_entries')
     .select('person_name, total_pay, notes')
     .eq('company_id', cid)
     .eq('source_type', 'manual_compensation')
-  if (start) frozenManualQuery = frozenManualQuery.gte('entry_date', start.toISOString().slice(0, 10))
-  if (end) frozenManualQuery = frozenManualQuery.lte('entry_date', end.toISOString().slice(0, 10))
+  if (start) frozenManualQuery = frozenManualQuery.gte('entry_date', startKey!)
+  if (end) frozenManualQuery = frozenManualQuery.lte('entry_date', endKey!)
 
   const [{ data: company }, { data: rawEntries }, { data: rawExpenses }, { data: rawMileage }, { data: frozenEntries }, { data: liveManual }, { data: frozenManual }] =
     await Promise.all([
@@ -261,7 +268,7 @@ export default async function PayrollReceiptPage({
     day: 'numeric',
     year: 'numeric',
   })
-  const payPeriod = periodLabel(start, end)
+  const payPeriod = fromDay && toDay ? `${formatYmd(fromDay)} – ${formatYmd(toDay)}` : periodLabel(start, end)
 
   return (
     <div className="p-4 md:p-6">
@@ -273,7 +280,7 @@ export default async function PayrollReceiptPage({
             iPhone home-screen app. */}
         <SharePdfButton
           target="#receipt-root"
-          fileName={`payment-receipt-${start ? start.toISOString().slice(0, 10) : 'all'}${end ? '_' + end.toISOString().slice(0, 10) : ''}.pdf`}
+          fileName={`payment-receipt-${start ? startKey! : 'all'}${end ? '_' + endKey! : ''}.pdf`}
           className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors"
           labels={{
             build: t(user.language, 'common.pdf.build'), building: t(user.language, 'common.pdf.building'),
@@ -289,6 +296,10 @@ export default async function PayrollReceiptPage({
         </a>
       </div>
 
+      {/* On screen the receipt sits on a white "sheet" with margins (it used to
+          touch the edges). The PDF is built from #receipt-root only, so the
+          downloaded file is unchanged. */}
+      <div className="receipt-sheet bg-white max-w-[860px] mx-auto px-6 py-8 md:px-10 md:py-10 rounded-lg shadow-sm border border-gray-200">
       <div id="receipt-root" className="bg-white text-gray-900 font-sans max-w-[780px] mx-auto">
         {/* Header */}
         <div className="flex justify-between items-start border-b-2 border-gray-800 pb-4 mb-5">
@@ -416,6 +427,7 @@ export default async function PayrollReceiptPage({
         <div className="mt-8 text-center text-[9px] text-gray-300 border-t border-gray-100 pt-3">
           {companyName}
         </div>
+      </div>
       </div>
     </div>
   )

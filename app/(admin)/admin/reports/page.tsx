@@ -842,7 +842,7 @@ export default function ReportsPage() {
     const start = getPeriodStart('custom', customStart)
     const end = getPeriodEnd('custom', customEnd)
     if (!start || !end) return ''
-    return `&start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`
+    return `&start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}&from=${customStart}&to=${customEnd}`
   })()
 
   async function handleExportXLSX() {

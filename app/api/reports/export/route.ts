@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 import { calcEntryPay, findDailyPayCaps } from '@/lib/payroll-calc'
+import { dateKey, formatYmd, plainDate } from '@/lib/report-dates'
 
 // ?start / ?end for the Reports page's "Custom period". The page sends the
 // browser's local start/end of day as ISO instants so this range matches what
@@ -61,6 +62,11 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const period = searchParams.get('period') ?? 'month'
   const { start, end } = periodDates(period, searchParams.get('start'), searchParams.get('end'))
+  // Picked calendar dates (custom / pay-period range) — see lib/report-dates.ts.
+  const fromDay = plainDate(searchParams.get('from'))
+  const toDay = plainDate(searchParams.get('to'))
+  const startKey = dateKey(fromDay, start)
+  const endKey = dateKey(toDay, end)
   const supabase = createClient()
   const cid = user.company_id
 
@@ -84,8 +90,8 @@ export async function GET(req: Request) {
     .from('payroll_period_entries')
     .select('source_time_entry_id, daily_rate, hourly_rate, hours_worked, is_full_day, project_name')
     .eq('company_id', cid)
-  if (start) finalizedQuery = finalizedQuery.gte('entry_date', start.toISOString().slice(0, 10))
-  if (end) finalizedQuery = finalizedQuery.lte('entry_date', end.toISOString().slice(0, 10))
+  if (start) finalizedQuery = finalizedQuery.gte('entry_date', startKey!)
+  if (end) finalizedQuery = finalizedQuery.lte('entry_date', endKey!)
 
   let expQuery = supabase
     .from('expenses')
@@ -95,8 +101,8 @@ export async function GET(req: Request) {
     .eq('company_id', cid)
     .order('expense_date')
     .limit(1000)
-  if (start) expQuery = expQuery.gte('expense_date', start.toISOString().slice(0, 10))
-  if (end) expQuery = expQuery.lte('expense_date', end.toISOString().slice(0, 10))
+  if (start) expQuery = expQuery.gte('expense_date', startKey!)
+  if (end) expQuery = expQuery.lte('expense_date', endKey!)
 
   let milQuery = supabase
     .from('mileage_trips')
@@ -106,8 +112,8 @@ export async function GET(req: Request) {
     .eq('company_id', cid)
     .order('trip_date')
     .limit(1000)
-  if (start) milQuery = milQuery.gte('trip_date', start.toISOString().slice(0, 10))
-  if (end) milQuery = milQuery.lte('trip_date', end.toISOString().slice(0, 10))
+  if (start) milQuery = milQuery.gte('trip_date', startKey!)
+  if (end) milQuery = milQuery.lte('trip_date', endKey!)
 
   // Manual Compensation — extra work, bonuses, corrections, and
   // production-paid subcontractor pay (no time_entries row at all). A
@@ -118,16 +124,16 @@ export async function GET(req: Request) {
     .select('person_name, amount, compensation_date, category, description, project:project_id(name)')
     .eq('company_id', cid)
     .is('payroll_period_id', null)
-  if (start) liveManualQuery = liveManualQuery.gte('compensation_date', start.toISOString().slice(0, 10))
-  if (end) liveManualQuery = liveManualQuery.lte('compensation_date', end.toISOString().slice(0, 10))
+  if (start) liveManualQuery = liveManualQuery.gte('compensation_date', startKey!)
+  if (end) liveManualQuery = liveManualQuery.lte('compensation_date', endKey!)
 
   let frozenManualQuery = supabase
     .from('payroll_period_entries')
     .select('person_name, total_pay, entry_date, category, notes, project_name')
     .eq('company_id', cid)
     .eq('source_type', 'manual_compensation')
-  if (start) frozenManualQuery = frozenManualQuery.gte('entry_date', start.toISOString().slice(0, 10))
-  if (end) frozenManualQuery = frozenManualQuery.lte('entry_date', end.toISOString().slice(0, 10))
+  if (start) frozenManualQuery = frozenManualQuery.gte('entry_date', startKey!)
+  if (end) frozenManualQuery = frozenManualQuery.lte('entry_date', endKey!)
 
   let liveReimbQuery = supabase
     .from('expenses')
@@ -136,16 +142,16 @@ export async function GET(req: Request) {
     .eq('expense_type', 'reimbursement')
     .eq('approval_status', 'approved')
     .is('payroll_period_id', null)
-  if (start) liveReimbQuery = liveReimbQuery.gte('expense_date', start.toISOString().slice(0, 10))
-  if (end) liveReimbQuery = liveReimbQuery.lte('expense_date', end.toISOString().slice(0, 10))
+  if (start) liveReimbQuery = liveReimbQuery.gte('expense_date', startKey!)
+  if (end) liveReimbQuery = liveReimbQuery.lte('expense_date', endKey!)
 
   let frozenReimbQuery = supabase
     .from('payroll_period_entries')
     .select('person_name, total_pay, entry_date, notes, project_name')
     .eq('company_id', cid)
     .eq('source_type', 'expense_reimbursement')
-  if (start) frozenReimbQuery = frozenReimbQuery.gte('entry_date', start.toISOString().slice(0, 10))
-  if (end) frozenReimbQuery = frozenReimbQuery.lte('entry_date', end.toISOString().slice(0, 10))
+  if (start) frozenReimbQuery = frozenReimbQuery.gte('entry_date', startKey!)
+  if (end) frozenReimbQuery = frozenReimbQuery.lte('entry_date', endKey!)
 
   const [{ data: company }, { data: rawEntries }, { data: rawExpenses }, { data: rawMileage }, { data: frozenEntries }, { data: liveManual }, { data: frozenManual }, { data: liveReimb }, { data: frozenReimb }] =
     await Promise.all([
@@ -347,9 +353,9 @@ export async function GET(req: Request) {
 
   return Response.json({
     company_name: (company as { name: string } | null)?.name ?? 'Company',
-    period_label: buildPeriodLabel(period, start, end),
-    period_start: start?.toISOString().slice(0, 10) ?? null,
-    period_end: end?.toISOString().slice(0, 10) ?? null,
+    period_label: fromDay && toDay ? `${formatYmd(fromDay)} – ${formatYmd(toDay)}` : buildPeriodLabel(period, start, end),
+    period_start: startKey,
+    period_end: endKey,
     entries,
     expenses,
     mileage,
