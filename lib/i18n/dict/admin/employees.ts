@@ -1,5 +1,9 @@
 export const employees = {
   en: {
+    deleteTooltip: 'Delete',
+    deleteConfirm: 'Delete {name}? If this person never clocked in or got paid, they are deleted for good. If they have work history, they disappear from the app but their hours and payments stay in Payroll and Reports.',
+    deletedForGood: 'Deleted.',
+    deletedHidden: 'Removed from the app. Their past hours and payments stay in Payroll and Reports.',
     title: 'Employees',
     addEmployee: '+ Add Employee',
     searchPlaceholder: 'Search by name, email or position…',
@@ -94,6 +98,10 @@ export const employees = {
     bulkPayBtn: 'Set Pay Rates',
   },
   pt: {
+    deleteTooltip: 'Excluir',
+    deleteConfirm: 'Excluir {name}? Se a pessoa nunca bateu ponto nem recebeu nada, ela é apagada de vez. Se já tem histórico, ela some do app, mas as horas e pagamentos continuam no Pagamento e nos Relatórios.',
+    deletedForGood: 'Excluído.',
+    deletedHidden: 'Removido do app. As horas e pagamentos antigos continuam no Pagamento e nos Relatórios.',
     title: 'Funcionários',
     addEmployee: '+ Adicionar Funcionário',
     searchPlaceholder: 'Buscar por nome, e-mail ou cargo…',
@@ -188,6 +196,10 @@ export const employees = {
     bulkPayBtn: 'Definir Taxas',
   },
   es: {
+    deleteTooltip: 'Eliminar',
+    deleteConfirm: '¿Eliminar a {name}? Si la persona nunca marcó entrada ni recibió pagos, se elimina por completo. Si tiene historial, desaparece de la app, pero sus horas y pagos siguen en Nómina y Reportes.',
+    deletedForGood: 'Eliminado.',
+    deletedHidden: 'Eliminado de la app. Sus horas y pagos anteriores siguen en Nómina y Reportes.',
     title: 'Empleados',
     addEmployee: '+ Agregar Empleado',
     searchPlaceholder: 'Buscar por nombre, correo o puesto…',

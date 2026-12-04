@@ -3,7 +3,7 @@
 import { writeFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { createProfileWithPassword, adminSetPassword } from '@/app/actions/admin-users'
+import { createProfileWithPassword, adminSetPassword, deletePerson } from '@/app/actions/admin-users'
 import { PERMISSION_KEYS, type EmployeePermissions } from '@/lib/permissions'
 import { useCompanyId } from '@/lib/company-context'
 import { Card } from '@/components/ui/Card'
@@ -94,7 +94,9 @@ export default function EmployeesPage() {
       supabase.from('projects').select('id, name').eq('company_id', companyId).order('name'),
       supabase.from('company_document_settings').select('pay_system').eq('company_id', companyId).maybeSingle(),
     ])
-    setEmployees(emps ?? [])
+    // People deleted from this screen (or via "Delete my account") keep their
+    // row for payroll history but never show in this list again.
+    setEmployees((emps ?? []).filter((e: { email?: string | null }) => !(e.email ?? '').endsWith('@deleted.invalid')))
     setOpenIds(new Set((open ?? []).map((e: { employee_id: string }) => e.employee_id)))
     setAllProjects(projs ?? [])
     setPaySystem((settings?.pay_system as 'daily' | 'hourly' | null) ?? null)
@@ -284,6 +286,14 @@ export default function EmployeesPage() {
     load()
   }
 
+  async function deleteEmp(emp: Employee) {
+    if (!window.confirm(t('admin.employees.deleteConfirm').replace('{name}', emp.full_name))) return
+    const res = await deletePerson(emp.id)
+    if (res.error) { window.alert(res.error); return }
+    window.alert(res.result === 'deleted' ? t('admin.employees.deletedForGood') : t('admin.employees.deletedHidden'))
+    load()
+  }
+
   async function toggleStatus(emp: Employee) {
     const supabase = createClient()
     const next = emp.status === 'active' ? 'archived' : 'active'
@@ -394,6 +404,16 @@ export default function EmployeesPage() {
                         ? <path fillRule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524L13.476 14.89zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clipRule="evenodd" />
                         : <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                       }
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => deleteEmp(emp)}
+                    className="p-1.5 rounded-button text-secondary hover:text-danger hover:bg-danger/10 transition-colors"
+                    title={t('admin.employees.deleteTooltip')}
+                    aria-label={t('admin.employees.deleteTooltip')}
+                  >
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
                   </button>
                 </div>
