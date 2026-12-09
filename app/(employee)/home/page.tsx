@@ -198,6 +198,7 @@ export default async function EmployeeHomePage() {
             .eq('employee_id', profile.id)
             .gte('clock_in', periodStart.toISOString())
             .lte('clock_in', periodEnd.toISOString())
+            .or('approval_status.is.null,approval_status.neq.rejected') // "Don't pay" entries are left out of pay
             .not('clock_out', 'is', null),
           supabase
             .from('manual_compensations')

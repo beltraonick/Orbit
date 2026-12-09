@@ -76,6 +76,7 @@ export async function GET(req: Request) {
       'id, employee_id, worker_id, clock_in, clock_out, is_full_day, profile:employee_id(full_name, daily_rate, hourly_rate), worker:worker_id(full_name, daily_rate, hourly_rate), project:project_id(name)',
     )
     .eq('company_id', cid)
+    .or('approval_status.is.null,approval_status.neq.rejected') // "Don't pay" entries are left out of pay
     .not('clock_out', 'is', null)
     .order('clock_in')
     .limit(2000)

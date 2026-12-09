@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { queueIfOffline } from '@/lib/offline-queue'
+import { isPersonOffOn, DAY_OFF_ERROR } from '@/lib/day-off-check'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import {
@@ -229,6 +230,19 @@ export function ClockButtons({
   async function clockIn() {
     setLoading(true)
     setClockError('')
+
+    // Day off = no clock-in (the database enforces it too, migration 057 —
+    // so it also holds offline and for supervisor clock-ins). Skipped only
+    // when the check itself can't run (no connection); the server decides then.
+    try {
+      const todayLocal = localDateTimeParts(new Date(), clockWindow.timezone).date
+      if (await isPersonOffOn(createClient(), employeeId, todayLocal)) {
+        setClockError(t('employee.clockButtons.dayOffLocked'))
+        setLoading(false)
+        return
+      }
+    } catch { /* offline: fall through */ }
+
     setLocationInfo(t('employee.clockButtons.gettingLocation'))
 
     const loc = await getLocation(geoProblem !== null)
@@ -322,8 +336,13 @@ export function ClockButtons({
         setClockedIn(false)
         setLocalClockInTime(null)
         setLocalEntryId(null)
-        const inactive = String((err as { message?: string })?.message ?? '').includes('ACCOUNT_INACTIVE')
-        setClockError(inactive ? t('admin.billing.bannerEmployee') : 'Clock-in was not saved. Please try again.')
+        const msg = String((err as { message?: string })?.message ?? '')
+        const inactive = msg.includes('ACCOUNT_INACTIVE')
+        setClockError(
+          msg.includes(DAY_OFF_ERROR) ? t('employee.clockButtons.dayOffLocked')
+            : inactive ? t('admin.billing.bannerEmployee')
+            : 'Clock-in was not saved. Please try again.'
+        )
       }
     }
 

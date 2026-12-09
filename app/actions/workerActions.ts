@@ -8,6 +8,8 @@ import { getAttendanceStatus } from './scheduleActions'
 import { closeStaleEntriesForCompany } from '@/lib/auto-clockout'
 import { checkRoleLimit } from '@/lib/plan-limits'
 import { accessHasFeature, getCompanyAccess, FEATURE_LOCKED_MESSAGE } from '@/lib/billing'
+import { isPersonOffOn } from '@/lib/day-off-check'
+import { localDateTimeParts } from '@/lib/clock-window'
 
 
 // ─── Worker CRUD (admin only) ─────────────────────────────────────────────────
@@ -207,6 +209,17 @@ export async function supervisorClockIn(data: {
         .maybeSingle()
 
   if (alreadyToday.data) return { error: 'Already clocked in and out today — one clock-in per day.' }
+
+  // Day off = no clock-in, also when a supervisor clocks the crew in. Only an
+  // admin can override (the database guard, migration 057, allows admins).
+  if (data.profileId && user.role !== 'admin') {
+    const { data: tzRow } = await supabase
+      .from('company_document_settings').select('timezone').eq('company_id', user.company_id).maybeSingle()
+    const tz = (tzRow as { timezone?: string } | null)?.timezone || 'America/New_York'
+    if (await isPersonOffOn(supabase, data.profileId, localDateTimeParts(new Date(), tz).date)) {
+      return { error: 'This person is off today. An admin can unlock the day in Days Off.' }
+    }
+  }
 
   const { data: entry, error } = await supabase
     .from('time_entries')

@@ -94,7 +94,13 @@ export async function flushQueue(supabase: any): Promise<{ synced: number; faile
       }
       await removeAction(action.id)
       synced++
-    } catch {
+    } catch (err) {
+      // A clock-in made offline on a day off is refused by the server
+      // (migration 057) and will never be accepted: drop it instead of
+      // retrying forever. Everything else stays queued for the next try.
+      if (String((err as { message?: string })?.message ?? '').includes('DAY_OFF')) {
+        await removeAction(action.id)
+      }
       failed++
     }
   }

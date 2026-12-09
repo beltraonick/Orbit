@@ -181,6 +181,12 @@ export default function TimePage() {
 
   // Delete confirm
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  // "Don't pay": entry stays in history, marked rejected, with a saved reason
+  const [unpaidId, setUnpaidId] = useState<string | null>(null)
+  const [unpaidReason, setUnpaidReason] = useState('')
+  const [unpaidSaving, setUnpaidSaving] = useState(false)
+  const [unpaidError, setUnpaidError] = useState('')
+  const [reasons, setReasons] = useState<Record<string, string>>({})
   const [deleting, setDeleting] = useState(false)
 
   // Tick elapsed time every minute
@@ -246,6 +252,14 @@ export default function TimePage() {
 
     setActiveEntries((activeRes.data ?? []) as unknown as TimeEntry[])
     setClosedEntries((closedRes.data ?? []) as unknown as TimeEntry[])
+    // Reasons are loaded apart so the page keeps working even before the column exists
+    const rejectedIds = ((closedRes.data ?? []) as unknown as TimeEntry[]).filter(e => e.approval_status === 'rejected').map(e => e.id)
+    if (rejectedIds.length) {
+      const { data: rs } = await supabase.from('time_entries').select('id, unpaid_reason').in('id', rejectedIds)
+      const map: Record<string, string> = {}
+      for (const r of (rs ?? []) as { id: string; unpaid_reason: string | null }[]) if (r.unpaid_reason) map[r.id] = r.unpaid_reason
+      setReasons(map)
+    } else setReasons({})
     setEmployees(empsRes.data ?? [])
     setProjects(projsRes.data ?? [])
     setLoading(false)
@@ -267,6 +281,38 @@ export default function TimePage() {
     const supabase = createClient()
     const { error } = await supabase.from('time_entries').update({ approval_status: 'rejected' }).eq('id', id).eq('company_id', companyId)
     writeFailed(error, 'reject this entry')
+    load()
+    setActionId(null)
+  }
+
+  function openUnpaid(id: string) {
+    setUnpaidId(id)
+    setUnpaidReason('')
+    setUnpaidError('')
+  }
+
+  async function confirmUnpaid() {
+    if (!unpaidId) return
+    const reason = unpaidReason.trim()
+    if (!reason) { setUnpaidError(t('admin.time.dontPayReason')); return }
+    setUnpaidSaving(true)
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('time_entries')
+      .update({ approval_status: 'rejected', unpaid_reason: reason })
+      .eq('id', unpaidId)
+      .eq('company_id', companyId)
+    setUnpaidSaving(false)
+    if (error) { setUnpaidError(error.message); return }
+    setUnpaidId(null)
+    load()
+  }
+
+  async function payAgain(id: string) {
+    setActionId(id)
+    const supabase = createClient()
+    const { error } = await supabase.from('time_entries').update({ approval_status: 'approved' }).eq('id', id).eq('company_id', companyId)
+    writeFailed(error, 'mark this entry as paid')
     load()
     setActionId(null)
   }
@@ -394,6 +440,7 @@ export default function TimePage() {
   let totalDays = 0
   let totalHours = 0
   for (const e of closedEntries) {
+    if (e.approval_status === 'rejected') continue // not paid
     const calc = entryCalc(e)
     if (calc?.payMode === 'daily') totalDays += calc.fullDay ? 1 : 0.5
     else totalHours += calcHours(e.clock_in, e.clock_out) ?? 0
@@ -615,7 +662,7 @@ export default function TimePage() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="text-sm font-medium text-primary truncate max-w-[160px]">{personName(e)}</p>
                             {e.worker_id && <Badge variant="gray">Worker</Badge>}
-                            {status === 'rejected' && <Badge variant="gray">{t('common.rejected')}</Badge>}
+                            {status === 'rejected' && <Badge variant="red">{t('admin.time.notPaid')}</Badge>}
                           </div>
                           <p className="text-xs text-secondary mt-0.5">
                             {fmtDate(e.clock_in, locale)} · {fmtTime(e.clock_in, locale)}
@@ -629,6 +676,11 @@ export default function TimePage() {
                           )}
                           {e.notes && (
                             <p className="text-xs text-tertiary mt-0.5 italic">&ldquo;{e.notes}&rdquo;</p>
+                          )}
+                          {status === 'rejected' && reasons[e.id] && (
+                            <p className="text-xs text-danger mt-1">
+                              {t('admin.time.reasonLabel')}: {reasons[e.id]}
+                            </p>
                           )}
                           {clockedBySomeoneElse && (
                             <p className="text-xs text-tertiary mt-1">
@@ -656,6 +708,22 @@ export default function TimePage() {
                             >
                               Edit
                             </button>
+                            {status === 'rejected' ? (
+                              <button
+                                onClick={() => payAgain(e.id)}
+                                disabled={actionId === e.id}
+                                className="text-xs px-2 py-1 rounded-button bg-surface-elevated text-secondary hover:text-primary hover:bg-[var(--border)] transition-colors disabled:opacity-60"
+                              >
+                                {t('admin.time.payAgain')}
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => openUnpaid(e.id)}
+                                className="text-xs px-2 py-1 rounded-button bg-danger/10 text-danger hover:bg-danger/20 transition-colors"
+                              >
+                                {t('admin.time.dontPay')}
+                              </button>
+                            )}
                             <button
                               onClick={() => setDeleteId(e.id)}
                               className="text-xs px-2 py-1 rounded-button text-tertiary hover:text-danger hover:bg-danger/10 transition-colors"
@@ -897,6 +965,44 @@ export default function TimePage() {
                 className="flex-1 px-4 py-2 text-sm rounded-button bg-brand text-white font-medium hover:bg-brand/90 transition-colors disabled:opacity-60"
               >
                 {addSaving ? t('common.saving') : 'Add Entry'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Don't Pay (with reason) ── */}
+      {unpaidId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="bg-[var(--surface)] rounded-card w-full max-w-sm shadow-xl p-5 space-y-4">
+            <h2 className="text-base font-semibold text-primary">{t('admin.time.dontPayTitle')}</h2>
+            <p className="text-sm text-secondary">{t('admin.time.dontPayBody')}</p>
+            <div>
+              <label className="block text-xs font-medium text-secondary mb-1">{t('admin.time.dontPayReason')}</label>
+              <textarea
+                value={unpaidReason}
+                onChange={ev => setUnpaidReason(ev.target.value)}
+                placeholder={t('admin.time.dontPayPlaceholder')}
+                rows={3}
+                maxLength={500}
+                autoFocus
+                className="w-full px-3 py-2 text-sm rounded-button border border-[var(--border)] bg-[var(--surface)] text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+              />
+            </div>
+            {unpaidError && <p className="text-xs text-danger">{unpaidError}</p>}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setUnpaidId(null)}
+                className="flex-1 px-4 py-2 text-sm rounded-button border border-[var(--border)] text-secondary hover:text-primary transition-colors"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                onClick={confirmUnpaid}
+                disabled={unpaidSaving || !unpaidReason.trim()}
+                className="flex-1 px-4 py-2 text-sm rounded-button bg-danger text-white font-medium hover:bg-danger/90 transition-colors disabled:opacity-60"
+              >
+                {unpaidSaving ? t('common.saving') : t('admin.time.dontPay')}
               </button>
             </div>
           </div>

@@ -345,6 +345,7 @@ export function PayrollManager() {
           worker:worker_id(full_name, daily_rate, hourly_rate)
         `)
         .eq('company_id', companyId)
+        .or('approval_status.is.null,approval_status.neq.rejected') // "Don't pay" entries are left out of pay
         .not('clock_out', 'is', null)
         .gte('clock_in', toISO(periodStart))
         .lte('clock_in', toISOEnd(periodEnd))

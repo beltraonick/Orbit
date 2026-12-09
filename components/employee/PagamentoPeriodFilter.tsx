@@ -98,6 +98,7 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
       .from('time_entries')
       .select('id, clock_in, clock_out, is_full_day, notes, project:project_id(name)')
       .eq('employee_id', profileId)
+      .or('approval_status.is.null,approval_status.neq.rejected') // "Don't pay" entries are left out of pay
       .not('clock_out', 'is', null)
       .gte('clock_in', new Date(periodStart + 'T00:00:00').toISOString())
       .lte('clock_in', new Date(periodEnd + 'T23:59:59').toISOString())
