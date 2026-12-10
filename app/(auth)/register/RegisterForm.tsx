@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { register } from '@/app/actions/auth'
 import { Input } from '@/components/ui/Input'
 import { t, translateError, type Locale } from '@/lib/i18n/login'
@@ -12,6 +13,7 @@ export function RegisterForm({ locale, initialCode = '' }: { locale: Locale; ini
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [inviteCode, setInviteCode] = useState(initialCode)
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   // Sync if parent resolves the code asynchronously (e.g. from URL params on mount)
   useEffect(() => { if (initialCode) setInviteCode(initialCode) }, [initialCode])
@@ -19,6 +21,12 @@ export function RegisterForm({ locale, initialCode = '' }: { locale: Locale; ini
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
+
+    if (!termsAccepted) {
+      setError(t(locale, 'termsRequired'))
+      return
+    }
+
     setLoading(true)
 
     const fd = new FormData(e.currentTarget)
@@ -32,6 +40,7 @@ export function RegisterForm({ locale, initialCode = '' }: { locale: Locale; ini
         password: fd.get('password') as string,
         confirm_password: fd.get('confirm_password') as string,
         language: (fd.get('language') as Language) || 'en',
+        terms_accepted: termsAccepted,
       })
 
       if (result.error) {
@@ -86,6 +95,27 @@ export function RegisterForm({ locale, initialCode = '' }: { locale: Locale; ini
 
       <Input label={t(locale, 'passwordLabel')} name="password" type="password" placeholder={t(locale, 'passwordMinHint')} required autoComplete="new-password" />
       <Input label={t(locale, 'confirmPasswordLabel')} name="confirm_password" type="password" placeholder="••••••••" required autoComplete="new-password" />
+
+      {/* Terms checkbox */}
+      <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={termsAccepted}
+          onChange={e => setTermsAccepted(e.target.checked)}
+          className="mt-0.5 w-4 h-4 rounded accent-[var(--brand)] shrink-0"
+        />
+        <span className="text-xs text-secondary leading-relaxed">
+          {t(locale, 'termsCheckbox')}{' '}
+          <Link href="/terms" target="_blank" className="text-brand hover:text-brand-hover underline">
+            {t(locale, 'termsLink')}
+          </Link>{' '}
+          {t(locale, 'termsAnd')}{' '}
+          <Link href="/privacy" target="_blank" className="text-brand hover:text-brand-hover underline">
+            {t(locale, 'privacyLink')}
+          </Link>
+          {t(locale, 'termsGpsSuffix')}
+        </span>
+      </label>
 
       {error && (
         <div className="bg-danger/10 border border-danger/20 rounded-input px-4 py-3 text-sm text-danger">

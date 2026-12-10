@@ -95,7 +95,12 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
       }
 
       if (result.token) saveRememberToken(result.token)
-      router.push(roleRedirectPath(result.role, result.status))
+      const destination = roleRedirectPath(result.role, result.status)
+      if (result.needs_consent) {
+        router.push(`/consent?next=${encodeURIComponent(destination)}`)
+      } else {
+        router.push(destination)
+      }
     } catch {
       setError(t(locale, 'errorGeneric'))
       setLoading(false)

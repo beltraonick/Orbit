@@ -2,19 +2,26 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { signupCompany } from '@/app/actions/company-signup'
 import { Input } from '@/components/ui/Input'
 import type { Language } from '@/lib/auth/types'
-
 
 export function SignupForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
+
+    if (!termsAccepted) {
+      setError('You must accept the Terms of Use and Privacy Policy to continue.')
+      return
+    }
+
     setLoading(true)
 
     const fd = new FormData(e.currentTarget)
@@ -27,6 +34,7 @@ export function SignupForm() {
         password: fd.get('password') as string,
         confirm_password: fd.get('confirm_password') as string,
         language: (fd.get('language') as Language) || 'en',
+        terms_accepted: termsAccepted,
       })
 
       if (result.error) {
@@ -68,6 +76,27 @@ export function SignupForm() {
         <p className="text-sm font-semibold text-primary">30 days free, with every feature</p>
         <p className="text-xs text-secondary mt-0.5">No credit card needed. Choose a plan any time before the trial ends.</p>
       </div>
+
+      {/* Terms checkbox */}
+      <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={termsAccepted}
+          onChange={e => setTermsAccepted(e.target.checked)}
+          className="mt-0.5 w-4 h-4 rounded accent-[var(--brand)] shrink-0"
+        />
+        <span className="text-xs text-secondary leading-relaxed">
+          I agree to the{' '}
+          <Link href="/terms" target="_blank" className="text-brand hover:text-brand-hover underline">
+            Terms of Use
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" target="_blank" className="text-brand hover:text-brand-hover underline">
+            Privacy Policy
+          </Link>
+          , including the use of GPS location to verify clock-ins.
+        </span>
+      </label>
 
       {error && (
         <div className="bg-danger/10 border border-danger/20 rounded-input px-4 py-3 text-sm text-danger">

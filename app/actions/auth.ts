@@ -1,5 +1,6 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { findUserByEmail, createEmployeeWithInvite, findActiveInviteCode, toSessionUser } from '@/lib/auth/store'
 import { verifyPassword, hashPassword, isLegacyHash } from '@/lib/auth/crypto'
@@ -16,6 +17,7 @@ import {
   logAuthInfraFailure,
 } from '@/lib/auth/infra-error'
 import type { Language, SessionUser, UserRole, UserStatus } from '@/lib/auth/types'
+import { hasAcceptedCurrentTerms, recordConsentForProfile } from './consent'
 
 // Best-effort — lets the owner panel show when each account last got in,
 // and how many times, without ever blocking a login over it. Counts as
@@ -38,7 +40,7 @@ export async function login(
   email: string,
   password: string,
   locale?: Language
-): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string }> {
+): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string; needs_consent?: boolean }> {
 
   if (!email?.trim() || !password) {
     return { error: 'Email and password are required.' }
@@ -127,7 +129,8 @@ export async function login(
   // instead of forcing a fresh login. See restoreSession() below.
   const token = createToken(sessionUser)
 
-  return { role: user.role, status: user.status, token }
+  const needsConsent = !(await hasAcceptedCurrentTerms(user.id))
+  return { role: user.role, status: user.status, token, needs_consent: needsConsent }
 }
 
 // Re-issues the session cookie from a token the client saved as a backup
@@ -154,6 +157,7 @@ export async function register(data: {
   confirm_password: string
   language: Language
   invite_code: string
+  terms_accepted?: boolean
 }): Promise<{ error?: string; success?: boolean }> {
 
   if (!data.email?.trim() || !data.full_name?.trim() || !data.password) {
@@ -162,6 +166,10 @@ export async function register(data: {
 
   if (!data.invite_code?.trim()) {
     return { error: 'An invite code is required to register.' }
+  }
+
+  if (!data.terms_accepted) {
+    return { error: 'You must accept the Terms of Use and Privacy Policy to continue.' }
   }
 
   if (data.password !== data.confirm_password) {
@@ -203,6 +211,12 @@ export async function register(data: {
       invite.id
     )
     setSessionCookie(toSessionUser(newUser))
+
+    // Record consent — non-fatal
+    const hdrs = await headers()
+    const ip = hdrs.get('x-forwarded-for')?.split(',')[0]?.trim() ?? hdrs.get('x-real-ip') ?? null
+    const ua = hdrs.get('user-agent') ?? null
+    await recordConsentForProfile(newUser.id, invite.company_id, ip, ua)
   } catch (err) {
     if (!(err instanceof AuthInfrastructureError)) logAuthInfraFailure('register', err)
     return { error: REQUEST_UNAVAILABLE_MESSAGE }

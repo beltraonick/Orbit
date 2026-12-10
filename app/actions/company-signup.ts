@@ -1,5 +1,6 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { trialEndDate } from '@/lib/trial'
 import { createServiceRoleClient as createClient } from '@/lib/supabase/service-role'
 import { hashPassword, generateInviteCode } from '@/lib/auth/crypto'
@@ -7,6 +8,7 @@ import { setSessionCookie } from '@/lib/auth/session'
 import { toSessionUser } from '@/lib/auth/store'
 import type { AuthUser, Language } from '@/lib/auth/types'
 import { REQUEST_UNAVAILABLE_MESSAGE, logAuthInfraFailure } from '@/lib/auth/infra-error'
+import { recordConsentForProfile } from './consent'
 
 export async function signupCompany(data: {
   company_name: string
@@ -17,9 +19,13 @@ export async function signupCompany(data: {
   /** Ignored: every new company starts on the 30-day Pro trial and picks a plan later. */
   plan_key?: string
   language: Language
+  terms_accepted?: boolean
 }): Promise<{ error?: string }> {
   if (!data.company_name.trim() || !data.full_name.trim() || !data.email.trim()) {
     return { error: 'Please fill in all required fields.' }
+  }
+  if (!data.terms_accepted) {
+    return { error: 'You must accept the Terms of Use and Privacy Policy to continue.' }
   }
   if (data.password !== data.confirm_password) {
     return { error: 'Passwords do not match.' }
@@ -126,5 +132,12 @@ export async function signupCompany(data: {
   }
 
   setSessionCookie(toSessionUser(authUser))
+
+  // Record terms acceptance — non-fatal if it fails (account is created either way)
+  const hdrs = await headers()
+  const ip = hdrs.get('x-forwarded-for')?.split(',')[0]?.trim() ?? hdrs.get('x-real-ip') ?? null
+  const ua = hdrs.get('user-agent') ?? null
+  await recordConsentForProfile(profile.id, company.id, ip, ua)
+
   return {}
 }

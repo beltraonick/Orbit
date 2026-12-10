@@ -56,6 +56,12 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     pendingStep2: 'You receive approval and gain access to the system',
     pendingStep3: 'Sign in with your credentials to get started',
     backToSignIn: 'Back to Sign In',
+    termsCheckbox: 'I agree to the',
+    termsLink: 'Terms of Use',
+    termsAnd: 'and',
+    privacyLink: 'Privacy Policy',
+    termsGpsSuffix: ', including GPS location use for clock-in verification.',
+    termsRequired: 'You must accept the Terms of Use and Privacy Policy to continue.',
   },
   pt: {
     tagline: 'Gestão de Equipe de Obra',
@@ -104,6 +110,12 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     pendingStep2: 'Você recebe a aprovação e ganha acesso ao sistema',
     pendingStep3: 'Entre com seu e-mail e senha para começar',
     backToSignIn: 'Voltar para o Login',
+    termsCheckbox: 'Concordo com os',
+    termsLink: 'Termos de Uso',
+    termsAnd: 'e a',
+    privacyLink: 'Política de Privacidade',
+    termsGpsSuffix: ', incluindo o uso de GPS para verificação do ponto.',
+    termsRequired: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade para continuar.',
   },
   es: {
     tagline: 'Gestión de Personal de Obra',
@@ -152,6 +164,12 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     pendingStep2: 'Recibes la aprobación y obtienes acceso al sistema',
     pendingStep3: 'Inicia sesión con tus credenciales para comenzar',
     backToSignIn: 'Volver a Iniciar Sesión',
+    termsCheckbox: 'Acepto los',
+    termsLink: 'Términos de Uso',
+    termsAnd: 'y la',
+    privacyLink: 'Política de Privacidad',
+    termsGpsSuffix: ', incluyendo el uso de GPS para verificar el registro de entrada.',
+    termsRequired: 'Debes aceptar los Términos de Uso y la Política de Privacidad para continuar.',
   },
 }
 
