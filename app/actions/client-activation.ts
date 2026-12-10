@@ -5,6 +5,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { getCurrentUser } from '@/lib/auth/session'
 import { generateSecureToken, hashToken, hashPassword } from '@/lib/auth/crypto'
 import { REQUEST_UNAVAILABLE_MESSAGE, logAuthInfraFailure } from '@/lib/auth/infra-error'
+import { appBaseUrl } from '@/lib/app-url'
 
 const TOKEN_TTL_HOURS = 72
 
@@ -48,7 +49,7 @@ export async function generateClientActivation(
 
   if (error) return { error: error.message }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const baseUrl = appBaseUrl()
   return { activationUrl: `${baseUrl}/activate?token=${token}` }
 }
 

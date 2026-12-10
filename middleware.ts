@@ -22,7 +22,32 @@ const PUBLIC_API_PATHS = [
   '/api/billing/revenuecat', // RevenueCat → OrbitOps, verified by its auth header
 ]
 
+// Browsers that open the old vercel.app addresses are sent (301) to the
+// app's own domain, set in CANONICAL_APP_HOST (e.g. app.orbitconstructions.com).
+// Not redirected:
+//  - the iOS app: it may only load orbitconstructions.vercel.app
+//    (WKAppBoundDomains) — its WebView user agent has no "Safari/" token;
+//  - /api (webhooks, cron, OAuth callbacks) and anything but GET/HEAD.
+// With CANONICAL_APP_HOST unset nothing is redirected.
+const OLD_APP_HOSTS = ['orbitconstructions.vercel.app', 'gestao-upperconstruction.vercel.app']
+
+function canonicalRedirect(request: NextRequest): NextResponse | null {
+  const target = process.env.CANONICAL_APP_HOST?.trim()
+  if (!target) return null
+  const host = (request.headers.get('host') ?? '').toLowerCase()
+  if (!OLD_APP_HOSTS.includes(host)) return null
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const { pathname, search } = request.nextUrl
+  if (pathname.startsWith('/api') || pathname === '/sw.js') return null
+  const ua = request.headers.get('user-agent') ?? ''
+  if (!/Safari\/|Firefox\//.test(ua)) return null
+  return NextResponse.redirect(`https://${target}${pathname}${search}`, 301)
+}
+
 export function middleware(request: NextRequest) {
+  const redirect = canonicalRedirect(request)
+  if (redirect) return redirect
+
   const { pathname } = request.nextUrl
 
   if (PUBLIC_PATHS.some(p => pathname.startsWith(p))) {

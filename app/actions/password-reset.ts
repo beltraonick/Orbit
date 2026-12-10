@@ -3,6 +3,7 @@
 import { createServiceRoleClient as createClient } from '@/lib/supabase/service-role'
 import { generateSecureToken, hashToken, hashPassword } from '@/lib/auth/crypto'
 import { REQUEST_UNAVAILABLE_MESSAGE, logAuthInfraFailure } from '@/lib/auth/infra-error'
+import { appBaseUrl } from '@/lib/app-url'
 
 // Both flows here run before any session exists — a not-yet-logged-in
 // person requesting or redeeming a reset link. Authorization comes entirely
@@ -80,7 +81,7 @@ export async function requestPasswordReset(
     return { error: REQUEST_UNAVAILABLE_MESSAGE }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const baseUrl = appBaseUrl()
   const resetUrl = `${baseUrl}/reset-password?token=${token}`
   try {
     const { Resend } = await import('resend')
