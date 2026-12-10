@@ -1,14 +1,25 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { recordConsent } from '@/app/actions/consent'
 
+// useSearchParams needs a Suspense boundary, or the production build fails.
 export default function ConsentPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConsentForm />
+    </Suspense>
+  )
+}
+
+function ConsentForm() {
   const router = useRouter()
   const params = useSearchParams()
-  const next = params.get('next') ?? '/home'
+  // Only same-site paths: never send people to another site after accepting.
+  const rawNext = params.get('next') ?? '/home'
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/home'
 
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [locationAccepted, setLocationAccepted] = useState(false)
