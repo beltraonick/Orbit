@@ -5,7 +5,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPage() {
-  const effectiveDate = 'October 9, 2025'
+  const effectiveDate = 'December 10, 2026'
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-12 text-sm leading-relaxed" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>

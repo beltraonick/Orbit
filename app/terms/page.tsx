@@ -5,14 +5,14 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
-  const effectiveDate = 'October 9, 2025'
+  const effectiveDate = 'December 10, 2026'
   const version = '1.0'
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-12 text-sm leading-relaxed" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <h1 className="text-2xl font-bold mb-1">Terms of Use</h1>
       <p className="text-gray-500 mb-1">Effective date: {effectiveDate} &mdash; Version {version}</p>
-      <p className="text-gray-500 mb-8">Last updated: October 9, 2025</p>
+      <p className="text-gray-500 mb-8">Last updated: December 10, 2026</p>
 
       <p className="mb-6">
         These Terms of Use (&ldquo;Terms&rdquo;) govern your access to and use of Orbit Constructions (the
