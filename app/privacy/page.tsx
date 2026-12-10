@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — OrbitOps',
+  title: 'Privacy Policy — Orbit Constructions',
 }
 
 export default function PrivacyPage() {
@@ -13,9 +13,9 @@ export default function PrivacyPage() {
       <p className="text-gray-500 mb-8">Effective date: {effectiveDate}</p>
 
       <p className="mb-6">
-        This Privacy Policy explains how <strong>NicollasBeltraoLLC</strong> (&ldquo;Company&rdquo;,
+        This Privacy Policy explains how <strong>Beltrão LLC</strong> (&ldquo;Company&rdquo;,
         &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) collects, uses, and protects information
-        when you use OrbitOps (the &ldquo;Service&rdquo;). By using the Service, you agree to the
+        when you use Orbit Constructions (the &ldquo;Service&rdquo;). By using the Service, you agree to the
         practices described in this Policy.
       </p>
 
@@ -153,16 +153,16 @@ export default function PrivacyPage() {
           If you have questions or concerns about this Privacy Policy, please contact us at:
         </p>
         <p className="mt-2">
-          <strong>NicollasBeltraoLLC</strong>
+          <strong>Beltrão LLC</strong>
           <br />
-          <a href="mailto:beltraonico@gmail.com" className="underline text-blue-600">
-            beltraonico@gmail.com
+          <a href="mailto:we@novarks.com" className="underline text-blue-600">
+            we@novarks.com
           </a>
         </p>
       </section>
 
       <p className="mt-10 text-gray-400 text-xs">
-        &copy; {new Date().getFullYear()} NicollasBeltraoLLC. All rights reserved.
+        &copy; {new Date().getFullYear()} Beltrão LLC. All rights reserved.
       </p>
     </div>
   )

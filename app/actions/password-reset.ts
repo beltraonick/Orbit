@@ -86,9 +86,9 @@ export async function requestPasswordReset(
   try {
     const { Resend } = await import('resend')
     const { error: sendErr } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-      from: process.env.PASSWORD_RESET_FROM ?? 'OrbitOps <onboarding@resend.dev>',
+      from: process.env.PASSWORD_RESET_FROM ?? 'Orbit Constructions <onboarding@resend.dev>',
       to: normalized,
-      subject: 'Reset your OrbitOps password',
+      subject: 'Reset your Orbit Constructions password',
       text: `Use this link to choose a new password (valid for ${TOKEN_TTL_HOURS} hour):\n\n${resetUrl}\n\nIf you didn't ask for this, you can ignore this email.`,
     })
     if (sendErr) throw new Error(sendErr.message)

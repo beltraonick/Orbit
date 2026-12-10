@@ -51,7 +51,7 @@ export function SplashScreen() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/icon.png"
-          alt="OrbitOps"
+          alt="Orbit Constructions"
           width={88}
           height={88}
           style={{
@@ -77,7 +77,7 @@ export function SplashScreen() {
           userSelect: 'none',
         }}
       >
-        OrbitOps
+        Orbit Constructions
       </p>
     </div>
   )

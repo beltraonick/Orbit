@@ -695,7 +695,7 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-primary">OrbitOps</p>
+                <p className="text-sm font-medium text-primary">Orbit Constructions</p>
                 <p className="text-xs text-secondary">{t('admin.settings.constructionTeamManagement')}</p>
               </div>
               <Badge variant="green">v{VERSION}</Badge>
@@ -710,7 +710,7 @@ export default function SettingsPage() {
                 <Badge variant="green">{t('admin.settings.enabled')}</Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-secondary">OrbitOps AI</span>
+                <span className="text-xs text-secondary">Orbit AI</span>
                 <Badge variant={orbitAiKey ? 'green' : 'amber'}>
                   {orbitAiKey ? t('common.active') : t('admin.settings.addApiKey')}
                 </Badge>
@@ -720,8 +720,8 @@ export default function SettingsPage() {
         </Card>
       </Section>
 
-      {/* OrbitOps AI setup */}
-      <Section title="OrbitOps AI">
+      {/* Orbit AI setup */}
+      <Section title="Orbit AI">
         <Card>
           <div className="flex items-start gap-3 mb-4">
             <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
@@ -734,7 +734,7 @@ export default function SettingsPage() {
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-primary">OrbitOps AI Business Copilot</p>
+              <p className="text-sm font-semibold text-primary">Orbit AI Business Copilot</p>
               <p className="text-xs text-secondary mt-0.5">{t('admin.settings.aiDescription')}</p>
             </div>
           </div>

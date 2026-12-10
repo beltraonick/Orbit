@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Terms of Use — OrbitOps',
+  title: 'Terms of Use — Orbit Constructions',
 }
 
 export default function TermsPage() {
@@ -13,16 +13,16 @@ export default function TermsPage() {
       <p className="text-gray-500 mb-8">Effective date: {effectiveDate}</p>
 
       <p className="mb-6">
-        These Terms of Use (&ldquo;Terms&rdquo;) govern your access to and use of OrbitOps (the
-        &ldquo;Service&rdquo;), operated by <strong>NicollasBeltraoLLC</strong> (&ldquo;Company&rdquo;,
-        &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;). By accessing or using OrbitOps, you
+        These Terms of Use (&ldquo;Terms&rdquo;) govern your access to and use of Orbit Constructions (the
+        &ldquo;Service&rdquo;), operated by <strong>Beltrão LLC</strong> (&ldquo;Company&rdquo;,
+        &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;). By accessing or using Orbit Constructions, you
         agree to be bound by these Terms. If you do not agree, do not use the Service.
       </p>
 
       <section className="mb-6">
         <h2 className="font-semibold text-base mb-2">1. Description of Service</h2>
         <p>
-          OrbitOps is a workforce-management platform that allows construction businesses to track employee
+          Orbit Constructions is a workforce-management platform that allows construction businesses to track employee
           time, manage projects, record expenses and mileage, and oversee field operations. Access is
           granted only to authorized users of a subscribing business.
         </p>
@@ -46,7 +46,7 @@ export default function TermsPage() {
         <h2 className="font-semibold text-base mb-2">3. Intellectual Property</h2>
         <p>
           The Service, including all software, design, text, graphics, and other content, is the exclusive
-          property of NicollasBeltraoLLC and is protected by applicable intellectual property laws. No
+          property of Beltrão LLC and is protected by applicable intellectual property laws. No
           license, right, title, or interest in the Service is transferred to you other than the limited
           right to use it as described in these Terms. You may not copy, reproduce, distribute, or create
           derivative works without our prior written permission.
@@ -56,7 +56,7 @@ export default function TermsPage() {
       <section className="mb-6">
         <h2 className="font-semibold text-base mb-2">4. Business Data &amp; Privacy</h2>
         <p>
-          Data entered into OrbitOps by your organization (employee records, time entries, project
+          Data entered into Orbit Constructions by your organization (employee records, time entries, project
           information, etc.) remains owned by your organization. We process this data solely to provide the
           Service. Please review our <a href="/privacy" className="underline text-blue-600">Privacy Policy</a> for
           full details on how we collect, use, and protect information.
@@ -86,7 +86,7 @@ export default function TermsPage() {
       <section className="mb-6">
         <h2 className="font-semibold text-base mb-2">7. Limitation of Liability</h2>
         <p>
-          TO THE MAXIMUM EXTENT PERMITTED BY LAW, NicollasBeltraoLLC SHALL NOT BE LIABLE FOR ANY INDIRECT,
+          TO THE MAXIMUM EXTENT PERMITTED BY LAW, BELTRÃO LLC SHALL NOT BE LIABLE FOR ANY INDIRECT,
           INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR DATA, ARISING
           OUT OF OR IN CONNECTION WITH YOUR USE OF THE SERVICE, EVEN IF WE HAVE BEEN ADVISED OF THE
           POSSIBILITY OF SUCH DAMAGES. OUR TOTAL LIABILITY TO YOU FOR ANY CLAIM ARISING UNDER THESE TERMS
@@ -123,15 +123,15 @@ export default function TermsPage() {
         <h2 className="font-semibold text-base mb-2">11. Contact</h2>
         <p>
           For questions about these Terms, please contact us at{' '}
-          <a href="mailto:beltraonico@gmail.com" className="underline text-blue-600">
-            beltraonico@gmail.com
+          <a href="mailto:we@novarks.com" className="underline text-blue-600">
+            we@novarks.com
           </a>
           .
         </p>
       </section>
 
       <p className="mt-10 text-gray-400 text-xs">
-        &copy; {new Date().getFullYear()} NicollasBeltraoLLC. All rights reserved.
+        &copy; {new Date().getFullYear()} Beltrão LLC. All rights reserved.
       </p>
     </div>
   )

@@ -34,9 +34,9 @@ export default async function ClientLayout({ children }: { children: React.React
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="OrbitOps" className="w-7 h-7 rounded-lg object-cover" />
+          <img src="/icon.png" alt="Orbit Constructions" className="w-7 h-7 rounded-lg object-cover" />
           <div>
-            <p className="text-sm font-semibold text-primary leading-tight">OrbitOps</p>
+            <p className="text-sm font-semibold text-primary leading-tight">Orbit Constructions</p>
             <p className="text-[10px] text-tertiary leading-tight">{t(user.language, 'client.portalLabel')}</p>
           </div>
         </div>

@@ -248,7 +248,7 @@ export default async function TaskReportPage({
         </div>
 
         <div className="cover-footer">
-          <span className="cover-footer-text">Gerado por OrbitOps</span>
+          <span className="cover-footer-text">Gerado por Orbit Constructions</span>
           <span className="cover-footer-text">{companyName} · {reportDate}</span>
         </div>
       </div>

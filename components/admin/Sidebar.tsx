@@ -23,7 +23,7 @@ function useNav() {
     ),
   },
   {
-    label: 'OrbitOps AI',
+    label: 'Orbit AI',
     mobileLabel: 'AI',
     href: '/admin/ai',
     icon: (
@@ -303,9 +303,9 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5 border-b border-[var(--border)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="OrbitOps" className="w-8 h-8 rounded-lg flex-shrink-0 object-cover" />
+          <img src="/icon.png" alt="Orbit Constructions" className="w-8 h-8 rounded-lg flex-shrink-0 object-cover" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-primary truncate leading-tight">OrbitOps</p>
+            <p className="text-sm font-semibold text-primary truncate leading-tight">Orbit Constructions</p>
             <p className="text-[11px] text-tertiary truncate">{t('common.workforce')}</p>
           </div>
         </div>
@@ -388,8 +388,8 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="OrbitOps" className="w-7 h-7 rounded-lg object-cover" />
-          <span className="text-sm font-semibold text-primary">OrbitOps</span>
+          <img src="/icon.png" alt="Orbit Constructions" className="w-7 h-7 rounded-lg object-cover" />
+          <span className="text-sm font-semibold text-primary">Orbit Constructions</span>
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />

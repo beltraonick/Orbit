@@ -6,13 +6,13 @@ import { SplashScreen } from '@/components/SplashScreen'
 import { AppUpdater } from '@/components/AppUpdater'
 
 export const metadata: Metadata = {
-  title: 'OrbitOps',
-  description: 'OrbitOps — Plataforma de gestão de equipes',
+  title: 'Orbit Constructions',
+  description: 'Orbit Constructions — Plataforma de gestão de equipes',
   manifest: '/manifest.json',
-  applicationName: 'OrbitOps',
+  applicationName: 'Orbit Constructions',
   appleWebApp: {
     capable: true,
-    title: 'OrbitOps',
+    title: 'Orbit Constructions',
     statusBarStyle: 'black-translucent',
   },
   icons: {
@@ -49,8 +49,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{if(localStorage.getItem('orbit-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
           }}
         />
-        <meta name="apple-mobile-web-app-title" content="OrbitOps" />
-        <meta name="application-name" content="OrbitOps" />
+        <meta name="apple-mobile-web-app-title" content="Orbit Constructions" />
+        <meta name="application-name" content="Orbit Constructions" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="icon" sizes="192x192" href="/icon-192.png" type="image/png" />
         <link rel="icon" sizes="512x512" href="/icon-512.png" type="image/png" />

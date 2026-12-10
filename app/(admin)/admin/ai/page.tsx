@@ -306,7 +306,7 @@ export default function AdminAIPage() {
             <OrbitSphere active={loading || creating} size={22} />
           </div>
           <div>
-            <h1 className="text-base font-bold text-primary tracking-tight">OrbitOps AI</h1>
+            <h1 className="text-base font-bold text-primary tracking-tight">Orbit AI</h1>
             <p className="text-[11px] text-green flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse inline-block" />
               {t('admin.aiChat.subtitle')}

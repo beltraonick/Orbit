@@ -133,7 +133,7 @@ export async function startCheckout(planKey: string, interval: string): Promise<
   const user = requireAdmin()
   if (!user) return { error: 'Not authorized.' }
   if (!isPlanKey(planKey) || (interval !== 'month' && interval !== 'year')) return { error: 'Invalid plan.' }
-  if (!stripeConfigured()) return { error: 'Online payment is not set up yet. Please contact OrbitOps support.' }
+  if (!stripeConfigured()) return { error: 'Online payment is not set up yet. Please contact Orbit Constructions support.' }
   const companyId = user.company_id as string
 
   const supabase = createClient()
