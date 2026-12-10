@@ -67,13 +67,19 @@ export async function recordConsentForProfile(
 export async function hasAcceptedCurrentTerms(profileId: string): Promise<boolean> {
   try {
     const supabase = createServiceRoleClient()
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('consent_logs')
       .select('id')
       .eq('profile_id', profileId)
       .eq('terms_version', TERMS_VERSION)
-      .maybeSingle()
-    return !!data
+      .limit(1)
+    // A database error (e.g. table missing) must never lock people out:
+    // treat it as accepted and log it.
+    if (error) {
+      logAuthInfraFailure('consent.check', error)
+      return true
+    }
+    return (data?.length ?? 0) > 0
   } catch {
     // On infra failure, don't block login — consent gate is best-effort at login time.
     return true
