@@ -1,6 +1,7 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -426,7 +427,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
             <h2 className="text-sm font-semibold text-primary">{t('admin.reports.byEmployee')}</h2>
           </div>
           {loading ? (
-            <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+            <SkeletonRows />
           ) : rows.length === 0 ? (
             <p className="px-5 py-10 text-sm text-secondary text-center">{t('admin.reports.noDataPeriod')}</p>
           ) : (
@@ -483,7 +484,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
             <h2 className="text-sm font-semibold text-primary">{t('admin.reports.allEntries')}</h2>
           </div>
           {loading ? (
-            <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+            <SkeletonRows />
           ) : entries.length === 0 ? (
             <p className="px-5 py-10 text-sm text-secondary text-center">{t('admin.reports.noEntriesPeriod')}</p>
           ) : (
@@ -547,7 +548,6 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
 // ─── Expenses Tab ─────────────────────────────────────────────────────────────
 
 function ExpensesReport({ period, customStart, customEnd }: { period: string; customStart?: string; customEnd?: string }) {
-  const { t } = useTranslation()
   const companyId = useCompanyId()
   const [expenses, setExpenses] = useState<ExpenseRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -636,7 +636,7 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
           <h2 className="text-sm font-semibold text-primary">Expense Submissions</h2>
         </div>
         {loading ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+          <SkeletonRows />
         ) : expenses.length === 0 ? (
           <p className="px-5 py-10 text-sm text-secondary text-center">No expenses for this period.</p>
         ) : filtered.length === 0 ? (
@@ -681,7 +681,6 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
 // ─── Mileage Tab ──────────────────────────────────────────────────────────────
 
 function MileageReport({ period, customStart, customEnd }: { period: string; customStart?: string; customEnd?: string }) {
-  const { t } = useTranslation()
   const companyId = useCompanyId()
   const [trips, setTrips] = useState<MileageRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -758,7 +757,7 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
           <h2 className="text-sm font-semibold text-primary">Mileage Trips</h2>
         </div>
         {loading ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+          <SkeletonRows />
         ) : trips.length === 0 ? (
           <p className="px-5 py-10 text-sm text-secondary text-center">No mileage trips for this period.</p>
         ) : filtered.length === 0 ? (

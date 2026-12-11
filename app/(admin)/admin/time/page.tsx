@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -515,7 +516,7 @@ export default function TimePage() {
               </h2>
             </div>
             {loading ? (
-              <p className="text-sm text-secondary">{t('common.loading')}</p>
+              <SkeletonRows rows={2} />
             ) : activeEntries.length === 0 ? (
               <p className="text-sm text-secondary">{t('admin.time.noActiveSifts')}</p>
             ) : (
@@ -643,7 +644,7 @@ export default function TimePage() {
             </div>
             <Card padding="none">
               {loading ? (
-                <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+                <SkeletonRows />
               ) : historyEntries.length === 0 ? (
                 <p className="px-5 py-10 text-sm text-secondary text-center">{t('admin.time.noHistory')}</p>
               ) : (

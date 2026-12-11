@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { SkeletonLine } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -649,7 +650,7 @@ export default function TasksPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.tasks.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {loading ? t('common.loading') : <>{t('admin.tasks.summary').replace('{n}', String(counts.pending)).replace('{m}', String(counts.in_progress)).replace('{k}', String(counts.completed))}</>}
+            {loading ? <SkeletonLine className="w-48" /> : <>{t('admin.tasks.summary').replace('{n}', String(counts.pending)).replace('{m}', String(counts.in_progress)).replace('{k}', String(counts.completed))}</>}
           </p>
         </div>
         <div className="flex items-center gap-2">

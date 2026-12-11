@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { getPendingRequests, getRecentMembers, approveMember, rejectMember } from '@/app/actions/membership'
 import { getCompanyInviteCode, disableInviteCode, regenerateInviteCode } from '@/app/actions/invites'
 import type { MembershipRequest, RecentMember } from '@/app/actions/membership'
@@ -152,7 +153,7 @@ export default function MembersPage() {
 
       {loading ? (
         <Card>
-          <p className="text-sm text-secondary text-center py-4">{t('common.loading')}</p>
+          <SkeletonRows />
         </Card>
       ) : requests.length === 0 ? (
         <Card>

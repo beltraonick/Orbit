@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -134,7 +135,7 @@ export default function PhotosPage() {
       <div className="mb-6 md:mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.photos.title')}</h1>
-          <p className="text-sm text-secondary mt-1">{loading ? t('common.loading') : <>{photos.length} {photos.length !== 1 ? t('admin.photos.photoPlural') : t('admin.photos.photoSingular')}</>}</p>
+          <p className="text-sm text-secondary mt-1">{loading ? <SkeletonLine className="w-48" /> : <>{photos.length} {photos.length !== 1 ? t('admin.photos.photoPlural') : t('admin.photos.photoSingular')}</>}</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="w-44">
@@ -179,7 +180,7 @@ export default function PhotosPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-secondary text-center py-16">{t('common.loading')}</p>
+        <SkeletonRows />
       ) : filtered.length === 0 ? (
         <Card className="flex flex-col items-center justify-center py-16 gap-3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-12 h-12 text-tertiary">

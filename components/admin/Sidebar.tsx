@@ -284,7 +284,8 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
   const notClockedIn = alerts.notClockedIn ?? 0
   const dayOffRequests = alerts.dayOffRequests ?? 0
   const newPayApprovals = alerts.newPayApprovals ?? 0
-  const moreHasBadge = (pendingCount > 0 || auditCount > 0 || notClockedIn > 0 || dayOffRequests > 0 || newPayApprovals > 0)
+  // Pending items inside the More menu, so the tab shows how many need a look.
+  const moreCount = pendingCount + auditCount + notClockedIn + dayOffRequests + newPayApprovals
 
   const getBadge = (href: string) => {
     if (href === '/admin/members' && pendingCount > 0) return { count: pendingCount, color: 'brand' }
@@ -464,11 +465,13 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                 <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
               </svg>
-              {moreHasBadge && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-brand border border-surface" />
+              {moreCount > 0 && (
+                <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface">
+                  {moreCount > 99 ? '99+' : moreCount}
+                </span>
               )}
             </span>
-            <span className="leading-tight">More</span>
+            <span className="leading-tight">{t('common.nav.more')}</span>
             {sheetActive && (
               <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-brand" />
             )}
@@ -537,9 +540,11 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
                         {item.icon}
                         {badge && (
                           <span className={[
-                            'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border border-surface',
+                            'absolute -top-2 -right-3 min-w-[16px] h-4 px-1 rounded-full border border-surface text-white text-[9px] font-bold leading-none flex items-center justify-center',
                             badge.color === 'brand' ? 'bg-brand' : badge.color === 'green' ? 'bg-green' : 'bg-amber',
-                          ].join(' ')} />
+                          ].join(' ')}>
+                            {badge.count > 99 ? '99+' : badge.count}
+                          </span>
                         )}
                       </span>
                       <span className="text-[10px] font-medium leading-tight text-center">

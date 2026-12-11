@@ -139,9 +139,18 @@ export default function AdminAIPage() {
   }, [])
 
   useEffect(() => {
-    loadConversations().then(list => {
-      if (list && list.length > 0) selectConversation(list[0].id)
-    })
+    // A question typed on the dashboard arrives as ?q= — start a fresh chat
+    // with it (consent is asked here, inside send). Otherwise reopen the
+    // latest chat.
+    const q = new URLSearchParams(window.location.search).get('q')?.trim()
+    if (q) {
+      window.history.replaceState(null, '', '/admin/ai')
+      loadConversations().then(() => { activeIdRef.current = null; setActiveId(null); send(q) })
+    } else {
+      loadConversations().then(list => {
+        if (list && list.length > 0) selectConversation(list[0].id)
+      })
+    }
     inputRef.current?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

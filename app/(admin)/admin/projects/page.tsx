@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { SkeletonLine } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -351,7 +352,7 @@ export default function ProjectsPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.projects.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {loading ? t('common.loading') : <>{t('admin.projects.summary').replace('{n}', String(active)).replace('{m}', String(projects.length))}</>}
+            {loading ? <SkeletonLine className="w-48" /> : <>{t('admin.projects.summary').replace('{n}', String(active)).replace('{m}', String(projects.length))}</>}
           </p>
         </div>
         <Button onClick={openAdd}>{t('admin.projects.addProject')}</Button>

@@ -68,12 +68,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <LocaleProvider locale={user.language}>
       <CompanyProvider companyId={user.company_id as string}>
         <UserProvider user={{ id: user.id, name: user.full_name }}>
-          <div className="flex h-screen bg-background overflow-hidden">
+          <div className="flex h-screen h-[100dvh] bg-background overflow-hidden">
             <SupabaseAuthBridge />
             <OfflineBanner />
             <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} />
             {/* mobile top = 3.5rem + safe-area-top via .pt-safe-header; resets at md */}
-            <main className="flex-1 md:ml-[240px] overflow-y-auto pt-safe-header pb-20 md:pb-0">
+            <main className="flex-1 md:ml-[240px] overflow-y-auto overscroll-y-contain pt-safe-header pb-admin-nav md:pb-0">
               {access && (
                 <AccountBanner role="admin" state={access.state} blocked={access.blocked} trialDaysLeft={access.trialDaysLeft} subscribed={access.subscribed} />
               )}

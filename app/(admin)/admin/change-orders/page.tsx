@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -154,7 +155,7 @@ export default function ChangeOrdersPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.changeOrders.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {loading ? t('common.loading') : <>{t('admin.changeOrders.awaitingClient').replace('{n}', String(pendingCount))} · {t('admin.changeOrders.approvedAmount').replace('{amount}', `$${approvedTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`)}</>}
+            {loading ? <SkeletonLine className="w-48" /> : <>{t('admin.changeOrders.awaitingClient').replace('{n}', String(pendingCount))} · {t('admin.changeOrders.approvedAmount').replace('{amount}', `$${approvedTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`)}</>}
           </p>
         </div>
         <Button onClick={openAdd} disabled={projects.length === 0}>{t('admin.changeOrders.newExtra')}</Button>
@@ -172,7 +173,7 @@ export default function ChangeOrdersPage() {
 
       <Card padding="none">
         {loading ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">{t('common.loading')}</p>
+          <SkeletonRows />
         ) : filtered.length === 0 ? (
           <p className="px-5 py-10 text-sm text-secondary text-center">
             {orders.length === 0 ? t('admin.changeOrders.noChangeOrdersYet') : t('admin.changeOrders.noResultsForFilter')}

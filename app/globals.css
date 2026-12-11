@@ -100,10 +100,19 @@ html, body {
   font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
   min-height: 100vh;
   min-height: 100dvh;
+  /* No rubber-band pull past the top/bottom (it showed a black strip on iPhone). */
+  overscroll-behavior-y: none;
 }
+/* Cut sideways overflow on <html> only. "overflow-x: hidden" on both html and
+   body turned body into its own scroll box on iPhone, so pages scrolled
+   "loose" and sticky/fixed headers jumped. "clip" hides it without that. */
+html { overflow-x: clip; }
+/* Sideways strips (tab bars, wide tables) only scroll sideways. Without this,
+   a 1px underline made them scroll up/down too, so swiping the Payroll tabs
+   moved them vertically. None of these strips has a fixed height. */
+.overflow-x-auto { overflow-y: hidden; overscroll-behavior-x: contain; }
 
 /* safe-area insets for iOS notch / home indicator */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -111,6 +120,10 @@ html, body {
 /* admin mobile main: below fixed header (3.5rem) + status bar; resets on md */
 .pt-safe-header { padding-top: calc(3.5rem + env(safe-area-inset-top, 0px)); }
 @media (min-width: 768px) { .pt-safe-header { padding-top: 0; } }
+/* admin mobile main: room for the fixed bottom tab bar + home indicator, so
+   the last rows of long pages (Reports, Employees) are never hidden. */
+.pb-admin-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { .pb-admin-nav { padding-bottom: 0; } }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
