@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { T } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { Card } from '@/components/ui/Card'
@@ -86,6 +86,7 @@ function statusBadge(status: string) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function EmployeeMileagePage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const permissions = usePermissions()
@@ -270,7 +271,7 @@ export default function EmployeeMileagePage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="font-semibold text-green">{m('gpsTracking')}</p>
-              <p className="text-sm text-green">{fmtMi(liveDistance)} recorded</p>
+              <p className="text-sm text-green">{fmtMi(liveDistance)} <Tr en="recorded" pt="registradas" es="registradas" /></p>
             </div>
             <Button onClick={endGps} disabled={saving}>{m('endGps')}</Button>
           </div>
@@ -313,7 +314,7 @@ export default function EmployeeMileagePage() {
                         <div className="flex gap-1 mt-2">
                           {canManual && <Button size="sm" variant="ghost" onClick={() => openEdit(trip)}>{m('editTrip')}</Button>}
                           <Button size="sm" variant="ghost" onClick={async () => { actionFailed(await submitMileageTrip(trip.id)); load() }}>{m('submitForReview')}</Button>
-                          <Button size="sm" variant="ghost" onClick={async () => { if (!confirm('Delete this trip?')) return; actionFailed(await deleteMileageTrip(trip.id)); load() }}>✕</Button>
+                          <Button size="sm" variant="ghost" onClick={async () => { if (!confirm(tx("Delete this trip?"))) return; actionFailed(await deleteMileageTrip(trip.id)); load() }}>✕</Button>
                         </div>
                       )}
                     </div>
@@ -363,7 +364,7 @@ export default function EmployeeMileagePage() {
             <Input label={m('purpose')} value={form.purpose} onChange={e => setForm(f => ({ ...f, purpose: e.target.value }))} placeholder={m('purposePlaceholder')} />
             <Input label={m('distance')} type="number" value={form.distance_miles} onChange={e => setForm(f => ({ ...f, distance_miles: e.target.value }))} placeholder="0.0" />
             {form.distance_miles && parseFloat(form.distance_miles) > 0 && (
-              <p className="text-xs text-gray-400">Reimbursement: {fmt$(parseFloat(form.distance_miles) * rate)}</p>
+              <p className="text-xs text-gray-400"><Tr en="Reimbursement:" pt="Reembolso:" es="Reembolso:" /> {fmt$(parseFloat(form.distance_miles) * rate)}</p>
             )}
 
             {vehicles.length > 0 && (

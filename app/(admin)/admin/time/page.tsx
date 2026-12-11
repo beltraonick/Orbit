@@ -478,7 +478,7 @@ export default function TimePage() {
           onClick={openAdd}
           className="shrink-0 px-3 py-2 text-sm font-medium rounded-button bg-brand text-white hover:bg-brand/90 transition-colors"
         >
-          + Add Entry
+          <T s={"+ Add Entry"} />
         </button>
       </div>
 
@@ -853,7 +853,7 @@ export default function TimePage() {
                   onChange={e => setEditProjectId(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-input border border-[var(--border)] bg-[var(--surface)] text-primary"
                 >
-                  <option value="">— no project —</option>
+                  <option value="">{tx("— no project —")}</option>
                   {projects.map(p => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
@@ -901,7 +901,7 @@ export default function TimePage() {
                 onChange={e => setAddPersonId(e.target.value)}
                 className="w-full px-3 py-2 text-sm rounded-input border border-[var(--border)] bg-[var(--surface)] text-primary"
               >
-                <option value="">— select —</option>
+                <option value="">{tx("— select —")}</option>
                 {employees.map(p => (
                   <option key={p.id} value={p.id}>{p.full_name}</option>
                 ))}
@@ -939,7 +939,7 @@ export default function TimePage() {
                   onChange={e => setAddProjectId(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-input border border-[var(--border)] bg-[var(--surface)] text-primary"
                 >
-                  <option value="">— no project —</option>
+                  <option value="">{tx("— no project —")}</option>
                   {projects.map(p => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
@@ -951,7 +951,7 @@ export default function TimePage() {
               <Input
                 value={addNotes}
                 onChange={ev => setAddNotes(ev.target.value)}
-                placeholder="e.g. make-up shift from last week"
+                placeholder={tx("e.g. make-up shift from last week")}
               />
             </div>
             {addError && <p className="text-xs text-danger">{addError}</p>}

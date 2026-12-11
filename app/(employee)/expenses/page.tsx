@@ -231,7 +231,7 @@ export default function EmployeeExpensesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this expense?')) return
+    if (!confirm(tx("Delete this expense?"))) return
     actionFailed(await deleteExpense(id))
     load()
   }
@@ -373,7 +373,7 @@ export default function EmployeeExpensesPage() {
                 label={tx("Merchant / Store")}
                 value={form.description}
                 onChange={ev => setForm(f => ({ ...f, description: ev.target.value }))}
-                placeholder="e.g. Home Depot"
+                placeholder={tx("e.g. Home Depot")}
               />
 
               <Input
@@ -399,7 +399,7 @@ export default function EmployeeExpensesPage() {
                     onChange={ev => setForm(f => ({ ...f, category_id: ev.target.value }))}
                     className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                   >
-                    <option value="">— Select —</option>
+                    <option value="">{tx("— Select —")}</option>
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
@@ -413,7 +413,7 @@ export default function EmployeeExpensesPage() {
                     onChange={ev => setForm(f => ({ ...f, project_id: ev.target.value }))}
                     className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                   >
-                    <option value="">— None —</option>
+                    <option value="">{tx("— None —")}</option>
                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                 </div>

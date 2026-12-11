@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { Tr } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { queueIfOffline } from '@/lib/offline-queue'
@@ -536,7 +537,7 @@ export function ClockButtons({
       )}
       {!canClockInNow && (
         <p className="text-xs text-amber text-center">
-          Clock-in is only available between {clockWindow.clock_in_window_start} and {clockWindow.clock_in_window_end}.
+          <Tr en={<>Clock-in is only available between {clockWindow.clock_in_window_start} and {clockWindow.clock_in_window_end}.</>} pt={<>O ponto só pode ser batido entre {clockWindow.clock_in_window_start} e {clockWindow.clock_in_window_end}.</>} es={<>La entrada solo se puede marcar entre {clockWindow.clock_in_window_start} y {clockWindow.clock_in_window_end}.</>} />
         </p>
       )}
       <Button size="lg" onClick={clockIn} loading={loading} disabled={!canClockInNow} className="w-full">

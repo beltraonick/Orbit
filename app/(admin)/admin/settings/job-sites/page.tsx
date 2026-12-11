@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -173,7 +173,7 @@ export default function JobSitesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm('Delete this job site? This cannot be undone.')) return
+    if (!window.confirm(tx("Delete this job site? This cannot be undone."))) return
     const supabase = createClient()
     await supabase.from('job_sites').delete().eq('id', id)
     setSites(prev => prev.filter(s => s.id !== id))
@@ -200,7 +200,7 @@ export default function JobSitesPage() {
         <form onSubmit={handleAdd} className="space-y-3">
           <Input
             label={tx("Site Name")}
-            placeholder="e.g. Main Street Project"
+            placeholder={tx("e.g. Main Street Project")}
             value={name}
             onChange={e => setName(e.target.value)}
           />
@@ -219,7 +219,7 @@ export default function JobSitesPage() {
                   }}
                   onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                   onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                  placeholder="e.g. Hampton Inn Beckley, WV"
+                  placeholder={tx("e.g. Hampton Inn Beckley, WV")}
                   className="h-11 flex-1 rounded-input bg-surface-elevated border border-[var(--border)] px-4 text-sm text-primary placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 transition-colors"
                 />
                 {!lat && (
@@ -346,7 +346,7 @@ export default function JobSitesPage() {
                       onClick={() => { setEditingRadiusId(site.id); setEditingRadiusValue(String(site.radius_meters)) }}
                       className="text-xs text-secondary hover:text-primary mt-1"
                     >
-                      {site.radius_meters} m radius · <span className="underline"><T s={"Edit"} /></span>
+                      {site.radius_meters} <Tr en="m radius" pt="m de raio" es="m de radio" /> · <span className="underline"><T s={"Edit"} /></span>
                     </button>
                   )}
                 </div>

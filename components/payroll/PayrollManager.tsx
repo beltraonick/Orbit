@@ -1,7 +1,7 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -505,7 +505,7 @@ export function PayrollManager() {
   }
 
   async function handleDeleteManual(id: string) {
-    if (!window.confirm('Delete this manual compensation entry?')) return
+    if (!window.confirm(tx("Delete this manual compensation entry?"))) return
     const result = await deleteManualCompensation(id)
     if (result.error) { window.alert(result.error); return }
     await load()
@@ -932,8 +932,11 @@ ${manualOnlySections}
             <path fillRule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clipRule="evenodd" />
           </svg>
           <p className="text-sm text-green">
-            Finalized{finalizedAt ? ` on ${new Date(finalizedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
-            {finalizedByName ? ` by ${finalizedByName}` : ''} — marked as paid. These numbers are locked and will not change even if rates or the Pay System change later.
+            <Tr
+              en={<>Finalized{finalizedAt ? ` on ${new Date(finalizedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}{finalizedByName ? ` by ${finalizedByName}` : ''} — marked as paid. These numbers are locked and will not change even if rates or the Pay System change later.</>}
+              pt={<>Fechado{finalizedAt ? ` em ${new Date(finalizedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}{finalizedByName ? ` por ${finalizedByName}` : ''} — marcado como pago. Estes valores ficam travados e não mudam mesmo se os valores ou a forma de pagamento mudarem depois.</>}
+              es={<>Cerrado{finalizedAt ? ` el ${new Date(finalizedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}{finalizedByName ? ` por ${finalizedByName}` : ''} — marcado como pagado. Estos valores quedan fijos y no cambian aunque cambien las tarifas o la forma de pago.</>}
+            />
             {nextPeriodNote ? ` ${nextPeriodNote}` : ''}
           </p>
         </div>
@@ -1285,7 +1288,7 @@ ${manualOnlySections}
               onClick={openAddManual}
               className="flex items-center gap-1.5 px-3 py-2 rounded-button bg-brand text-white text-sm hover:opacity-90 transition-opacity"
             >
-              + Add Manual Compensation
+              <T s={"+ Add Manual Compensation"} />
             </button>
           </div>
           {manualRows.length === 0 ? (
@@ -1489,7 +1492,7 @@ ${manualOnlySections}
                   required
                   value={manualForm.description}
                   onChange={e => setManualForm(f => ({ ...f, description: e.target.value }))}
-                  placeholder="e.g. Rooms completed / production work — Hampton Inn Beckley"
+                  placeholder={tx("e.g. Rooms completed / production work — Hampton Inn Beckley")}
                   className="w-full text-sm rounded-button border border-[var(--border)] px-2.5 py-2 bg-surface text-primary resize-none"
                   rows={2}
                 />

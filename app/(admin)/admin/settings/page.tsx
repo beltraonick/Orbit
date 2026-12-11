@@ -1,7 +1,7 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -35,6 +35,7 @@ interface QBOMapping { profile_id: string; qbo_employee_id: string; qbo_employee
 
 function QBOIntegrationSection() {
   const { t } = useTranslation()
+  const tx = useTx()
   const [status, setStatus] = useState<QBOStatus | null>(null)
   const [loadingStatus, setLoadingStatus] = useState(true)
   const [disconnecting, setDisconnecting] = useState(false)
@@ -74,7 +75,7 @@ function QBOIntegrationSection() {
   }, [fetchStatus])
 
   async function handleDisconnect() {
-    if (!window.confirm('Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.')) return
+    if (!window.confirm(tx('Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.'))) return
     setDisconnecting(true)
     try {
       await fetch('/api/qbo/disconnect', { method: 'POST' })
@@ -204,7 +205,7 @@ function QBOIntegrationSection() {
 
           {status.stats?.lastSync && (
             <p className="text-xs text-secondary">
-              Última sincronização: {new Date(status.stats.lastSync).toLocaleString('pt-BR')}
+              <Tr en="Last sync:" pt="Última sincronização:" es="Última sincronización:" /> {new Date(status.stats.lastSync).toLocaleString()}
             </p>
           )}
 
@@ -254,7 +255,7 @@ function QBOIntegrationSection() {
                 loading={syncing}
                 className="flex-1"
               >
-                Sincronizar pendentes ({status.stats!.pending})
+                <Tr en="Sync pending" pt="Sincronizar pendentes" es="Sincronizar pendientes" /> ({status.stats!.pending})
               </Button>
             )}
             <Button
@@ -271,8 +272,11 @@ function QBOIntegrationSection() {
           {showMapping && (
             <div className="space-y-2">
               <p className="text-xs font-medium text-secondary">
-                Mapeie cada funcionário do Orbit para o Employee correspondente no QuickBooks.
-                Funcionários sem mapeamento são ignorados no sync.
+                <Tr
+                  en="Match each Orbit employee to the same Employee in QuickBooks. Employees without a match are skipped when syncing."
+                  pt="Mapeie cada funcionário do Orbit para o Employee correspondente no QuickBooks. Funcionários sem mapeamento são ignorados no sync."
+                  es="Relaciona cada empleado de Orbit con su Employee en QuickBooks. Los empleados sin relación se omiten al sincronizar."
+                />
               </p>
               {loadingMapping ? (
                 <div className="h-10 bg-surface-elevated rounded-input animate-pulse" />
@@ -296,7 +300,7 @@ function QBOIntegrationSection() {
                               handleMapChange(profile.id, e.target.value, sel?.DisplayName ?? '')
                             }}
                           >
-                            <option value="">— Não mapeado —</option>
+                            <option value="">{tx('— Não mapeado —')}</option>
                             {qboEmployees.map(emp => (
                               <option key={emp.Id} value={emp.Id}>{emp.DisplayName}</option>
                             ))}
@@ -321,9 +325,11 @@ function QBOIntegrationSection() {
       ) : (
         <div className="px-5 py-4 space-y-3">
           <p className="text-xs text-secondary">
-            Conecte sua conta QuickBooks Online para sincronizar automaticamente as horas
-            de trabalho após cada batida de ponto. Apenas dados de tempo são enviados —
-            nenhuma informação financeira é compartilhada.
+            <Tr
+              en="Connect your QuickBooks Online account to sync work hours automatically after each clock-in. Only time data is sent — no financial information is shared."
+              pt="Conecte sua conta QuickBooks Online para sincronizar automaticamente as horas de trabalho após cada batida de ponto. Apenas dados de tempo são enviados — nenhuma informação financeira é compartilhada."
+              es="Conecta tu cuenta de QuickBooks Online para sincronizar las horas de trabajo automáticamente después de cada entrada. Solo se envían datos de tiempo — no se comparte información financiera."
+            />
           </p>
           <a href="/api/qbo/connect">
             <Button className="w-full" variant="primary">
@@ -766,13 +772,11 @@ export default function SettingsPage() {
             ) : (
               <>
                 <p className="text-xs text-secondary">
-                  Optional — off by default. When on, employees can only clock <em>themselves</em> in during the window below.
-                  Past &ldquo;Normal end of day&rdquo;, anyone still clocked in is asked &ldquo;still working?&rdquo; on their
-                  next app open — say no and they&apos;re clocked out, say yes and it keeps running. Past &ldquo;Auto clock-out
-                  at&rdquo; (set this later, e.g. a few hours after normal end), nobody is asked anymore — it just closes
-                  automatically, no exceptions. Keep these two different if anyone ever works real overtime, or the hard
-                  deadline will cut it off. Supervisors/admins clocking a team member in via the Team Clock tool are never
-                  restricted by this.
+                  <Tr
+                    en={<>Optional — off by default. When on, employees can only clock <em>themselves</em> in during the window below. Past &ldquo;Normal end of day&rdquo;, anyone still clocked in is asked &ldquo;still working?&rdquo; on their next app open — say no and they&apos;re clocked out, say yes and it keeps running. Past &ldquo;Auto clock-out at&rdquo; (set this later, e.g. a few hours after normal end), nobody is asked anymore — it just closes automatically, no exceptions. Keep these two different if anyone ever works real overtime, or the hard deadline will cut it off. Supervisors/admins clocking a team member in via the Team Clock tool are never restricted by this.</>}
+                    pt={<>Opcional — vem desligado. Quando ligado, os funcionários só conseguem bater o <em>próprio</em> ponto dentro do horário abaixo. Depois do &ldquo;Fim normal do dia&rdquo;, quem ainda estiver no ponto recebe a pergunta &ldquo;ainda trabalhando?&rdquo; ao abrir o app — se disser não, o ponto é fechado; se disser sim, continua. Depois da &ldquo;Saída automática&rdquo; (coloque algumas horas depois do fim normal), ninguém é mais perguntado — o ponto fecha sozinho, sem exceção. Deixe os dois horários diferentes se alguém faz hora extra de verdade, senão o limite corta o ponto. Supervisores e admins que batem o ponto da equipe pelo Ponto da Equipe nunca são bloqueados por isso.</>}
+                    es={<>Opcional — viene apagado. Cuando está activo, los empleados solo pueden marcar su <em>propia</em> entrada dentro del horario de abajo. Después del &ldquo;Fin normal del día&rdquo;, a quien siga marcado se le pregunta &ldquo;¿sigues trabajando?&rdquo; al abrir la app — si dice no, se cierra; si dice sí, sigue. Después de la &ldquo;Salida automática&rdquo; (ponla unas horas después del fin normal), ya no se pregunta — se cierra sola, sin excepción. Deja los dos horarios distintos si alguien hace horas extra de verdad, o el límite cortará el registro. Supervisores y admins que marcan al equipo con Ponto da Equipe nunca quedan limitados por esto.</>}
+                  />
                 </p>
 
                 <label className="flex items-center gap-2.5 cursor-pointer">
@@ -861,9 +865,11 @@ export default function SettingsPage() {
         <Card>
           <form onSubmit={handleSaveGeofence} className="space-y-4">
             <p className="text-xs text-secondary">
-              Optional — off by default. When on, employees can only clock <em>themselves</em> in
-              while their phone GPS is within range of a job site you have added. Supervisors/admins
-              clocking a team member in via the Team Clock tool are never restricted by this.
+              <Tr
+                en={<>Optional — off by default. When on, employees can only clock <em>themselves</em> in while their phone GPS is within range of a job site you have added. Supervisors/admins clocking a team member in via the Team Clock tool are never restricted by this.</>}
+                pt={<>Opcional — vem desligado. Quando ligado, os funcionários só conseguem bater o <em>próprio</em> ponto se o GPS do celular estiver perto de um local de obra cadastrado. Supervisores e admins que batem o ponto da equipe pelo Ponto da Equipe nunca são bloqueados por isso.</>}
+                es={<>Opcional — viene apagado. Cuando está activo, los empleados solo pueden marcar su <em>propia</em> entrada si el GPS del teléfono está cerca de un sitio de obra agregado. Supervisores y admins que marcan al equipo con Ponto da Equipe nunca quedan limitados por esto.</>}
+              />
             </p>
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
@@ -953,16 +959,20 @@ export default function SettingsPage() {
             {paySystem && !conflictsLoading && paySystemConflicts.length > 0 && (
               <div className="px-3 py-2.5 rounded-button bg-amber/10 border border-amber/20">
                 <p className="text-xs font-medium text-amber mb-1">
-                  {paySystemConflicts.length} active {paySystemConflicts.length === 1 ? 'person doesn\'t' : 'people don\'t'} match your {paySystem === 'daily' ? 'Daily' : 'Hourly'} Pay System
+                  <Tr
+                    en={<>{paySystemConflicts.length} active {paySystemConflicts.length === 1 ? 'person doesn\'t' : 'people don\'t'} match your {paySystem === 'daily' ? 'Daily' : 'Hourly'} Pay System</>}
+                    pt={<>{paySystemConflicts.length} {paySystemConflicts.length === 1 ? 'pessoa ativa não segue' : 'pessoas ativas não seguem'} o pagamento por {paySystem === 'daily' ? 'dia' : 'hora'} da empresa</>}
+                    es={<>{paySystemConflicts.length} {paySystemConflicts.length === 1 ? 'persona activa no sigue' : 'personas activas no siguen'} el pago por {paySystem === 'daily' ? 'día' : 'hora'} de la empresa</>}
+                  />
                 </p>
                 <p className="text-xs text-secondary mb-1.5">
                   <T s={"Their rate is unchanged and their pay still calculates correctly — this is just a heads-up in case you want everyone aligned with the company setting. Nothing here was changed automatically."} />
                 </p>
                 <ul className="text-xs text-secondary list-disc list-inside space-y-0.5">
                   {paySystemConflicts.slice(0, 8).map((c, i) => (
-                    <li key={i}>{c.name} — currently {c.mode === 'daily' ? 'Daily' : 'Hourly'}</li>
+                    <li key={i}>{c.name} — <Tr en={<>currently {c.mode === 'daily' ? 'Daily' : 'Hourly'}</>} pt={<>hoje por {c.mode === 'daily' ? 'dia' : 'hora'}</>} es={<>ahora por {c.mode === 'daily' ? 'día' : 'hora'}</>} /></li>
                   ))}
-                  {paySystemConflicts.length > 8 && <li>+ {paySystemConflicts.length - 8} more</li>}
+                  {paySystemConflicts.length > 8 && <li>+ {paySystemConflicts.length - 8} <Tr en="more" pt="a mais" es="más" /></li>}
                 </ul>
                 <a href="/admin/employees" className="text-xs font-medium text-brand hover:underline mt-1.5 inline-block">
                   <T s={"Review in Employees →"} />
@@ -1029,9 +1039,11 @@ export default function SettingsPage() {
               </div>
             )}
             <p className="text-xs text-tertiary">
-              Employees&apos; Home, Hours and Pay (and Payroll&apos;s &quot;Pay Period (to pay)&quot;) show the oldest
-              period that has ended and hasn&apos;t been marked as paid yet. After you tap <strong><T s={"Mark as Paid"} /></strong> in
-              Payroll, everyone moves on to the next period automatically.
+              <Tr
+                en={<>Employees&apos; Home, Hours and Pay (and Payroll&apos;s &quot;Pay Period (to pay)&quot;) show the oldest period that has ended and hasn&apos;t been marked as paid yet. After you tap <strong><T s={"Mark as Paid"} /></strong> in Payroll, everyone moves on to the next period automatically.</>}
+                pt={<>Início, Horas e Pagamento dos funcionários (e o &quot;Período a Pagar&quot; da Folha) mostram o período mais antigo que já terminou e ainda não foi marcado como pago. Depois que você toca em <strong>Marcar como pago</strong> na Folha, todos passam para o próximo período automaticamente.</>}
+                es={<>Inicio, Horas y Pago de los empleados (y el &quot;Período a pagar&quot; de Nómina) muestran el período más antiguo que ya terminó y aún no se marcó como pagado. Después de tocar <strong>Marcar como pagado</strong> en Nómina, todos pasan al siguiente período automáticamente.</>}
+              />
             </p>
             {homePeriodError && <p className="text-xs text-danger">{homePeriodError}</p>}
             <div className="pt-1 flex items-center gap-3">

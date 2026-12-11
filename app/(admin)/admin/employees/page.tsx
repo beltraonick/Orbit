@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -40,6 +41,7 @@ interface Project { id: string; name: string }
 
 
 export default function EmployeesPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -177,11 +179,11 @@ export default function EmployeesPage() {
     setError('')
 
     if (form.pay_mode === 'daily' && (form.daily_rate == null || Number(form.daily_rate) <= 0)) {
-      setError('Please enter a daily rate greater than 0.')
+      setError(tx("Please enter a daily rate greater than 0."))
       return
     }
     if (form.pay_mode === 'hourly' && Number(form.hourly_rate) <= 0 && form.role !== 'client') {
-      setError('Please enter an hourly rate greater than 0.')
+      setError(tx("Please enter an hourly rate greater than 0."))
       return
     }
 
@@ -216,7 +218,7 @@ export default function EmployeesPage() {
           )
         : { error: null }
       if (delErr || insErr) {
-        setError('Employee saved, but project access could not be updated. Please try again.')
+        setError(tx("Employee saved, but project access could not be updated. Please try again."))
         setSaving(false)
         load()
         return
@@ -490,7 +492,7 @@ export default function EmployeesPage() {
               <div className="flex-1 overflow-y-auto">
                 <div className="flex items-center justify-between px-6 py-2.5 border-b border-[var(--border)] bg-[var(--color-surface-elevated)]">
                   <p className="text-xs font-semibold text-secondary uppercase tracking-wide">
-                    {bulkSelectedIds.size} selected
+                    {bulkSelectedIds.size} <Tr en="selected" pt="selecionados" es="seleccionados" />
                   </p>
                   <div className="flex gap-3">
                     <button
@@ -743,7 +745,7 @@ export default function EmployeesPage() {
                     {paySystem && !editing ? (
                       <p className="text-sm text-primary">
                         {paySystem === 'daily' ? t('admin.employees.payTypeDaily') : t('admin.employees.payTypeHourly')}
-                        <span className="text-tertiary text-xs ml-1.5">(company Pay System)</span>
+                        <span className="text-tertiary text-xs ml-1.5"><T s={"(company Pay System)"} /></span>
                       </p>
                     ) : (
                     <div className="flex rounded-button border border-[var(--border)] overflow-hidden w-full">

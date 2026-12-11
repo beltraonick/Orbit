@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useAIConsent } from '@/components/AIConsent'
 
@@ -102,6 +103,7 @@ function ActionCard({ message, onDecide, t }: {
 }
 
 export default function AdminAIPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const { ensureConsent, dialog: consentDialog } = useAIConsent()
   const [conversations, setConversations] = useState<Conversation[]>([])
@@ -304,7 +306,7 @@ export default function AdminAIPage() {
           <button
             onClick={() => setSidebarOpen(o => !o)}
             className="md:hidden p-1.5 -ml-1.5 rounded-button text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
-            aria-label="Toggle conversations"
+            aria-label={tx("Toggle conversations")}
           >
             <MenuIcon />
           </button>

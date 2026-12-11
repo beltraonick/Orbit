@@ -1,7 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, useTx, Tr } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -494,7 +494,7 @@ function TaskDrawer({
           {/* Area */}
           <Input
             label={t('admin.projectDetail.kanbanRoom')}
-            placeholder="e.g. Room 214, Floor 3"
+            placeholder={tx("e.g. Room 214, Floor 3")}
             value={form.area}
             onChange={e => setForm(f => ({ ...f, area: e.target.value }))}
           />
@@ -696,7 +696,7 @@ function TaskDrawer({
                                 )}
                               </div>
                               {item.isNew && (
-                                <div className="absolute top-1 left-1 px-1 py-0.5 bg-brand/80 rounded text-[10px] text-white font-medium">new</div>
+                                <div className="absolute top-1 left-1 px-1 py-0.5 bg-brand/80 rounded text-[10px] text-white font-medium"><T s={"new"} /></div>
                               )}
                             </div>
                             <div className="px-0.5">
@@ -1182,7 +1182,7 @@ export function KanbanBoard({
       {columns.length > 0 && (
         <div className="mt-4 flex justify-center">
           <Badge variant="gray">
-            <span className="text-xs">{tasks.length} tasks total</span>
+            <span className="text-xs">{tasks.length} <Tr en="tasks total" pt="tarefas no total" es="tareas en total" /></span>
           </Badge>
         </div>
       )}

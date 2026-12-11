@@ -807,6 +807,7 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
 type ReportTab = 'payroll' | 'expenses' | 'mileage'
 
 export default function ReportsPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const PERIOD_OPTIONS = usePeriodOptions()
@@ -857,7 +858,7 @@ export default function ReportsPage() {
       await exportPayrollXLSX(data)
     } catch (err) {
       console.error('XLSX export failed:', err)
-      window.alert('Could not export the spreadsheet. Please try again.')
+      window.alert(tx("Could not export the spreadsheet. Please try again."))
     } finally {
       setExportingXLSX(false)
     }
@@ -910,7 +911,7 @@ export default function ReportsPage() {
                 onChange={e => setCustomStart(e.target.value)}
                 className="px-2 py-1.5 text-xs border border-[var(--border)] rounded-button bg-surface text-primary"
               />
-              <span className="text-xs text-secondary">até</span>
+              <span className="text-xs text-secondary"><T s={"até"} /></span>
               <input
                 type="date"
                 value={customEnd}

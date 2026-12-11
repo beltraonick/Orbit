@@ -1,7 +1,7 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
-import { T } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useCallback } from 'react'
@@ -72,6 +72,7 @@ function statusBadge(status: string) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function MileagePage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const m = (k: string) => t(`admin.mileage.${k}`)
@@ -176,7 +177,7 @@ export default function MileagePage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this trip?')) return
+    if (!confirm(tx("Delete this trip?"))) return
     actionFailed(await deleteMileageTrip(id))
     load()
   }
@@ -407,7 +408,7 @@ export default function MileagePage() {
             />
             {form.distance_miles && parseFloat(form.distance_miles) > 0 && (
               <p className="text-xs text-gray-400">
-                Reimbursement: {fmt$(parseFloat(form.distance_miles) * rate)} (@ {fmt$(rate)}/mi)
+                <Tr en="Reimbursement:" pt="Reembolso:" es="Reembolso:" /> {fmt$(parseFloat(form.distance_miles) * rate)} (@ {fmt$(rate)}/mi)
               </p>
             )}
 
@@ -433,7 +434,7 @@ export default function MileagePage() {
                   onChange={ev => setForm(f => ({ ...f, project_id: ev.target.value }))}
                   className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800"
                 >
-                  <option value="">— None —</option>
+                  <option value="">{tx("— None —")}</option>
                   {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>

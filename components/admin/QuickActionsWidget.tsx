@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, useTx, Tr } from '@/lib/i18n/literal'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 
@@ -328,7 +328,7 @@ export function QuickActionsWidget() {
         <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
           <div>
             <p className="text-sm font-semibold text-primary"><T s={"Customize Quick Actions"} /></p>
-            <p className="text-xs text-secondary mt-0.5">{selected.length} of {MAX} selected</p>
+            <p className="text-xs text-secondary mt-0.5"><Tr en={<>{selected.length} of {MAX} selected</>} pt={<>{selected.length} de {MAX} selecionados</>} es={<>{selected.length} de {MAX} seleccionados</>} /></p>
           </div>
           <button
             onClick={() => setEditOpen(false)}

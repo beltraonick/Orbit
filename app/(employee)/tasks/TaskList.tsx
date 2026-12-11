@@ -1,7 +1,7 @@
 'use client'
 
 import { writeFailed, actionFailed } from '@/lib/write-feedback'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -273,7 +273,7 @@ export function TaskList({
     const task = selectedRef.current
     if (!task || !supabaseReady) return
     if (!canDeleteTeamPhotos && photo.employee_id !== profileId) return
-    if (!window.confirm('Apagar esta foto?')) return
+    if (!window.confirm(tx("Apagar esta foto?"))) return
 
     // Flush any existing pending delete immediately
     if (pendingDeleteRef.current) {
@@ -747,7 +747,7 @@ export function TaskList({
                         {/* Upload progress */}
                         {uploadProgress?.category === 'before' && (
                           <p className="text-xs text-amber mb-2 font-medium">
-                            Uploading {uploadProgress.done} of {uploadProgress.total}…
+                            <Tr en={<>Uploading {uploadProgress.done} of {uploadProgress.total}…</>} pt={<>Enviando {uploadProgress.done} de {uploadProgress.total}…</>} es={<>Subiendo {uploadProgress.done} de {uploadProgress.total}…</>} />
                           </p>
                         )}
 
@@ -855,7 +855,7 @@ export function TaskList({
                         {/* Upload progress */}
                         {uploadProgress?.category === 'after' && (
                           <p className="text-xs text-brand mb-2 font-medium">
-                            Uploading {uploadProgress.done} of {uploadProgress.total}…
+                            <Tr en={<>Uploading {uploadProgress.done} of {uploadProgress.total}…</>} pt={<>Enviando {uploadProgress.done} de {uploadProgress.total}…</>} es={<>Subiendo {uploadProgress.done} de {uploadProgress.total}…</>} />
                           </p>
                         )}
 

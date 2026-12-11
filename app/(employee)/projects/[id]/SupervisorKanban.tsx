@@ -479,7 +479,7 @@ function SupervisorDrawer({ task, projectId, companyId, profileName, onClose, on
                       />
                       {item.isNew && (
                         <div className="absolute top-1 left-1 px-1 py-0.5 bg-brand/80 rounded text-[10px] text-white font-medium">
-                          new
+                          <T s={"new"} />
                         </div>
                       )}
                     </div>

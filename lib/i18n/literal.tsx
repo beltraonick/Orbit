@@ -192,6 +192,46 @@ const M: Record<string, Tr> = {
   'Your payroll cycle. It sets Payroll → Last / Current Pay Period and the period employees see on Home, Days and Pay.': { en: 'Your payroll cycle. It sets Payroll → Last / Current Pay Period and the period employees see on Home, Days and Pay.', pt: 'O ciclo da sua folha. Define o período atual e o anterior na Folha e o período que os funcionários veem em Início, Dias e Pagamento.', es: 'Tu ciclo de nómina. Define el período actual y anterior en Nómina y el que ven los empleados en Inicio, Días y Pago.' },
   'Últimas sincronizações': { en: 'Latest syncs', pt: 'Últimas sincronizações', es: 'Últimas sincronizaciones' },
   'QuickBooks Online': { en: 'QuickBooks Online', pt: 'QuickBooks Online', es: 'QuickBooks Online' },
+  "Please enter a daily rate greater than 0.": { en: "Please enter a daily rate greater than 0.", pt: "Coloque um valor de diária maior que 0.", es: "Ingresa una tarifa diaria mayor que 0." },
+  "Please enter an hourly rate greater than 0.": { en: "Please enter an hourly rate greater than 0.", pt: "Coloque um valor por hora maior que 0.", es: "Ingresa una tarifa por hora mayor que 0." },
+  "Employee saved, but project access could not be updated. Please try again.": { en: "Employee saved, but project access could not be updated. Please try again.", pt: "Funcionário salvo, mas o acesso aos projetos não foi atualizado. Tente de novo.", es: "Empleado guardado, pero no se pudo actualizar el acceso a proyectos. Inténtalo de nuevo." },
+  "Delete this expense? This cannot be undone.": { en: "Delete this expense? This cannot be undone.", pt: "Excluir esta despesa? Não dá para desfazer.", es: "¿Eliminar este gasto? No se puede deshacer." },
+  "Delete this job site? This cannot be undone.": { en: "Delete this job site? This cannot be undone.", pt: "Excluir este local de obra? Não dá para desfazer.", es: "¿Eliminar este sitio de obra? No se puede deshacer." },
+  "Delete this trip?": { en: "Delete this trip?", pt: "Excluir esta viagem?", es: "¿Eliminar este viaje?" },
+  "Could not export the spreadsheet. Please try again.": { en: "Could not export the spreadsheet. Please try again.", pt: "Não foi possível exportar a planilha. Tente de novo.", es: "No se pudo exportar la hoja. Inténtalo de nuevo." },
+  "Apagar esta foto?": { en: "Delete this photo?", pt: "Apagar esta foto?", es: "¿Eliminar esta foto?" },
+  "Delete this expense?": { en: "Delete this expense?", pt: "Excluir esta despesa?", es: "¿Eliminar este gasto?" },
+  "Delete this manual compensation entry?": { en: "Delete this manual compensation entry?", pt: "Excluir este pagamento manual?", es: "¿Eliminar este pago manual?" },
+  "— Não mapeado —": { en: "— Not matched —", pt: "— Não mapeado —", es: "— Sin relacionar —" },
+  "— Select employee —": { en: "— Select employee —", pt: "— Escolha o funcionário —", es: "— Elige el empleado —" },
+  "— Select —": { en: "— Select —", pt: "— Escolha —", es: "— Elige —" },
+  "— select —": { en: "— select —", pt: "— escolha —", es: "— elige —" },
+  "— None —": { en: "— None —", pt: "— Nenhum —", es: "— Ninguno —" },
+  "— no project —": { en: "— no project —", pt: "— sem projeto —", es: "— sin proyecto —" },
+  "+ Add Entry": { en: "+ Add Entry", pt: "+ Adicionar ponto", es: "+ Agregar registro" },
+  "+ Add Manual Compensation": { en: "+ Add Manual Compensation", pt: "+ Adicionar pagamento manual", es: "+ Agregar pago manual" },
+  "Finalized": { en: "Finalized", pt: "Fechado", es: "Cerrado" },
+  "— marked as paid. These numbers are locked and will not change even if rates or the Pay System change later.": { en: "— marked as paid. These numbers are locked and will not change even if rates or the Pay System change later.", pt: "— marcado como pago. Estes valores ficam travados e não mudam mesmo se os valores ou a forma de pagamento mudarem depois.", es: "— marcado como pagado. Estos valores quedan fijos y no cambian aunque cambien las tarifas o la forma de pago." },
+  "Reimbursement:": { en: "Reimbursement:", pt: "Reembolso:", es: "Reembolso:" },
+  "recorded": { en: "recorded", pt: "registradas", es: "registradas" },
+  "new": { en: "new", pt: "nova", es: "nueva" },
+  "tasks total": { en: "tasks total", pt: "tarefas no total", es: "tareas en total" },
+  "selected": { en: "selected", pt: "selecionados", es: "seleccionados" },
+  "Uploading": { en: "Uploading", pt: "Enviando", es: "Subiendo" },
+  "Navegando como": { en: "Viewing as", pt: "Navegando como", es: "Navegando como" },
+  "(company Pay System)": { en: "(company Pay System)", pt: "(forma de pagamento da empresa)", es: "(forma de pago de la empresa)" },
+  "Clock-in is only available between": { en: "Clock-in is only available between", pt: "O ponto só pode ser batido entre", es: "La entrada solo se puede marcar entre" },
+  "and": { en: "and", pt: "e", es: "y" },
+  "m radius ·": { en: "m radius ·", pt: "m de raio ·", es: "m de radio ·" },
+  "e.g. Room 214, Floor 3": { en: "e.g. Room 214, Floor 3", pt: "ex.: Quarto 214, 3º andar", es: "ej.: Cuarto 214, Piso 3" },
+  "e.g. Main Street Project": { en: "e.g. Main Street Project", pt: "ex.: Obra da Main Street", es: "ej.: Obra de Main Street" },
+  "e.g. Hampton Inn Beckley, WV": { en: "e.g. Hampton Inn Beckley, WV", pt: "ex.: Hampton Inn Beckley, WV", es: "ej.: Hampton Inn Beckley, WV" },
+  "e.g. make-up shift from last week": { en: "e.g. make-up shift from last week", pt: "ex.: reposição de turno da semana passada", es: "ej.: turno de reposición de la semana pasada" },
+  "e.g. Home Depot": { en: "e.g. Home Depot", pt: "ex.: Home Depot", es: "ej.: Home Depot" },
+  "e.g. Rooms completed / production work — Hampton Inn Beckley": { en: "e.g. Rooms completed / production work — Hampton Inn Beckley", pt: "ex.: Quartos concluídos / produção — Hampton Inn Beckley", es: "ej.: Cuartos terminados / producción — Hampton Inn Beckley" },
+  "Toggle conversations": { en: "Toggle conversations", pt: "Mostrar conversas", es: "Mostrar conversaciones" },
+  "até": { en: "to", pt: "até", es: "hasta" },
+  "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.": { en: "Disconnect QuickBooks? Entries already synced stay in QBO.", pt: "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.", es: "¿Desconectar QuickBooks? Los registros ya sincronizados quedan en QBO." },
 }
 
 export function translateLiteral(locale: Locale | null, s: string): string {
@@ -209,4 +249,10 @@ export function useTx() {
 export function T({ s }: { s: string }) {
   const locale = useContext(LocaleCtx)
   return <>{translateLiteral(locale, s)}</>
+}
+
+// For longer texts with formatting inside: <Tr en={…} pt={…} es={…} />
+export function Tr({ en, pt, es }: { en: React.ReactNode; pt: React.ReactNode; es: React.ReactNode }) {
+  const locale = useContext(LocaleCtx)
+  return <>{locale === 'pt' ? pt : locale === 'es' ? es : en}</>
 }
