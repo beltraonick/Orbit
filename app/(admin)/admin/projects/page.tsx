@@ -32,6 +32,10 @@ interface Project {
   client_email: string | null
   created_at: string
   cover_image_path: string | null
+  address: string | null
+  description: string | null
+  start_date: string | null
+  end_date: string | null
 }
 
 interface Profile {
@@ -42,6 +46,7 @@ interface Profile {
 const BLANK = {
   name: '', status: 'active', city: '', state: '',
   hotel_name: '', leader_id: '', budget: '', client_name: '', client_email: '',
+  address: '', description: '', start_date: '', end_date: '',
 }
 
 const STATUS_COLORS: Record<string, { bar: string }> = {
@@ -217,7 +222,7 @@ export default function ProjectsPage() {
   const load = useCallback(async () => {
     const supabase = createClient()
     const [{ data: projs }, { data: emps }] = await Promise.all([
-      supabase.from('projects').select('id, name, status, city, state, hotel_name, leader_id, budget, client_name, client_email, created_at, cover_image_path').eq('company_id', companyId).order('created_at', { ascending: false }),
+      supabase.from('projects').select('id, name, status, city, state, hotel_name, leader_id, budget, client_name, client_email, created_at, cover_image_path, address, description, start_date, end_date').eq('company_id', companyId).order('created_at', { ascending: false }),
       supabase.from('profiles').select('id, full_name').eq('company_id', companyId).eq('status', 'active').order('full_name'),
     ])
     setProjects((projs ?? []) as Project[])
@@ -256,6 +261,10 @@ export default function ProjectsPage() {
       budget: p.budget != null ? String(p.budget) : '',
       client_name: p.client_name ?? '',
       client_email: p.client_email ?? '',
+      address: p.address ?? '',
+      description: p.description ?? '',
+      start_date: p.start_date ?? '',
+      end_date: p.end_date ?? '',
     })
     setError('')
     setCoverFile(null)
@@ -301,6 +310,10 @@ export default function ProjectsPage() {
       budget: form.budget ? Number(form.budget) : null,
       client_name: form.client_name || null,
       client_email: form.client_email ? form.client_email.trim().toLowerCase() : null,
+      address: form.address || null,
+      description: form.description || null,
+      start_date: form.start_date || null,
+      end_date: form.end_date || null,
     }
     if (coverImagePath !== undefined) payload.cover_image_path = coverImagePath
 
@@ -445,6 +458,14 @@ export default function ProjectsPage() {
                       onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     />
                   </div>
+                  <div className="col-span-2">
+                    <Input
+                      label={t('admin.projectDetail.address')}
+                      placeholder={t('admin.projectDetail.addressPlaceholder')}
+                      value={form.address}
+                      onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
+                    />
+                  </div>
                   <Input
                     label={t('admin.projects.city')}
                     placeholder={t('admin.projects.cityPlaceholder')}
@@ -486,6 +507,28 @@ export default function ProjectsPage() {
                       placeholder={t('admin.projects.budgetPlaceholder')}
                       value={form.budget}
                       onChange={e => setForm(f => ({ ...f, budget: e.target.value }))}
+                    />
+                  </div>
+                  <Input
+                    label={t('admin.projectDetail.startDate')}
+                    type="date"
+                    value={form.start_date}
+                    onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))}
+                  />
+                  <Input
+                    label={t('admin.projectDetail.endDate')}
+                    type="date"
+                    min={form.start_date || undefined}
+                    value={form.end_date}
+                    onChange={e => setForm(f => ({ ...f, end_date: e.target.value }))}
+                  />
+                  <div className="col-span-2 flex flex-col gap-1.5">
+                    <label className="text-sm font-medium text-secondary">{t('admin.projectDetail.description')}</label>
+                    <textarea
+                      className="w-full rounded-input bg-surface-elevated border border-[var(--border)] px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60"
+                      rows={3}
+                      value={form.description}
+                      onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                     />
                   </div>
                   <div className="col-span-2 pt-2 border-t border-[var(--border)]">

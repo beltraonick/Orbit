@@ -395,7 +395,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
           {grandHours > 0 && (
             <Card>
               <p className="text-xs text-secondary uppercase tracking-wide mb-1">{t('admin.reports.totalHours')}</p>
-              <p className="text-2xl font-bold text-primary">{grandHours.toFixed(1)}h</p>
+              <p className="text-2xl font-bold text-primary">{grandHours.toFixed(2)}h</p>
             </Card>
           )}
           <Card>
@@ -457,11 +457,11 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
                       <td className="text-right px-4 py-3 text-secondary tabular-nums">
                         {r.payMode === 'daily'
                           ? (r.totalDays % 1 === 0 ? r.totalDays : r.totalDays.toFixed(1))
-                          : `${r.regularHours.toFixed(1)}h`}
+                          : `${r.regularHours.toFixed(2)}h`}
                       </td>
                       <td className="text-right px-4 py-3 tabular-nums">
                         {r.overtimeHours > 0
-                          ? <span className="text-amber">{r.overtimeHours.toFixed(1)}h</span>
+                          ? <span className="text-amber">{r.overtimeHours.toFixed(2)}h</span>
                           : <span className="text-tertiary">—</span>}
                       </td>
                       {hasManual && (

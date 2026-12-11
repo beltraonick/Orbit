@@ -260,7 +260,7 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
           </p>
           {!loading && !isDailyRate && totalHours > 0 && (
             <p className="text-xs text-secondary mt-1">
-              {t('employee.pagamento.hoursWorked').replace('{n}', totalHours.toFixed(1))}
+              {t('employee.pagamento.hoursWorked').replace('{n}', totalHours.toFixed(2))}
             </p>
           )}
         </Card>
@@ -273,7 +273,7 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
               ? '—'
               : isDailyRate
                 ? (totalDays > 0 ? (totalDays % 1 === 0 ? totalDays : totalDays.toFixed(1)) : '—')
-                : (totalHours > 0 ? totalHours.toFixed(1) : '—')}
+                : (totalHours > 0 ? totalHours.toFixed(2) : '—')}
           </p>
           {!loading && daysBreakdown && (
             <p className="text-xs text-secondary mt-1 leading-snug">{daysBreakdown}</p>
@@ -311,7 +311,7 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
                     <p className="text-sm font-medium text-primary">{fmtDate(e.date)}</p>
                     <p className="text-xs text-secondary mt-0.5 truncate">
                       {e.projectName ?? (e.notes ? '' : '—')}
-                      {!dayLabel && e.hours !== null ? ` · ${e.hours.toFixed(1)}h` : ''}
+                      {!dayLabel && e.hours !== null ? ` · ${e.hours.toFixed(2)}h` : ''}
                     </p>
                     {e.notes && (
                       <p className="text-xs text-secondary mt-0.5 truncate italic">{e.notes}</p>

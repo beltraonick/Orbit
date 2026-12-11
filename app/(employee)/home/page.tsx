@@ -445,7 +445,7 @@ export default async function EmployeeHomePage() {
           <p className="text-[10px] text-secondary uppercase tracking-wide mb-1">{daysLabel}</p>
           <p className="text-xl font-bold text-primary tabular-nums">
             {supabaseReady && profileId
-              ? (periodStatValue % 1 === 0 ? periodStatValue : periodStatValue.toFixed(1))
+              ? (periodStatValue % 1 === 0 ? periodStatValue : periodStatValue.toFixed(isDailyMode ? 1 : 2))
               : '—'}
           </p>
           {daysBreakdown && (

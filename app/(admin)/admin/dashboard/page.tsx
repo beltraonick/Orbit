@@ -268,7 +268,7 @@ export default async function AdminDashboardPage() {
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-primary">
-                    {e.clock_out ? `${((new Date(e.clock_out).getTime() - new Date(e.clock_in).getTime()) / 3600000).toFixed(1)}h` : '—'}
+                    {e.clock_out ? `${((new Date(e.clock_out).getTime() - new Date(e.clock_in).getTime()) / 3600000).toFixed(2)}h` : '—'}
                   </span>
                 </div>
               ))}

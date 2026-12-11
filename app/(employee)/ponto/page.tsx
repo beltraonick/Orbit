@@ -116,7 +116,7 @@ export default async function PontoPage() {
             {periodStatValue > 0
               ? (isDailyMode
                   ? (periodStatValue % 1 === 0 ? periodStatValue : periodStatValue.toFixed(1))
-                  : `${periodStatValue.toFixed(1)}h`)
+                  : `${periodStatValue.toFixed(2)}h`)
               : '—'}
           </p>
         </Card>

@@ -50,7 +50,7 @@ export function PayApprovalCard({ periodStart, periodEnd, amount, quantity, isDa
 
   const quantityLabel = isDailyRate
     ? t('schedule.pay.daysCount').replace('{n}', quantity % 1 === 0 ? String(quantity) : quantity.toFixed(1))
-    : t('schedule.pay.hoursCount').replace('{n}', quantity.toFixed(1))
+    : t('schedule.pay.hoursCount').replace('{n}', quantity.toFixed(2))
 
   async function handleApprove() {
     setSaving(true)

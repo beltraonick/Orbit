@@ -78,7 +78,12 @@ function TaskCard({ task, onClick, onDragStart }: {
           className={['w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5', task.label_color ? '' : (PRIORITY_DOT[task.priority] ?? 'bg-tertiary')].join(' ')}
           style={task.label_color ? { backgroundColor: task.label_color } : undefined}
         />
-        <p className="text-xs font-medium text-primary leading-snug line-clamp-3 flex-1">{task.title}</p>
+        {/* Columns are free-form per project, so a finished task stays where
+            it is — mark it on the card instead so it reads as done. */}
+        <p className={['text-xs font-medium leading-snug line-clamp-3 flex-1', task.status === 'completed' ? 'line-through text-tertiary' : 'text-primary'].join(' ')}>
+          {task.status === 'completed' && <span className="text-green mr-1" aria-hidden>✓</span>}
+          {task.title}
+        </p>
       </div>
       <div className="mt-2 flex items-center gap-2 flex-wrap">
         {task.area && <span className="text-[11px] text-tertiary bg-surface-elevated px-1.5 py-0.5 rounded">{task.area}</span>}
@@ -312,7 +317,7 @@ function SupervisorDrawer({ task, projectId, companyId, profileName, onClose, on
               )}
               {task.due_date && (
                 <span className="text-xs bg-surface-elevated text-secondary px-2 py-1 rounded border border-[var(--border)]">
-                  {new Date(task.due_date).toLocaleDateString()}
+                  {new Date(task.due_date + 'T00:00:00').toLocaleDateString()}
                 </span>
               )}
               {task.assigned_employee?.full_name && (

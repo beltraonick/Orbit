@@ -112,7 +112,7 @@ export default async function OwnerProjectDetailPage({ params }: { params: { id:
           {project.start_date && (
             <div>
               <p className="text-xs text-secondary uppercase tracking-wide mb-0.5">{t(locale, 'owner.projectDetail.startDate')}</p>
-              <p className="text-primary">{new Date(project.start_date).toLocaleDateString(DATE_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+              <p className="text-primary">{new Date(project.start_date + 'T00:00:00').toLocaleDateString(DATE_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric' })}</p>
             </div>
           )}
         </div>

@@ -265,7 +265,7 @@ export default async function EmployeeProjectDetailPage({ params }: { params: { 
                     )}
                     {task.due_date && (
                       <span className="text-xs text-secondary">
-                        {new Date(task.due_date).toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric' })}
+                        {new Date(task.due_date + 'T00:00:00').toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric' })}
                       </span>
                     )}
                     {total > 0 && (

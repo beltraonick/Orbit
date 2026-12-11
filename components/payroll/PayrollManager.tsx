@@ -610,7 +610,7 @@ export function PayrollManager() {
       fmtDate(r.date),
       r.payMode === 'daily' ? r.dailyRate.toFixed(2) : r.hourlyRate.toFixed(2),
       r.payMode === 'daily' ? (r.fullDay ? 'Yes' : 'No') : '—',
-      r.hoursWorked != null ? r.hoursWorked.toFixed(1) : '—',
+      r.hoursWorked != null ? r.hoursWorked.toFixed(2) : '—',
       r.totalPay.toFixed(2),
       r.notes ?? '',
       r.projectName,
@@ -661,7 +661,7 @@ export function PayrollManager() {
           <td class="desc">${fmtDate(r.date)} · ${r.projectName}${r.notes ? ' · ' + r.notes : ''}${
             r.payMode === 'daily'
               ? ` · ${r.fullDay ? 'Full day' : 'Half day'}`
-              : r.hoursWorked ? ` · ${r.hoursWorked.toFixed(1)}h` : ''
+              : r.hoursWorked ? ` · ${r.hoursWorked.toFixed(2)}h` : ''
           }</td>
           <td class="amount">${fmt$(r.totalPay)}</td>
         </tr>`
@@ -1127,7 +1127,7 @@ ${manualOnlySections}
                         </span>
                       ) : (
                         <span className="text-secondary text-xs tabular-nums">
-                          {row.hoursWorked != null ? `${row.hoursWorked.toFixed(1)}h` : '—'}
+                          {row.hoursWorked != null ? `${row.hoursWorked.toFixed(2)}h` : '—'}
                         </span>
                       )}
                     </td>
@@ -1246,7 +1246,7 @@ ${manualOnlySections}
                         {fmt$(row.dailyRate / STANDARD_DAY_HOURS)}
                       </td>
                       <td className="px-3 py-2.5 text-right font-medium text-amber tabular-nums">
-                        {row.overtimeHours.toFixed(1)}
+                        {row.overtimeHours.toFixed(2)}
                       </td>
                       <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">
                         {fmt$(row.overtimePay)}
@@ -1261,7 +1261,7 @@ ${manualOnlySections}
                       {t('admin.payroll.grandTotal')}
                     </td>
                     <td className="px-3 py-2.5 text-right font-bold text-amber tabular-nums">
-                      {overtimeRows.reduce((s, r) => s + r.overtimeHours, 0).toFixed(1)}
+                      {overtimeRows.reduce((s, r) => s + r.overtimeHours, 0).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5 text-right font-bold text-primary tabular-nums">
                       {fmt$(overtimeTotal)}

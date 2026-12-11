@@ -5,6 +5,9 @@ const nextConfig = {
     // /api/version so an app left open (iOS home-screen PWAs never reload on
     // resume) picks up a new deploy automatically — see AppUpdater.
     NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || 'dev',
+    // Only a yes/no flag reaches the browser, never the key itself. Settings
+    // uses it to show the "Add GROQ_API_KEY" setup steps only when it's missing.
+    NEXT_PUBLIC_HAS_AI: process.env.GROQ_API_KEY ? '1' : '0',
   },
 
   async headers() {
@@ -21,8 +24,10 @@ const nextConfig = {
       // Receipts, project/task photos and avatars are served from Supabase Storage.
       "img-src 'self' data: blob: https://*.supabase.co",
       "font-src 'self'",
-      // Supabase REST + realtime WebSocket; nothing else reaches the browser.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com",
+      // Supabase REST + realtime WebSocket, plus the two free OpenStreetMap
+      // geocoders the browser calls directly: Photon for the job-site address
+      // search, Nominatim for the clock-in GPS address. Exact hosts only.
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com https://photon.komoot.io https://nominatim.openstreetmap.org",
       // No iframes, ever.
       "frame-src 'none'",
       // Block Flash, PDF plugins, etc.

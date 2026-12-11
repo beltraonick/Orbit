@@ -1,9 +1,9 @@
 export const members = {
   en: {
-    title: 'Member Requests',
+    title: 'Team Members',
     subtitle: 'Share your invite link with your team — they get access the moment they register',
     noPendingRequests: 'No pending requests',
-    allReviewed: 'All membership requests have been reviewed.',
+    allReviewed: 'People who join with your invite link get access right away, so there is nothing to approve.',
     requestedOn: 'Requested {date}',
     approve: 'Approve',
     reject: 'Reject',
@@ -24,10 +24,10 @@ export const members = {
     recentHint: 'They already have access. Manage them in Employees.',
   },
   pt: {
-    title: 'Solicitações de Membros',
+    title: 'Membros da Equipe',
     subtitle: 'Compartilhe o link de convite com sua equipe — eles têm acesso assim que se cadastram',
     noPendingRequests: 'Nenhuma solicitação pendente',
-    allReviewed: 'Todas as solicitações de associação foram revisadas.',
+    allReviewed: 'Quem entra pelo link de convite já tem acesso na hora, então não há nada para aprovar.',
     requestedOn: 'Solicitado em {date}',
     approve: 'Aprovar',
     reject: 'Recusar',
@@ -48,10 +48,10 @@ export const members = {
     recentHint: 'Já têm acesso. Gerencie em Funcionários.',
   },
   es: {
-    title: 'Solicitudes de Miembros',
+    title: 'Miembros del Equipo',
     subtitle: 'Comparte el enlace de invitación con tu equipo — obtienen acceso en el momento en que se registran',
     noPendingRequests: 'No hay solicitudes pendientes',
-    allReviewed: 'Todas las solicitudes de membresía han sido revisadas.',
+    allReviewed: 'Quien se une con tu enlace de invitación obtiene acceso al instante, así que no hay nada que aprobar.',
     requestedOn: 'Solicitado el {date}',
     approve: 'Aprobar',
     reject: 'Rechazar',

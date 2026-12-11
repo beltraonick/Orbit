@@ -583,13 +583,13 @@ export default function ProjectDetailPage() {
                 {project.start_date && (
                   <div>
                     <p className="text-xs text-tertiary">{t('admin.projectDetail.startDate')}</p>
-                    <p className="text-sm text-primary">{new Date(project.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                    <p className="text-sm text-primary">{new Date(project.start_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                   </div>
                 )}
                 {project.end_date && (
                   <div>
                     <p className="text-xs text-tertiary">{t('admin.projectDetail.endDate')}</p>
-                    <p className="text-sm text-primary">{new Date(project.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                    <p className="text-sm text-primary">{new Date(project.end_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                   </div>
                 )}
                 <div>

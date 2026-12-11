@@ -738,12 +738,14 @@ export default function SettingsPage() {
               <p className="text-xs text-secondary mt-0.5">{t('admin.settings.aiDescription')}</p>
             </div>
           </div>
+          {!orbitAiKey && (
           <div className="bg-surface-elevated rounded-input p-3 space-y-1">
             <p className="text-xs font-medium text-secondary">{t('admin.settings.enableAiTitle')}</p>
             <p className="text-xs text-secondary">1. {t('admin.settings.aiStep1')} <span className="text-brand">console.groq.com</span></p>
             <p className="text-xs text-secondary">2. {t('admin.settings.aiStep2Before')} <code className="text-amber">GROQ_API_KEY</code> {t('admin.settings.aiStep2After')}</p>
             <p className="text-xs text-secondary">3. {t('admin.settings.aiStep3')}</p>
           </div>
+          )}
         </Card>
       </Section>
 

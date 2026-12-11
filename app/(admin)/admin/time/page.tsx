@@ -464,7 +464,7 @@ export default function TimePage() {
             )}
             {totalDays > 0 && totalHours > 0 && <span> · </span>}
             {totalHours > 0 && (
-              <span>{t('admin.time.hoursTotal').replace('{n}', totalHours.toFixed(1))}</span>
+              <span>{t('admin.time.hoursTotal').replace('{n}', totalHours.toFixed(2))}</span>
             )}
             {pendingEntries.length > 0 && (
               <span className="text-amber"> · {t('admin.time.pendingApprovalCount').replace('{n}', String(pendingEntries.length))}</span>
