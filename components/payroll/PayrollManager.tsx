@@ -912,7 +912,7 @@ ${manualOnlySections}
                   <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 flex-shrink-0">
                     <path fillRule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clipRule="evenodd" />
                   </svg>
-                  {finalizing ? 'Saving…' : 'Mark as Paid'}
+                  {finalizing ? tx("Saving…") : tx("Mark as Paid")}
                 </button>
               )}
             </>
@@ -996,7 +996,7 @@ ${manualOnlySections}
               disabled={periodSaving || !customStart || !customEnd}
               className="px-3 py-2 rounded-button bg-brand text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {periodSaving ? 'Saving…' : 'Save as pay period'}
+              {periodSaving ? tx("Saving…") : tx("Save as pay period")}
             </button>
           </div>
         )}
@@ -1053,7 +1053,7 @@ ${manualOnlySections}
                 : 'border-transparent text-secondary hover:text-primary'
             }`}
           >
-            {tabKey === 'manual' ? 'Manual Comp' : tabKey === 'reimbursements' ? 'Reimbursements' : t(`admin.payroll.tab_${tabKey}`)}
+            {tabKey === 'manual' ? tx("Manual Comp") : tabKey === 'reimbursements' ? tx("Reimbursements") : t(`admin.payroll.tab_${tabKey}`)}
             {tabKey === 'overtime' && overtimeRows.length > 0 && (
               <span className="ml-1.5 bg-amber/15 text-amber text-xs px-1.5 py-0.5 rounded-full font-semibold">
                 {overtimeRows.length}
@@ -1128,7 +1128,7 @@ ${manualOnlySections}
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                           row.fullDay ? 'bg-green/10 text-green' : 'bg-amber/10 text-amber'
                         }`}>
-                          {row.fullDay ? 'Full' : 'Half'}
+                          {row.fullDay ? tx("Full") : tx("Half")}
                         </span>
                       ) : (
                         <span className="text-secondary text-xs tabular-nums">
@@ -1185,7 +1185,7 @@ ${manualOnlySections}
                             ? 'bg-brand/10 text-brand'
                             : 'bg-surface-elevated text-secondary border border-[var(--border)]'
                         }`}>
-                          {s.payMode === 'daily' ? 'Daily' : 'Hourly'}
+                          {s.payMode === 'daily' ? tx("Daily") : tx("Hourly")}
                         </span>
                       </div>
                     </td>
@@ -1441,7 +1441,7 @@ ${manualOnlySections}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-medium text-secondary mb-1 block">
-                    {manualForm.category === 'deduction' ? 'Amount to Deduct ($)' : 'Amount ($)'}
+                    {manualForm.category === 'deduction' ? tx("Amount to Deduct ($)") : 'Amount ($)'}
                   </label>
                   <input
                     type="number" min="0.01" step="0.01" required
@@ -1511,7 +1511,7 @@ ${manualOnlySections}
                   disabled={manualSaving}
                   className="flex-1 px-3 py-2 rounded-button bg-brand text-white text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
-                  {manualSaving ? 'Saving…' : 'Add'}
+                  {manualSaving ? tx("Saving…") : tx("Add")}
                 </button>
               </div>
             </form>

@@ -229,7 +229,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
         <div className="flex items-center gap-2">
           {catInfo && (
             <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide ${catInfo.cls}`}>
-              {catInfo.label}
+              {tx(catInfo.label)}
             </span>
           )}
           {onDelete && current.canDelete !== false && (

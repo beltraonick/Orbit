@@ -771,7 +771,7 @@ export function TaskList({
                                 : <CameraIcon className={hasBefore ? 'w-4 h-4' : 'w-6 h-6'} />
                               }
                               <span className={`font-medium ${hasBefore ? 'text-[11px]' : 'text-xs'}`}>
-                                {hasBefore ? 'Add More' : t('employee.tasks.takeBeforePhoto')}
+                                {hasBefore ? tx("Add More") : t('employee.tasks.takeBeforePhoto')}
                               </span>
                             </button>
                           )}
@@ -879,7 +879,7 @@ export function TaskList({
                                 : <CameraIcon className={hasAfter ? 'w-4 h-4' : 'w-6 h-6'} />
                               }
                               <span className={`${hasAfter ? 'text-[11px]' : 'text-xs'}`}>
-                                {hasAfter ? 'Add More' : t('employee.tasks.addAfter')}
+                                {hasAfter ? tx("Add More") : t('employee.tasks.addAfter')}
                               </span>
                             </button>
                           )}

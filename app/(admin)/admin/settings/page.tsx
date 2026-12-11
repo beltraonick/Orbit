@@ -1,8 +1,8 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
-import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
+import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -35,8 +35,8 @@ interface QBOProfile { id: string; full_name: string; email: string }
 interface QBOMapping { profile_id: string; qbo_employee_id: string; qbo_employee_name: string | null }
 
 function QBOIntegrationSection() {
-  const { t } = useTranslation()
   const tx = useTx()
+  const { t } = useTranslation()
   const [status, setStatus] = useState<QBOStatus | null>(null)
   const [loadingStatus, setLoadingStatus] = useState(true)
   const [disconnecting, setDisconnecting] = useState(false)
@@ -180,7 +180,7 @@ function QBOIntegrationSection() {
           <p className="text-xs text-secondary"><T s={"Sincronização de horas de trabalho"} /></p>
         </div>
         <Badge variant={status?.connected ? 'green' : 'gray'}>
-          {status?.connected ? 'Conectado' : 'Desconectado'}
+          {status?.connected ? tx("Conectado") : tx("Desconectado")}
         </Badge>
       </div>
 
@@ -226,10 +226,10 @@ function QBOIntegrationSection() {
                       {log.status === 'failed' && log.error_message
                         ? log.error_message
                         : log.status === 'success'
-                        ? 'Sincronizado com sucesso'
+                        ? tx("Sincronizado com sucesso")
                         : log.status === 'skipped'
-                        ? 'Ignorado (funcionário não mapeado)'
-                        : 'Pendente'}
+                        ? tx("Ignorado (funcionário não mapeado)")
+                        : tx("Pendente")}
                     </span>
                     <span className="text-xs text-tertiary flex-shrink-0">
                       {new Date(log.attempted_at).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' })}
@@ -247,7 +247,7 @@ function QBOIntegrationSection() {
               onClick={toggleMapping}
               className="flex-1"
             >
-              {showMapping ? 'Ocultar mapeamento' : 'Mapear funcionários'}
+              {showMapping ? tx("Ocultar mapeamento") : tx("Mapear funcionários")}
             </Button>
             {(status.stats?.pending ?? 0) > 0 && (
               <Button
@@ -354,8 +354,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function SettingsPage() {
-  const { can } = usePlan()
   const tx = useTx()
+  const { can } = usePlan()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const [copied, setCopied] = useState('')
@@ -962,7 +962,7 @@ export default function SettingsPage() {
               <div className="px-3 py-2.5 rounded-button bg-amber/10 border border-amber/20">
                 <p className="text-xs font-medium text-amber mb-1">
                   <Tr
-                    en={<>{paySystemConflicts.length} active {paySystemConflicts.length === 1 ? 'person doesn\'t' : 'people don\'t'} match your {paySystem === 'daily' ? 'Daily' : 'Hourly'} Pay System</>}
+                    en={<>{paySystemConflicts.length} active {paySystemConflicts.length === 1 ? 'person doesn\'t' : 'people don\'t'} match your {paySystem === 'daily' ? tx("Daily") : tx("Hourly")} Pay System</>}
                     pt={<>{paySystemConflicts.length} {paySystemConflicts.length === 1 ? 'pessoa ativa não segue' : 'pessoas ativas não seguem'} o pagamento por {paySystem === 'daily' ? 'dia' : 'hora'} da empresa</>}
                     es={<>{paySystemConflicts.length} {paySystemConflicts.length === 1 ? 'persona activa no sigue' : 'personas activas no siguen'} el pago por {paySystem === 'daily' ? 'día' : 'hora'} de la empresa</>}
                   />
@@ -972,7 +972,7 @@ export default function SettingsPage() {
                 </p>
                 <ul className="text-xs text-secondary list-disc list-inside space-y-0.5">
                   {paySystemConflicts.slice(0, 8).map((c, i) => (
-                    <li key={i}>{c.name} — <Tr en={<>currently {c.mode === 'daily' ? 'Daily' : 'Hourly'}</>} pt={<>hoje por {c.mode === 'daily' ? 'dia' : 'hora'}</>} es={<>ahora por {c.mode === 'daily' ? 'día' : 'hora'}</>} /></li>
+                    <li key={i}>{c.name} — <Tr en={<>currently {c.mode === 'daily' ? tx("Daily") : tx("Hourly")}</>} pt={<>hoje por {c.mode === 'daily' ? 'dia' : 'hora'}</>} es={<>ahora por {c.mode === 'daily' ? 'día' : 'hora'}</>} /></li>
                   ))}
                   {paySystemConflicts.length > 8 && <li>+ {paySystemConflicts.length - 8} <Tr en="more" pt="a mais" es="más" /></li>}
                 </ul>
@@ -997,10 +997,10 @@ export default function SettingsPage() {
             ) : (
               <div className="flex gap-2">
                 {(['weekly', 'biweekly', 'monthly'] as const).map(opt => {
-                  const labels = { weekly: 'Weekly', biweekly: 'Bi-weekly', monthly: 'Monthly' }
+                  const labels = { weekly: tx("Weekly"), biweekly: 'Bi-weekly', monthly: tx("Monthly") }
                   const sublabels = periodAnchor
-                    ? { weekly: 'Every 7 days', biweekly: 'Every 14 days', monthly: '1st – last day' }
-                    : { weekly: 'Sun – Sat', biweekly: '1–15 / 16–end', monthly: '1st – last day' }
+                    ? { weekly: tx("Every 7 days"), biweekly: tx("Every 14 days"), monthly: '1st – last day' }
+                    : { weekly: tx("Sun – Sat"), biweekly: '1–15 / 16–end', monthly: '1st – last day' }
                   return (
                     <button
                       key={opt}
@@ -1036,7 +1036,7 @@ export default function SettingsPage() {
                         const r = getPayPeriodRange({ periodType: homePeriodType, anchor: periodAnchor, lag: 0, paid: paidPeriods })
                         return `Pay period to pay now: ${toDateStr(r.start)} → ${toDateStr(r.end)}`
                       })()
-                    : 'Leave empty to use ' + (homePeriodType === 'weekly' ? 'Sunday – Saturday weeks.' : '1st–15th and 16th–end of month.')}
+                    : tx("Leave empty to use ") + (homePeriodType === 'weekly' ? tx("Sunday – Saturday weeks.") : '1st–15th and 16th–end of month.')}
                 </p>
               </div>
             )}

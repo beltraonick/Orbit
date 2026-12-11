@@ -739,7 +739,7 @@ export function SupervisorKanban({
                 disabled={!newTaskTitle.trim() || addingBusy}
                 className="flex-1 h-10 rounded-button bg-brand text-white text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-50"
               >
-                {addingBusy ? '…' : 'Adicionar'}
+                {addingBusy ? '…' : tx("Adicionar")}
               </button>
             </div>
             <div className="safe-bottom" />

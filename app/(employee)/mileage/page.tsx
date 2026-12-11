@@ -381,7 +381,7 @@ export default function EmployeeMileagePage() {
             {err && <p className="text-red-500 text-sm">{err}</p>}
 
             <div className="flex gap-2 pt-1">
-              <Button onClick={handleSaveManual} disabled={saving} className="flex-1">{saving ? 'Saving…' : m('saveDraft')}</Button>
+              <Button onClick={handleSaveManual} disabled={saving} className="flex-1">{saving ? tx("Saving…") : m('saveDraft')}</Button>
               <Button variant="ghost" onClick={() => setShowManual(false)} className="flex-1">{t('common.cancel')}</Button>
             </div>
             </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
-import { T, useTx } from '@/lib/i18n/literal'
+import { T, translateLiteral, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -66,11 +66,11 @@ function entryCalc(e: TimeEntry) {
   })
 }
 
-function filterOptions(t: (key: string) => string) {
+function filterOptions(t: (key: string) => string, locale: Locale | null = null) {
   return [
     { value: 'all', label: t('admin.time.allTime') },
-    { value: 'current_period', label: 'Pay period (to pay)' },
-    { value: 'last_period', label: 'Previous pay period' },
+    { value: 'current_period', label: translateLiteral(locale, 'Pay period (to pay)') },
+    { value: 'last_period', label: translateLiteral(locale, 'Previous pay period') },
     { value: 'today', label: t('common.today') },
     { value: 'week', label: t('common.thisWeek') },
     { value: 'month', label: t('common.thisMonth') },
@@ -637,7 +637,7 @@ export default function TimePage() {
               </h2>
               <div className="flex gap-2">
                 <div className="w-36">
-                  <Select options={filterOptions(t)} value={filter} onChange={e => setFilter(e.target.value)} />
+                  <Select options={filterOptions(t, locale)} value={filter} onChange={e => setFilter(e.target.value)} />
                 </div>
                 <div className="w-48">
                   <Select options={empOptions} value={empFilter} onChange={e => setEmpFilter(e.target.value)} />
@@ -967,7 +967,7 @@ export default function TimePage() {
                 disabled={addSaving}
                 className="flex-1 px-4 py-2 text-sm rounded-button bg-brand text-white font-medium hover:bg-brand/90 transition-colors disabled:opacity-60"
               >
-                {addSaving ? t('common.saving') : 'Add Entry'}
+                {addSaving ? t('common.saving') : tx("Add Entry")}
               </button>
             </div>
           </div>

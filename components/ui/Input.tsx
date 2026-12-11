@@ -1,6 +1,8 @@
 'use client'
 
-import { InputHTMLAttributes, forwardRef, useState } from 'react'
+import { InputHTMLAttributes, forwardRef, useContext, useState } from 'react'
+import { LocaleCtx } from '@/lib/i18n/LocaleContext'
+import { translateLiteral } from '@/lib/i18n/literal'
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
@@ -14,6 +16,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     // Password fields get an eye button to show / hide what was typed.
     const isPassword = type === 'password'
     const [show, setShow] = useState(false)
+    const locale = useContext(LocaleCtx)
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
@@ -42,7 +45,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShow(s => !s)}
-              aria-label={show ? 'Hide password' : 'Show password'}
+              aria-label={translateLiteral(locale, show ? 'Hide password' : 'Show password')}
               className="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-tertiary hover:text-primary transition-colors"
             >
               {show ? (

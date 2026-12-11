@@ -108,10 +108,10 @@ export default function AdminReceiptsPage() {
     .reduce((s, e) => s + e.amount, 0)
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: 'pending', label: 'Pending' },
-    { key: 'approved', label: 'Approved' },
-    { key: 'paid', label: 'Paid' },
-    { key: 'all', label: 'All' },
+    { key: 'pending', label: tx("Pending") },
+    { key: 'approved', label: tx("Approved") },
+    { key: 'paid', label: tx("Paid") },
+    { key: 'all', label: tx("All") },
   ]
 
   return (
@@ -226,7 +226,7 @@ export default function AdminReceiptsPage() {
                 <div className="text-right shrink-0">
                   <div className="font-bold text-lg">{fmt$(exp.amount)}</div>
                   <div className="text-xs text-gray-400 mt-0.5">
-                    {exp.expense_type === 'company' ? 'Company' : 'Reimburse'}
+                    {exp.expense_type === 'company' ? tx("Company") : tx("Reimburse")}
                   </div>
                 </div>
               </div>

@@ -263,7 +263,7 @@ export default function MileagePage() {
               onClick={handleSaveRate}
               disabled={savingRate}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white disabled:opacity-50"
-            >{savingRate ? 'Saving…' : 'Save'}</button>
+            >{savingRate ? tx("Saving…") : tx("Save")}</button>
             <button
               onClick={() => setEditingRate(false)}
               className="text-xs text-secondary hover:text-primary"
@@ -444,7 +444,7 @@ export default function MileagePage() {
 
             <div className="flex gap-2 pt-1">
               <Button onClick={handleSave} disabled={saving} className="flex-1">
-                {saving ? 'Saving…' : editing ? t('common.saveChanges') : m('saveDraft')}
+                {saving ? tx("Saving…") : editing ? t('common.saveChanges') : m('saveDraft')}
               </Button>
               <Button variant="ghost" onClick={() => setShowModal(false)} className="flex-1">{t('common.cancel')}</Button>
             </div>

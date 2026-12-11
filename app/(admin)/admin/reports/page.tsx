@@ -78,13 +78,14 @@ const fmt = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
 
 function usePeriodOptions() {
   const { t } = useTranslation()
+  const tx = useTx()
   return [
     { value: 'week', label: t('common.thisWeek') },
     { value: 'last_week', label: t('admin.reports.periodLastWeek') },
     { value: 'month', label: t('common.thisMonth') },
     { value: 'last_month', label: t('admin.reports.periodLastMonth') },
     { value: 'all', label: t('admin.reports.periodAllTime') },
-    { value: 'custom', label: 'Período Personalizado' },
+    { value: 'custom', label: tx('Período Personalizado') },
   ]
 }
 
@@ -866,8 +867,8 @@ export default function ReportsPage() {
 
   const TABS: { key: ReportTab; label: string }[] = [
     { key: 'payroll', label: t('admin.reports.title') },
-    { key: 'expenses', label: 'Expenses' },
-    { key: 'mileage', label: 'Mileage' },
+    { key: 'expenses', label: tx("Expenses") },
+    { key: 'mileage', label: tx("Mileage") },
   ]
 
   return (
@@ -925,7 +926,7 @@ export default function ReportsPage() {
             disabled={exportingXLSX}
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors disabled:opacity-50"
           >
-            {exportingXLSX ? 'Exporting…' : 'Export XLSX'}
+            {exportingXLSX ? tx("Exporting…") : tx("Export XLSX")}
           </button>
           <a
             href={`/admin/reports/payroll-receipt?period=${period}${rangeQuery}`}

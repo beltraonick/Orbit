@@ -262,7 +262,7 @@ export default function EmployeeExpensesPage() {
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
-            {uploading ? 'Uploading…' : 'Scan'}
+            {uploading ? tx("Uploading…") : tx("Scan")}
           </button>
           <Button onClick={openAdd}>{e('addExpense')}</Button>
         </div>
@@ -433,7 +433,7 @@ export default function EmployeeExpensesPage() {
               {err && <p className="text-red-500 text-sm">{err}</p>}
 
               <div className="flex gap-2 pt-1">
-                <Button onClick={handleSave} disabled={saving} className="flex-1">{saving ? 'Saving…' : e('saveDraft')}</Button>
+                <Button onClick={handleSave} disabled={saving} className="flex-1">{saving ? tx("Saving…") : e('saveDraft')}</Button>
                 <Button variant="ghost" onClick={() => setShowModal(false)} className="flex-1">{t('common.cancel')}</Button>
               </div>
             </div>

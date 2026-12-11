@@ -1,6 +1,7 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
+import { useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -49,6 +50,7 @@ const TYPE_COLORS: Record<string, string> = {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function VehiclesPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const v = (k: string) => t(`admin.vehicles.${k}`)
@@ -286,7 +288,7 @@ export default function VehiclesPage() {
 
             <div className="flex gap-2 pt-1">
               <Button onClick={handleSave} disabled={saving} className="flex-1">
-                {saving ? 'Saving…' : v('saveChanges')}
+                {saving ? tx("Saving…") : v('saveChanges')}
               </Button>
               <Button variant="ghost" onClick={() => setShowModal(false)} className="flex-1">{t('common.cancel')}</Button>
             </div>

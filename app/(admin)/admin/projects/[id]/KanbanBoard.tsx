@@ -1,7 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
-import { T, useTx, Tr } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -340,9 +340,9 @@ function TaskDrawer({
   }
 
   const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
-    before: { label: 'Before', color: 'text-amber' },
-    progress: { label: 'Progress', color: 'text-blue' },
-    after: { label: 'After', color: 'text-green' },
+    before: { label: tx("Before"), color: 'text-amber' },
+    progress: { label: tx("Progress"), color: 'text-blue' },
+    after: { label: tx("After"), color: 'text-green' },
   }
 
   const doneCount = form.checklist.filter(c => c.done).length
@@ -701,12 +701,12 @@ function TaskDrawer({
                             </div>
                             <div className="px-0.5">
                               <p className="text-[11px] font-medium text-secondary truncate">
-                                {item.uploaderName ?? 'Unknown'}
+                                {item.uploaderName ?? tx("Unknown")}
                               </p>
                               <p className="text-[10px] text-tertiary">
                                 {item.createdAt
                                   ? new Date(item.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-                                  : 'Pending upload'}
+                                  : tx("Pending upload")}
                               </p>
                             </div>
                           </div>

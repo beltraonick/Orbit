@@ -1,8 +1,10 @@
 'use client'
 
 import { useOfflineSync } from '@/lib/use-offline-sync'
+import { useTx } from '@/lib/i18n/literal'
 
 export function OfflineBanner() {
+  const tx = useTx()
   const { isOnline, pendingCount } = useOfflineSync()
 
   if (isOnline && pendingCount === 0) return null
@@ -15,7 +17,7 @@ export function OfflineBanner() {
       ].join(' ')}
     >
       {!isOnline
-        ? "You're offline — changes will save and sync automatically"
+        ? tx("You're offline — changes will save and sync automatically")
         : `Syncing ${pendingCount} change${pendingCount !== 1 ? 's' : ''}…`}
     </div>
   )

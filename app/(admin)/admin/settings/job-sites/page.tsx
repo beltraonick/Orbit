@@ -229,7 +229,7 @@ export default function JobSitesPage() {
                     disabled={geocoding || !address.trim()}
                     className="h-11 px-4 rounded-input bg-brand text-white text-sm font-medium disabled:opacity-50 transition-opacity flex-shrink-0"
                   >
-                    {geocoding ? '…' : 'Search'}
+                    {geocoding ? '…' : tx("Search")}
                   </button>
                 )}
               </div>
@@ -268,7 +268,7 @@ export default function JobSitesPage() {
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
             </svg>
-            {gettingLocation ? 'Getting location…' : 'Use my current location'}
+            {gettingLocation ? tx("Getting location…") : tx("Use my current location")}
           </button>
 
           <div className="space-y-1.5">
@@ -286,7 +286,7 @@ export default function JobSitesPage() {
             <p className="text-xs text-secondary">
               {parseInt(radius, 10) > 0
                 ? `Employees must be within ${parseInt(radius, 10)} m (~${Math.round(parseInt(radius, 10) * 3.28)}  ft) to clock in.`
-                : 'How close employees must be to clock in.'}
+                : tx("How close employees must be to clock in.")}
             </p>
           </div>
 
@@ -337,7 +337,7 @@ export default function JobSitesPage() {
                       />
                       <span className="text-xs text-secondary">m</span>
                       <button onClick={() => saveRadius(site.id)} disabled={savingRadiusId === site.id} className="text-xs text-brand hover:underline disabled:opacity-50">
-                        {savingRadiusId === site.id ? '…' : 'Save'}
+                        {savingRadiusId === site.id ? '…' : tx("Save")}
                       </button>
                       <button onClick={() => setEditingRadiusId(null)} className="text-xs text-secondary hover:underline"><T s={"Cancel"} /></button>
                     </div>
@@ -355,7 +355,7 @@ export default function JobSitesPage() {
                     onClick={() => toggleActive(site.id, site.active)}
                     className="text-xs text-secondary hover:text-primary underline"
                   >
-                    {site.active ? 'Deactivate' : 'Activate'}
+                    {site.active ? tx("Deactivate") : tx("Activate")}
                   </button>
                   <button
                     onClick={() => handleDelete(site.id)}

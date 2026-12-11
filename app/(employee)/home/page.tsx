@@ -376,7 +376,7 @@ export default async function EmployeeHomePage() {
 
       {/* Greeting */}
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/profile" aria-label="Profile & Settings">
+        <Link href="/profile" aria-label={locale === 'pt' ? 'Perfil e configurações' : locale === 'es' ? 'Perfil y configuración' : 'Profile & Settings'}>
           <Avatar name={user.full_name} size="xl" />
         </Link>
         <div className="flex-1">

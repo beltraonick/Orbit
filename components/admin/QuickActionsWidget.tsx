@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { T, useTx, Tr } from '@/lib/i18n/literal'
+import { T, Tr, useTx } from '@/lib/i18n/literal'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 
@@ -370,7 +370,7 @@ export function QuickActionsWidget() {
           {available.length > 0 && (
             <div>
               <p className="text-[10px] font-semibold text-tertiary uppercase tracking-widest mb-2 px-1">
-                {selected.length >= MAX ? `Max ${MAX} reached` : 'Add more'}
+                {selected.length >= MAX ? `Max ${MAX} reached` : tx("Add more")}
               </p>
               <div className="space-y-1.5">
                 {available.map(action => (

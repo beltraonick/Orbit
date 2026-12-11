@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTx } from '@/lib/i18n/literal'
 import { useTheme } from '@/lib/theme-context'
 
 interface ThemeToggleProps {
@@ -26,6 +27,7 @@ function MoonIcon() {
 }
 
 export function ThemeToggle({ className = '', layout = 'icon' }: ThemeToggleProps) {
+  const tx = useTx()
   const { theme, toggleTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -38,7 +40,7 @@ export function ThemeToggle({ className = '', layout = 'icon' }: ThemeToggleProp
     return (
       <button
         onClick={toggleTheme}
-        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        aria-label={isDark ? tx("Switch to light mode") : tx("Switch to dark mode")}
         className={[
           'flex-1 flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium text-tertiary hover:text-secondary transition-colors duration-150',
           className,
@@ -54,14 +56,14 @@ export function ThemeToggle({ className = '', layout = 'icon' }: ThemeToggleProp
     return (
       <button
         onClick={toggleTheme}
-        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        aria-label={isDark ? tx("Switch to light mode") : tx("Switch to dark mode")}
         className={[
           'w-full flex items-center gap-3 px-3 py-2.5 rounded-button text-sm font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors duration-150',
           className,
         ].join(' ')}
       >
         <span className="w-[18px] h-[18px] flex-shrink-0 flex items-center justify-center text-tertiary">{icon}</span>
-        {isDark ? 'Light mode' : 'Dark mode'}
+        {isDark ? tx("Light mode") : tx("Dark mode")}
       </button>
     )
   }
@@ -69,8 +71,8 @@ export function ThemeToggle({ className = '', layout = 'icon' }: ThemeToggleProp
   return (
     <button
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? tx("Switch to light mode") : tx("Switch to dark mode")}
+      title={isDark ? tx("Switch to light mode") : tx("Switch to dark mode")}
       className={[
         'p-2 rounded-button text-secondary hover:text-primary hover:bg-surface-elevated transition-colors duration-150 flex-shrink-0',
         className,

@@ -520,6 +520,7 @@ export default function TasksPage() {
   }
 
   function TaskRow({ task }: { task: Task }) {
+  const tx = useTx()
     const doneItems = (task.checklist ?? []).filter(c => c.done).length
     const totalItems = (task.checklist ?? []).length
     const isOverdue = task.due_date && new Date(task.due_date) < new Date() && task.status !== 'completed'
@@ -562,7 +563,7 @@ export default function TasksPage() {
                   ? 'border-2 border-amber bg-amber/10'
                   : 'border-2 border-[var(--border-strong)] bg-transparent hover:border-green/60',
             ].join(' ')}
-            title={task.status === 'completed' ? 'Reopen' : 'Mark complete'}
+            title={task.status === 'completed' ? tx("Reopen") : tx("Mark complete")}
           >
             {task.status === 'completed' && (
               <svg viewBox="0 0 12 12" fill="none" className="w-3 h-3">
