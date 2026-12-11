@@ -927,7 +927,12 @@ function TaskCard({
           className={['w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5', task.label_color ? '' : (PRIORITY_DOT[task.priority] ?? 'bg-tertiary')].join(' ')}
           style={task.label_color ? { backgroundColor: task.label_color } : undefined}
         />
-        <p className="text-xs font-medium text-primary leading-snug line-clamp-3 flex-1">{task.title}</p>
+        {/* Columns are free-form per project, so a finished task stays where
+            it is — mark it on the card instead so it reads as done. */}
+        <p className={['text-xs font-medium leading-snug line-clamp-3 flex-1', task.status === 'completed' ? 'line-through text-tertiary' : 'text-primary'].join(' ')}>
+          {task.status === 'completed' && <span className="text-green mr-1" aria-hidden>✓</span>}
+          {task.title}
+        </p>
       </div>
 
       {/* Meta row */}

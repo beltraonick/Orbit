@@ -34,6 +34,7 @@ interface QBOProfile { id: string; full_name: string; email: string }
 interface QBOMapping { profile_id: string; qbo_employee_id: string; qbo_employee_name: string | null }
 
 function QBOIntegrationSection() {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<QBOStatus | null>(null)
   const [loadingStatus, setLoadingStatus] = useState(true)
   const [disconnecting, setDisconnecting] = useState(false)
@@ -189,15 +190,15 @@ function QBOIntegrationSection() {
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-surface-elevated rounded-input px-3 py-2.5 text-center">
               <p className="text-lg font-bold text-primary">{status.stats?.success ?? 0}</p>
-              <p className="text-xs text-secondary mt-0.5">Sincronizadas</p>
+              <p className="text-xs text-secondary mt-0.5">{t('admin.settings.qboSynced')}</p>
             </div>
             <div className="bg-surface-elevated rounded-input px-3 py-2.5 text-center">
               <p className="text-lg font-bold text-amber">{status.stats?.pending ?? 0}</p>
-              <p className="text-xs text-secondary mt-0.5">Pendentes</p>
+              <p className="text-xs text-secondary mt-0.5">{t('admin.settings.qboPending')}</p>
             </div>
             <div className="bg-surface-elevated rounded-input px-3 py-2.5 text-center">
               <p className="text-lg font-bold text-red">{status.stats?.failed ?? 0}</p>
-              <p className="text-xs text-secondary mt-0.5">Falhas</p>
+              <p className="text-xs text-secondary mt-0.5">{t('admin.settings.qboFailed')}</p>
             </div>
           </div>
 
@@ -335,11 +336,6 @@ function QBOIntegrationSection() {
   )
 }
 
-const ACCOUNTS = [
-  { roleKey: 'roleAdmin' as const, email: 'admin@orbit.test', password: 'Admin123!' },
-  { roleKey: 'employee' as const, email: 'employee@orbit.test', password: 'Employee123!' },
-  { roleKey: 'client' as const, email: 'client@orbit.test', password: 'Client123!' },
-]
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -630,9 +626,6 @@ export default function SettingsPage() {
 
   const orbitAiKey = process.env.NEXT_PUBLIC_HAS_AI === '1'
 
-  const roleLabel = (roleKey: 'roleAdmin' | 'employee' | 'client') =>
-    roleKey === 'roleAdmin' ? t('admin.settings.roleAdmin') : t(`common.role.${roleKey}`)
-
   return (
     <div className="p-4 md:p-8 max-w-2xl">
       <div className="mb-6 md:mb-8">
@@ -738,47 +731,24 @@ export default function SettingsPage() {
               <p className="text-xs text-secondary mt-0.5">{t('admin.settings.aiDescription')}</p>
             </div>
           </div>
+          {!orbitAiKey && (
           <div className="bg-surface-elevated rounded-input p-3 space-y-1">
             <p className="text-xs font-medium text-secondary">{t('admin.settings.enableAiTitle')}</p>
             <p className="text-xs text-secondary">1. {t('admin.settings.aiStep1')} <span className="text-brand">console.groq.com</span></p>
             <p className="text-xs text-secondary">2. {t('admin.settings.aiStep2Before')} <code className="text-amber">GROQ_API_KEY</code> {t('admin.settings.aiStep2After')}</p>
             <p className="text-xs text-secondary">3. {t('admin.settings.aiStep3')}</p>
           </div>
-        </Card>
-      </Section>
-
-      {/* Test accounts */}
-      <Section title={t('admin.settings.sectionTestAccounts')}>
-        <Card padding="none">
-          <div className="divide-y divide-[var(--border)]">
-            {ACCOUNTS.map(a => (
-              <div key={a.roleKey} className="px-5 py-4 flex items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-primary">{roleLabel(a.roleKey)}</p>
-                  </div>
-                  <p className="text-xs font-mono text-secondary mt-0.5">{a.email}</p>
-                  <p className="text-xs font-mono text-tertiary">{a.password}</p>
-                </div>
-                <button
-                  onClick={() => copy(`${a.email}\n${a.password}`, a.roleKey)}
-                  className="text-xs px-2.5 py-1.5 rounded-button bg-surface-elevated text-secondary hover:text-primary transition-colors border border-[var(--border)]"
-                >
-                  {copied === a.roleKey ? t('admin.settings.copied') : t('admin.settings.copy')}
-                </button>
-              </div>
-            ))}
-          </div>
+          )}
         </Card>
       </Section>
 
       {/* QuickBooks Integration */}
-      <Section title="Integrações">
+      <Section title={t('admin.settings.sectionIntegrations')}>
         <QBOIntegrationSection />
       </Section>
 
       {/* Mileage Reimbursement Rate */}
-      <Section title="Mileage Reimbursement Rate">
+      <Section title={t('admin.settings.sectionMileageRate')}>
         <Card>
           <form onSubmit={handleSaveMileageRate} className="space-y-4">
             {mileageRateLoading ? (
@@ -786,10 +756,10 @@ export default function SettingsPage() {
             ) : (
               <>
                 <p className="text-xs text-secondary">
-                  Rate per mile paid to employees for mileage reimbursement. IRS standard rate is $0.67/mi.
+                  {t('admin.settings.mileageRateHint')}
                 </p>
                 <Input
-                  label="Rate per mile (USD)"
+                  label={t('admin.settings.mileageRateLabel')}
                   type="number"
                   min="0"
                   step="0.0001"

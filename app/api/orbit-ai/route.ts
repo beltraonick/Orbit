@@ -1,5 +1,5 @@
 import { getCurrentUser } from '@/lib/auth/session'
-import { buildCompanyContext, buildSystemPrompt, streamGroqChat, type ChatMessage } from '@/lib/orbit-ai'
+import { buildCompanyContext, buildSystemPrompt, streamGroqChat, type ChatMessage, AI_UNAVAILABLE_MESSAGE } from '@/lib/orbit-ai'
 import { featureLockedResponse } from '@/lib/billing'
 import { createClient } from '@/lib/supabase/server'
 
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
 
   if (!process.env.GROQ_API_KEY) {
     return new Response(
-      'OrbitOps AI requires a GROQ_API_KEY environment variable. Add it to your Vercel project settings.',
+      AI_UNAVAILABLE_MESSAGE,
       { status: 200 }
     )
   }

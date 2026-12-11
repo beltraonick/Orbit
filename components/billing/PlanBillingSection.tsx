@@ -215,6 +215,16 @@ export function PlanBillingSection() {
                     {b('extraNeeded', { used: overview.fieldTeamUsed, extra, price: `${formatUsd(extraPriceCents)}${interval === 'year' ? b('perYear') : b('perMonth')}` })}
                   </p>
                 )}
+                {!overview.stripeReady && !access.unlimited && !isCurrent ? (
+                  // Online checkout isn't on yet: instead of a dead button,
+                  // open an email to us with the plan already named.
+                  <a
+                    href={`mailto:we@novarks.com?subject=${encodeURIComponent(`Orbit Constructions — ${plan.name} plan`)}`}
+                    className="w-full mt-3 inline-flex items-center justify-center h-10 px-4 text-sm font-medium rounded-button bg-brand hover:bg-brand-hover text-white transition-colors"
+                  >
+                    {b('contactToChoose', { plan: plan.name })}
+                  </a>
+                ) : (
                 <Button
                   onClick={() => choose(key)}
                   variant={isCurrent ? 'secondary' : 'primary'}
@@ -224,6 +234,7 @@ export function PlanBillingSection() {
                 >
                   {isCurrent ? b('current') : hasLiveSubscription ? b('switchTo', { plan: plan.name }) : b('choose', { plan: plan.name })}
                 </Button>
+                )}
               </div>
             )
           })}

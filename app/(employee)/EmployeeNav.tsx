@@ -16,6 +16,11 @@ export function EmployeeNav() {
     hasPermission(permissions, 'checkin_team') ||
     hasPermission(permissions, 'create_extras') ||
     hasPermission(permissions, 'close_payroll')
+  // The Team tab only has the three tools below. With "Supervisor view" alone
+  // the page was empty and bounced back to Home, so the tab stays hidden then.
+  const hasTeamTools = hasPermission(permissions, 'checkin_team') ||
+    hasPermission(permissions, 'create_extras') ||
+    hasPermission(permissions, 'close_payroll')
   const canTrackMileage = hasPermission(permissions, 'track_mileage')
   const canUploadReceipts = hasPermission(permissions, 'upload_receipts')
 
@@ -87,7 +92,7 @@ export function EmployeeNav() {
           },
         ]
       : []),
-    ...(isSupervisor
+    ...(hasTeamTools
       ? [
           {
             href: '/team',

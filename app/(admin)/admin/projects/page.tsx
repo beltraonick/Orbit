@@ -42,6 +42,7 @@ interface Profile {
 const BLANK = {
   name: '', status: 'active', city: '', state: '',
   hotel_name: '', leader_id: '', budget: '', client_name: '', client_email: '',
+  address: '', description: '', start_date: '', end_date: '',
 }
 
 const STATUS_COLORS: Record<string, { bar: string }> = {
@@ -256,6 +257,7 @@ export default function ProjectsPage() {
       budget: p.budget != null ? String(p.budget) : '',
       client_name: p.client_name ?? '',
       client_email: p.client_email ?? '',
+      address: '', description: '', start_date: '', end_date: '',
     })
     setError('')
     setCoverFile(null)
@@ -302,6 +304,15 @@ export default function ProjectsPage() {
       client_name: form.client_name || null,
       client_email: form.client_email ? form.client_email.trim().toLowerCase() : null,
     }
+    // Address, dates and description are filled in only when a project is
+    // created. Editing an existing project here never sends them, so nothing
+    // already saved can change; they stay editable on the project's own page.
+    if (!editing) {
+      payload.address = form.address || null
+      payload.description = form.description || null
+      payload.start_date = form.start_date || null
+      payload.end_date = form.end_date || null
+    }
     if (coverImagePath !== undefined) payload.cover_image_path = coverImagePath
 
     if (editing) {
@@ -340,7 +351,7 @@ export default function ProjectsPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.projects.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {t('admin.projects.summary').replace('{n}', String(active)).replace('{m}', String(projects.length))}
+            {loading ? t('common.loading') : <>{t('admin.projects.summary').replace('{n}', String(active)).replace('{m}', String(projects.length))}</>}
           </p>
         </div>
         <Button onClick={openAdd}>{t('admin.projects.addProject')}</Button>
@@ -445,6 +456,16 @@ export default function ProjectsPage() {
                       onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     />
                   </div>
+                  {!editing && (
+                  <div className="col-span-2">
+                    <Input
+                      label={t('admin.projectDetail.address')}
+                      placeholder={t('admin.projectDetail.addressPlaceholder')}
+                      value={form.address}
+                      onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
+                    />
+                  </div>
+                  )}
                   <Input
                     label={t('admin.projects.city')}
                     placeholder={t('admin.projects.cityPlaceholder')}
@@ -488,6 +509,30 @@ export default function ProjectsPage() {
                       onChange={e => setForm(f => ({ ...f, budget: e.target.value }))}
                     />
                   </div>
+                  {!editing && (<>
+                  <Input
+                    label={t('admin.projectDetail.startDate')}
+                    type="date"
+                    value={form.start_date}
+                    onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))}
+                  />
+                  <Input
+                    label={t('admin.projectDetail.endDate')}
+                    type="date"
+                    min={form.start_date || undefined}
+                    value={form.end_date}
+                    onChange={e => setForm(f => ({ ...f, end_date: e.target.value }))}
+                  />
+                  <div className="col-span-2 flex flex-col gap-1.5">
+                    <label className="text-sm font-medium text-secondary">{t('admin.projectDetail.description')}</label>
+                    <textarea
+                      className="w-full rounded-input bg-surface-elevated border border-[var(--border)] px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60"
+                      rows={3}
+                      value={form.description}
+                      onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                    />
+                  </div>
+                  </>)}
                   <div className="col-span-2 pt-2 border-t border-[var(--border)]">
                     <p className="text-xs font-medium text-secondary mb-3">{t('admin.projects.clientAccess')}</p>
                   </div>

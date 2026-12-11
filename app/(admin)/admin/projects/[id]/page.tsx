@@ -1,6 +1,5 @@
 'use client'
 
-import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { writeFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
@@ -121,7 +120,9 @@ export default function ProjectDetailPage() {
 
   const [project, setProject] = useState<Project | null>(null)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = usePersistentState<Tab>('project.tab', 'overview', oneOf(['overview', 'plans', 'tasks', 'photos', 'team'] as const))
+  // Every project opens on its overview (the last tab used was being reused,
+  // so projects often opened straight on photos).
+  const [activeTab, setActiveTab] = useState<Tab>('overview')
 
   // Overview edit
   const [editing, setEditing] = useState(false)

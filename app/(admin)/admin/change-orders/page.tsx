@@ -48,6 +48,8 @@ export default function ChangeOrdersPage() {
   const [saving, setSaving] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [form, setForm] = useState({ ...BLANK })
+  // Set while editing a pending order; null when creating a new one.
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState('')
 
   const load = useCallback(async () => {
@@ -81,22 +83,41 @@ export default function ChangeOrdersPage() {
 
   function openAdd() {
     setForm({ ...BLANK, project_id: projects[0]?.id ?? '' })
+    setEditingId(null)
+    setShowModal(true)
+  }
+
+  function openEdit(o: ChangeOrder) {
+    setForm({
+      project_id: o.project_id,
+      title: o.title,
+      description: o.description ?? '',
+      amount: String(o.amount ?? ''),
+    })
+    setEditingId(o.id)
     setShowModal(true)
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
     if (!form.project_id) return
+    const amount = form.amount ? Number(form.amount) : 0
+    // A $0 extra is almost always a forgotten amount — ask before it goes out.
+    if (!(amount > 0) && !window.confirm(t('admin.changeOrders.confirmZeroAmount'))) return
     setSaving(true)
     const supabase = createClient()
-    const { error } = await supabase.from('change_orders').insert({
-      company_id: companyId,
+    const fields = {
       project_id: form.project_id,
       title: form.title,
       description: form.description || null,
-      amount: form.amount ? Number(form.amount) : 0,
-      status: 'pending',
-    })
+      amount,
+    }
+    // Only a still-pending order can be edited; one the client already
+    // decided on stays as it was.
+    const { error } = editingId
+      ? await supabase.from('change_orders').update(fields)
+          .eq('id', editingId).eq('company_id', companyId).eq('status', 'pending')
+      : await supabase.from('change_orders').insert({ ...fields, company_id: companyId, status: 'pending' })
     setSaving(false)
     if (writeFailed(error, 'save this change order')) return
     setShowModal(false)
@@ -133,7 +154,7 @@ export default function ChangeOrdersPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.changeOrders.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {t('admin.changeOrders.awaitingClient').replace('{n}', String(pendingCount))} · {t('admin.changeOrders.approvedAmount').replace('{amount}', `$${approvedTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`)}
+            {loading ? t('common.loading') : <>{t('admin.changeOrders.awaitingClient').replace('{n}', String(pendingCount))} · {t('admin.changeOrders.approvedAmount').replace('{amount}', `$${approvedTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`)}</>}
           </p>
         </div>
         <Button onClick={openAdd} disabled={projects.length === 0}>{t('admin.changeOrders.newExtra')}</Button>
@@ -179,12 +200,20 @@ export default function ChangeOrdersPage() {
                     ${Number(o.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                   {o.status === 'pending' && (
-                    <button
-                      onClick={() => deleteOrder(o.id)}
-                      className="text-xs text-tertiary hover:text-danger transition-colors"
-                    >
-                      {t('common.delete')}
-                    </button>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => openEdit(o)}
+                        className="text-xs text-tertiary hover:text-primary transition-colors"
+                      >
+                        {t('admin.changeOrders.edit')}
+                      </button>
+                      <button
+                        onClick={() => deleteOrder(o.id)}
+                        className="text-xs text-tertiary hover:text-danger transition-colors"
+                      >
+                        {t('common.delete')}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -203,7 +232,7 @@ export default function ChangeOrdersPage() {
             onClick={e => e.stopPropagation()}
           >
             <div className="p-6">
-              <h2 className="text-base font-semibold text-primary mb-5">{t('admin.changeOrders.newChangeOrderTitle')}</h2>
+              <h2 className="text-base font-semibold text-primary mb-5">{t(editingId ? 'admin.changeOrders.editChangeOrderTitle' : 'admin.changeOrders.newChangeOrderTitle')}</h2>
               <form onSubmit={handleSave} className="space-y-4">
                 <Select
                   label={t('admin.changeOrders.project')}
@@ -240,7 +269,7 @@ export default function ChangeOrdersPage() {
                     {t('common.cancel')}
                   </Button>
                   <Button type="submit" loading={saving} className="flex-1">
-                    {t('admin.changeOrders.sendToClient')}
+                    {t(editingId ? 'admin.changeOrders.saveChanges' : 'admin.changeOrders.sendToClient')}
                   </Button>
                 </div>
               </form>

@@ -12,9 +12,9 @@ import { useSalesChannel } from '@/lib/use-native-app'
 type RoleOption = 'admin' | 'employee' | 'client' | 'owner'
 
 const DEMO_EMAILS: Record<RoleOption, string> = {
-  admin: 'admin@orbit.test',
-  employee: 'employee@orbit.test',
-  client: 'client@orbit.test',
+  admin: 'you@company.com',
+  employee: 'you@company.com',
+  client: 'you@company.com',
   owner: 'you@company.com',
 }
 

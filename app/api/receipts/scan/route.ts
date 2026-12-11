@@ -5,9 +5,11 @@ import { featureLockedResponse } from '@/lib/billing'
 
 export const maxDuration = 30
 
+// Both earlier vision models were shut down by Groq (llama-3.2-90b-vision on
+// 2025-04-14, llama-4-scout on 2026-07-17). qwen3.8-27b is Groq's current
+// image-input model (console.groq.com/docs/vision).
 const GROQ_MODELS = [
-  'llama-3.2-90b-vision-preview',
-  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'qwen/qwen3.8-27b',
 ]
 
 export async function POST(req: Request) {
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
 
   if (!process.env.GROQ_API_KEY) {
     return Response.json(
-      { error: 'not_configured', message: 'Receipt AI scanning requires a GROQ_API_KEY. Contact your administrator.' },
+      { error: 'not_configured', message: 'Receipt reading is not available right now. Please fill in the fields by hand.' },
       { status: 200 }
     )
   }
@@ -75,7 +77,8 @@ If a field cannot be determined, use null. Amounts should be numbers (no currenc
     Groq = (await import('groq-sdk')).default
   } catch (importErr) {
     const msg = importErr instanceof Error ? importErr.message : 'groq-sdk import failed'
-    return Response.json({ error: 'scan_failed', message: `SDK error: ${msg}` }, { status: 200 })
+    console.error('[receipts/scan] client error:', msg)
+    return Response.json({ error: 'scan_failed', message: 'Receipt reading is not available right now. Please fill in the fields by hand.' }, { status: 200 })
   }
 
   const client = new Groq({ apiKey: process.env.GROQ_API_KEY })
@@ -86,7 +89,7 @@ If a field cannot be determined, use null. Amounts should be numbers (no currenc
     try {
       const response = await client.chat.completions.create({
         model,
-        max_tokens: 512,
+        max_tokens: 2048,
         messages: [
           {
             role: 'user',
@@ -104,7 +107,11 @@ If a field cannot be determined, use null. Amounts should be numbers (no currenc
         ],
       })
 
-      const text = response.choices[0]?.message?.content?.trim() ?? ''
+      // Qwen may put its reasoning in <think>…</think> before the answer;
+      // drop it so stray braces there don't break the JSON match below.
+      const text = (response.choices[0]?.message?.content ?? '')
+        .replace(/<think>[\s\S]*?<\/think>/g, '')
+        .trim()
       const jsonMatch = text.match(/\{[\s\S]*\}/)
       if (!jsonMatch) return Response.json({ error: 'parse_failed', raw: text }, { status: 200 })
 
@@ -120,5 +127,5 @@ If a field cannot be determined, use null. Amounts should be numbers (no currenc
     }
   }
 
-  return Response.json({ error: 'scan_failed', message: lastError }, { status: 200 })
+  return Response.json({ error: 'scan_failed', message: 'Could not read this receipt. Please fill in the fields by hand.' }, { status: 200 })
 }

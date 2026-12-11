@@ -18,6 +18,10 @@ export const changeOrders = {
     description: 'Description',
     amountLabel: 'Amount ($)',
     sendToClient: 'Send to Client',
+    editChangeOrderTitle: 'Edit Change Order',
+    edit: 'Edit',
+    saveChanges: 'Save Changes',
+    confirmZeroAmount: 'The amount is $0.00. Send it to the client anyway?',
   },
   pt: {
     title: 'Pedidos de Extras',
@@ -38,6 +42,10 @@ export const changeOrders = {
     description: 'Descrição',
     amountLabel: 'Valor ($)',
     sendToClient: 'Enviar ao Cliente',
+    editChangeOrderTitle: 'Editar Extra',
+    edit: 'Editar',
+    saveChanges: 'Salvar Alterações',
+    confirmZeroAmount: 'O valor está em $0,00. Enviar ao cliente mesmo assim?',
   },
   es: {
     title: 'Pedidos de Extras',
@@ -58,5 +66,9 @@ export const changeOrders = {
     description: 'Descripción',
     amountLabel: 'Importe ($)',
     sendToClient: 'Enviar al Cliente',
+    editChangeOrderTitle: 'Editar Extra',
+    edit: 'Editar',
+    saveChanges: 'Guardar Cambios',
+    confirmZeroAmount: 'El monto es $0.00. ¿Enviarlo al cliente de todos modos?',
   },
 }

@@ -5,6 +5,9 @@ const nextConfig = {
     // /api/version so an app left open (iOS home-screen PWAs never reload on
     // resume) picks up a new deploy automatically — see AppUpdater.
     NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || 'dev',
+    // Only a yes/no flag reaches the browser, never the key itself. Settings
+    // uses it to show the "Add GROQ_API_KEY" setup steps only when it's missing.
+    NEXT_PUBLIC_HAS_AI: process.env.GROQ_API_KEY ? '1' : '0',
   },
 
   async headers() {

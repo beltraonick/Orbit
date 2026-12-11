@@ -261,19 +261,19 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
 
   const sheetGroups = [
     {
-      label: 'Operations',
+      label: t('common.navGroups.operations'),
       items: OPERATIONS_HREFS.map(h => NAV.find(i => i.href === h)).filter(
         (item): item is ReturnType<typeof useNav>[number] => !!item
       ),
     },
     {
-      label: 'Financial',
+      label: t('common.navGroups.financial'),
       items: FINANCIAL_HREFS.map(h => NAV.find(i => i.href === h)).filter(
         (item): item is ReturnType<typeof useNav>[number] => !!item
       ),
     },
     {
-      label: 'Tools',
+      label: t('common.navGroups.tools'),
       items: TOOLS_HREFS.map(h => NAV.find(i => i.href === h)).filter(
         (item): item is ReturnType<typeof useNav>[number] => !!item
       ),
@@ -311,8 +311,12 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-          {NAV.map(item => {
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          {/* Same groups as the mobile "More" sheet, so 19 links read as 4 short lists. */}
+          {[{ label: t('common.navGroups.main'), items: MOBILE_PRIMARY }, ...sheetGroups].map(group => (
+          <div key={group.label} className="mb-3 space-y-0.5">
+          <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-tertiary">{group.label}</p>
+          {group.items.map(item => {
             const active = pathname === item.href || pathname.startsWith(item.href + '/')
             const isMembersItem = item.href === '/admin/members'
             const isTasksItem = item.href === '/admin/tasks'
@@ -357,6 +361,8 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
               </Link>
             )
           })}
+          </div>
+          ))}
         </nav>
 
         {/* User + Theme + Logout */}
@@ -368,6 +374,15 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
               <p className="text-[11px] text-tertiary truncate capitalize">{user.role}</p>
             </div>
           </Link>
+          <a
+            href="mailto:we@novarks.com?subject=Orbit%20Constructions%20%E2%80%94%20help"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-button text-sm font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors duration-150"
+          >
+            <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px] flex-shrink-0">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+            </svg>
+            {t('common.helpSupport')}
+          </a>
           <ThemeToggle layout="sidebar" />
           <LogoutForm>
             <button
@@ -536,6 +551,12 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
               </div>
             </div>
           ))}
+          <a
+            href="mailto:we@novarks.com?subject=Orbit%20Constructions%20%E2%80%94%20help"
+            className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium text-secondary bg-surface-elevated hover:text-primary transition-colors"
+          >
+            {t('common.helpSupport')} · we@novarks.com
+          </a>
         </div>
       </div>
     </>

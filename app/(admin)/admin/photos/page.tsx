@@ -134,7 +134,7 @@ export default function PhotosPage() {
       <div className="mb-6 md:mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.photos.title')}</h1>
-          <p className="text-sm text-secondary mt-1">{photos.length} {photos.length !== 1 ? t('admin.photos.photoPlural') : t('admin.photos.photoSingular')}</p>
+          <p className="text-sm text-secondary mt-1">{loading ? t('common.loading') : <>{photos.length} {photos.length !== 1 ? t('admin.photos.photoPlural') : t('admin.photos.photoSingular')}</>}</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="w-44">

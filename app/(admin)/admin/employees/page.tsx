@@ -317,7 +317,7 @@ export default function EmployeesPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.employees.title')}</h1>
           <p className="text-sm text-secondary mt-1">
-            {t('admin.employees.summary').replace('{n}', String(active)).replace('{m}', String(clockedIn))}
+            {loading ? t('common.loading') : <>{t('admin.employees.summary').replace('{n}', String(active)).replace('{m}', String(clockedIn))}</>}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
