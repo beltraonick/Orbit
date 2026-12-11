@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { T, useTx } from '@/lib/i18n/literal'
 import { createPortal } from 'react-dom'
 
 export interface LightboxPhoto {
@@ -27,6 +28,7 @@ const CAT: Record<string, { label: string; cls: string }> = {
 }
 
 export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: PhotoLightboxProps) {
+  const tx = useTx()
   const [index, setIndex] = useState(Math.min(initialIndex, Math.max(0, photos.length - 1)))
   const [scale, setScale] = useState(1)
   const [drag, setDrag] = useState(0)
@@ -137,7 +139,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
       >
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tx("Close")}
           className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center active:bg-white/25 transition-colors"
         >
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-white">
@@ -153,7 +155,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
           <button
             onClick={share}
             className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
-            title="Share"
+            title={tx("Share")}
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-white">
               <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
@@ -165,7 +167,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
             target="_blank"
             rel="noopener noreferrer"
             className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
-            title="Download"
+            title={tx("Download")}
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-white">
               <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -238,7 +240,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
               <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5">
                 <path fillRule="evenodd" d="M5 3.25V4H2.75a.75.75 0 000 1.5h.3l.815 8.15A1.5 1.5 0 005.357 15h5.285a1.5 1.5 0 001.493-1.35l.815-8.15h.3a.75.75 0 000-1.5H11v-.75A2.25 2.25 0 008.75 1h-1.5A2.25 2.25 0 005 3.25zm2.25-.75a.75.75 0 00-.75.75V4h3v-.75a.75.75 0 00-.75-.75h-1.5zM6.05 6a.75.75 0 01.787.713l.275 5.5a.75.75 0 01-1.498.075l-.275-5.5A.75.75 0 016.05 6zm3.9 0a.75.75 0 01.712.787l-.275 5.5a.75.75 0 01-1.498-.075l.275-5.5a.75.75 0 01.786-.711z" clipRule="evenodd" />
               </svg>
-              Delete
+              <T s={"Delete"} />
             </button>
           )}
         </div>

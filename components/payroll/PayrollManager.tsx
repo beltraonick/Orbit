@@ -1,6 +1,7 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T, useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyId } from '@/lib/company-context'
@@ -129,6 +130,7 @@ function toISOEnd(dateStr: string) {
 }
 
 export function PayrollManager() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const printRef = useRef<HTMLDivElement>(null)
@@ -870,8 +872,8 @@ ${manualOnlySections}
                   setPreset('custom')
                 }}
                 className="p-1 rounded text-tertiary hover:text-brand hover:bg-brand/10 transition-colors"
-                aria-label="Edit date range"
-                title="Edit date range"
+                aria-label={tx("Edit date range")}
+                title={tx("Edit date range")}
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
                   <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
@@ -1016,20 +1018,20 @@ ${manualOnlySections}
             <p className="text-2xl font-bold text-primary">{fmt$(grandTotal)}</p>
           </div>
           <div className="bg-surface border border-[var(--border)] rounded-card p-4">
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1.5">Overtime</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1.5"><T s={"Overtime"} /></p>
             <p className={`text-2xl font-bold ${overtimeTotal > 0 ? 'text-amber' : 'text-primary'}`}>
               {fmt$(overtimeTotal)}
             </p>
           </div>
           <div className="bg-surface border border-[var(--border)] rounded-card p-4">
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1.5">Manual Comp</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1.5"><T s={"Manual Comp"} /></p>
             <p className={`text-2xl font-bold ${manualCompTotal > 0 ? 'text-brand' : 'text-primary'}`}>
               {fmt$(manualCompTotal)}
             </p>
           </div>
           {reimbTotal > 0 && (
             <div className="bg-surface border border-[var(--border)] rounded-card p-4">
-              <p className="text-xs text-secondary uppercase tracking-wide mb-1.5">Reimbursements</p>
+              <p className="text-xs text-secondary uppercase tracking-wide mb-1.5"><T s={"Reimbursements"} /></p>
               <p className="text-2xl font-bold text-green">{fmt$(reimbTotal)}</p>
             </div>
           )}
@@ -1288,7 +1290,7 @@ ${manualOnlySections}
           </div>
           {manualRows.length === 0 ? (
             <div className="text-center py-12 border-2 border-dashed border-[var(--border)] rounded-card">
-              <p className="text-sm text-secondary">No manual compensation entries for this period — extra work, bonuses, corrections, or production-paid subcontractor pay.</p>
+              <p className="text-sm text-secondary"><T s={"No manual compensation entries for this period — extra work, bonuses, corrections, or production-paid subcontractor pay."} /></p>
             </div>
           ) : (
             <div className="border border-[var(--border)] rounded-card overflow-hidden">
@@ -1298,8 +1300,8 @@ ${manualOnlySections}
                     <tr className="bg-[var(--color-surface-elevated)] border-b border-[var(--border)]">
                       <th className={TH}>{t('admin.payroll.col_employee')}</th>
                       <th className={TH}>{t('admin.payroll.col_date')}</th>
-                      <th className={TH}>Category</th>
-                      <th className={TH}>Description</th>
+                      <th className={TH}><T s={"Category"} /></th>
+                      <th className={TH}><T s={"Description"} /></th>
                       <th className={TH}>{t('admin.payroll.col_job')}</th>
                       <th className={TH_R}>{t('admin.payroll.col_total')}</th>
                       <th className={TH_R}> </th>
@@ -1311,7 +1313,7 @@ ${manualOnlySections}
                         <td className="px-3 py-2.5 font-medium text-primary whitespace-nowrap">
                           {row.personName}
                           {row.locked && (
-                            <span className="ml-1.5 text-[10px] text-tertiary" title="Part of a finalized payroll period">🔒</span>
+                            <span className="ml-1.5 text-[10px] text-tertiary" title={tx("Part of a finalized payroll period")}>🔒</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
@@ -1331,7 +1333,7 @@ ${manualOnlySections}
                               onClick={() => handleDeleteManual(row.id)}
                               className="text-tertiary hover:text-danger transition-colors text-xs"
                             >
-                              Delete
+                              <T s={"Delete"} />
                             </button>
                           )}
                         </td>
@@ -1359,8 +1361,8 @@ ${manualOnlySections}
         <div>
           {reimbRows.length === 0 ? (
             <div className="text-center py-12 border-2 border-dashed border-[var(--border)] rounded-card">
-              <p className="text-sm text-secondary">No approved expense reimbursements for this period.</p>
-              <p className="text-xs text-tertiary mt-1">Approved reimbursement-type expenses appear here and are included in the payroll total.</p>
+              <p className="text-sm text-secondary"><T s={"No approved expense reimbursements for this period."} /></p>
+              <p className="text-xs text-tertiary mt-1"><T s={"Approved reimbursement-type expenses appear here and are included in the payroll total."} /></p>
             </div>
           ) : (
             <div className="border border-[var(--border)] rounded-card overflow-hidden">
@@ -1370,7 +1372,7 @@ ${manualOnlySections}
                     <tr className="bg-[var(--color-surface-elevated)] border-b border-[var(--border)]">
                       <th className={TH}>{t('admin.payroll.col_employee')}</th>
                       <th className={TH}>{t('admin.payroll.col_date')}</th>
-                      <th className={TH}>Description</th>
+                      <th className={TH}><T s={"Description"} /></th>
                       <th className={TH}>{t('admin.payroll.col_job')}</th>
                       <th className={TH_R}>{t('admin.payroll.col_total')}</th>
                     </tr>
@@ -1381,7 +1383,7 @@ ${manualOnlySections}
                         <td className="px-3 py-2.5 font-medium text-primary whitespace-nowrap">
                           {row.personName}
                           {row.locked && (
-                            <span className="ml-1.5 text-[10px] text-tertiary" title="Part of a finalized payroll period">🔒</span>
+                            <span className="ml-1.5 text-[10px] text-tertiary" title={tx("Part of a finalized payroll period")}>🔒</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
@@ -1410,23 +1412,23 @@ ${manualOnlySections}
       {showAddManual && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setShowAddManual(false)}>
           <div className="bg-surface rounded-card max-w-md w-full p-5" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-primary mb-4">Add Manual Compensation</h2>
+            <h2 className="text-base font-semibold text-primary mb-4"><T s={"Add Manual Compensation"} /></h2>
             <form onSubmit={handleAddManual} className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-secondary mb-1 block">Person</label>
+                <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Person"} /></label>
                 <select
                   value={manualForm.personKey}
                   onChange={e => setManualForm(f => ({ ...f, personKey: e.target.value }))}
                   className="w-full text-sm rounded-button border border-[var(--border)] px-2.5 py-2 bg-surface text-primary"
                   required
                 >
-                  <option value="">Select person…</option>
-                  <optgroup label="Employees">
+                  <option value=""><T s={"Select person…"} /></option>
+                  <optgroup label={tx("Employees")}>
                     {people.filter(p => p.type === 'employee').map(p => (
                       <option key={`employee:${p.id}`} value={`employee:${p.id}`}>{p.name}</option>
                     ))}
                   </optgroup>
-                  <optgroup label="Workers (no login)">
+                  <optgroup label={tx("Workers (no login)")}>
                     {people.filter(p => p.type === 'worker').map(p => (
                       <option key={`worker:${p.id}`} value={`worker:${p.id}`}>{p.name}</option>
                     ))}
@@ -1445,11 +1447,11 @@ ${manualOnlySections}
                     className={`w-full text-sm rounded-button border px-2.5 py-2 bg-surface ${manualForm.category === 'deduction' ? 'border-danger text-danger' : 'border-[var(--border)] text-primary'}`}
                   />
                   {manualForm.category === 'deduction' && (
-                    <p className="text-xs text-danger mt-1">This amount will be subtracted from the employee&apos;s pay.</p>
+                    <p className="text-xs text-danger mt-1"><T s={"This amount will be subtracted from the employee's pay."} /></p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-secondary mb-1 block">Date</label>
+                  <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Date"} /></label>
                   <input
                     type="date" required
                     value={manualForm.date}
@@ -1459,7 +1461,7 @@ ${manualOnlySections}
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium text-secondary mb-1 block">Category</label>
+                <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Category"} /></label>
                 <select
                   value={manualForm.category}
                   onChange={e => setManualForm(f => ({ ...f, category: e.target.value as CompensationCategory }))}
@@ -1471,7 +1473,7 @@ ${manualOnlySections}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-secondary mb-1 block">Project (optional)</label>
+                <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Project (optional)"} /></label>
                 <select
                   value={manualForm.projectId}
                   onChange={e => setManualForm(f => ({ ...f, projectId: e.target.value }))}
@@ -1482,7 +1484,7 @@ ${manualOnlySections}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-secondary mb-1 block">Description</label>
+                <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Description"} /></label>
                 <textarea
                   required
                   value={manualForm.description}
@@ -1499,7 +1501,7 @@ ${manualOnlySections}
                   onClick={() => setShowAddManual(false)}
                   className="flex-1 px-3 py-2 rounded-button border border-[var(--border)] text-sm text-secondary hover:text-primary transition-colors"
                 >
-                  Cancel
+                  <T s={"Cancel"} />
                 </button>
                 <button
                   type="submit"

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
+import { T, useTx } from '@/lib/i18n/literal'
 
 export interface PlanMarker {
   id: string
@@ -52,6 +53,7 @@ export function PlanViewer({
   onAddMarker: (x: number, y: number) => void
   onMarkerClick: (m: PlanMarker) => void
 }) {
+  const tx = useTx()
   const imageRef = useRef<HTMLImageElement>(null)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
@@ -192,7 +194,7 @@ export function PlanViewer({
         <button
           onClick={e => { e.stopPropagation(); resetView() }}
           className="w-8 h-8 rounded-button bg-surface/80 border border-[var(--border)] flex items-center justify-center text-secondary hover:text-primary backdrop-blur-sm transition-colors text-[11px] font-bold"
-          title="Reset view"
+          title={tx("Reset view")}
         >
           ↺
         </button>
@@ -206,7 +208,7 @@ export function PlanViewer({
       {/* Add-marker hint */}
       {addMarkerMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-brand/90 text-white text-xs px-3 py-1.5 rounded-full pointer-events-none backdrop-blur-sm shadow-lg">
-          Click anywhere on the plan to place a marker
+          <T s={"Click anywhere on the plan to place a marker"} />
         </div>
       )}
     </div>

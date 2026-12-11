@@ -14,6 +14,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import type { Language } from '@/lib/auth/types'
 import { shrinkImageFile } from '@/lib/shrink-image'
+import { openBugReport } from '@/components/BugReporter'
 
 interface Profile {
   id: string
@@ -156,6 +157,15 @@ export function ProfileForm({ initialProfile }: { initialProfile: Profile }) {
             <p className="text-xs text-tertiary mt-2">
               {t('profile.languageDisclaimer')}
             </p>
+          </Card>
+        </Section>
+
+        <Section title={t('common.report.title')}>
+          <Card>
+            <p className="text-xs text-secondary mb-3">{t('common.report.shakeHint')}</p>
+            <Button type="button" variant="secondary" onClick={openBugReport} className="w-full">
+              {t('common.report.button')}
+            </Button>
           </Card>
         </Section>
 

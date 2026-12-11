@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { T, useTx } from '@/lib/i18n/literal'
 
 interface Props {
   onCapture: (base64: string, mediaType: string) => void
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function ReceiptScanner({ onCapture, onClose }: Props) {
+  const tx = useTx()
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const [ready, setReady] = useState(false)
@@ -119,9 +121,9 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
             onClick={handleClose}
             className="absolute left-5 text-white/70 text-sm font-medium active:opacity-50 transition-opacity"
           >
-            Cancel
+            <T s={"Cancel"} />
           </button>
-          <span className="text-white text-sm font-semibold tracking-wide">Review Photo</span>
+          <span className="text-white text-sm font-semibold tracking-wide"><T s={"Review Photo"} /></span>
         </div>
 
         {/* Image preview */}
@@ -135,7 +137,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
           />
         </div>
 
-        <p className="text-white/50 text-xs text-center py-2 px-8">Make sure the receipt is clear and readable</p>
+        <p className="text-white/50 text-xs text-center py-2 px-8"><T s={"Make sure the receipt is clear and readable"} /></p>
 
         {/* Bottom controls */}
         <div
@@ -147,14 +149,14 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
             className="flex-1 py-3.5 rounded-2xl text-sm font-semibold text-white transition-opacity active:opacity-70"
             style={{ background: 'rgba(255,255,255,0.15)', border: '1.5px solid rgba(255,255,255,0.25)' }}
           >
-            Retake
+            <T s={"Retake"} />
           </button>
           <button
             onClick={handleConfirm}
             className="flex-1 py-3.5 rounded-2xl text-sm font-semibold text-white transition-opacity active:opacity-70"
             style={{ background: '#3b82f6' }}
           >
-            Use Photo
+            <T s={"Use Photo"} />
           </button>
         </div>
       </div>
@@ -173,14 +175,14 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
             </svg>
           </div>
           <div>
-            <p className="font-semibold text-sm text-gray-900 dark:text-white">Camera unavailable</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Choose a photo from your library instead.</p>
+            <p className="font-semibold text-sm text-gray-900 dark:text-white"><T s={"Camera unavailable"} /></p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><T s={"Choose a photo from your library instead."} /></p>
           </div>
           <label className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-blue-500 text-white text-sm font-semibold cursor-pointer hover:bg-blue-600 transition-colors active:scale-[.98]">
             <input type="file" accept="image/jpeg,image/png" className="hidden" onChange={handleFile} />
-            Choose Photo
+            <T s={"Choose Photo"} />
           </label>
-          <button onClick={handleClose} className="text-xs text-gray-400 hover:text-gray-600 transition-colors">Cancel</button>
+          <button onClick={handleClose} className="text-xs text-gray-400 hover:text-gray-600 transition-colors"><T s={"Cancel"} /></button>
         </div>
       </div>
     )
@@ -196,9 +198,9 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
           onClick={handleClose}
           className="absolute left-5 text-white/80 text-sm font-medium active:opacity-50 transition-opacity"
         >
-          Cancel
+          <T s={"Cancel"} />
         </button>
-        <span className="text-white text-sm font-semibold tracking-wide">Scan Receipt</span>
+        <span className="text-white text-sm font-semibold tracking-wide"><T s={"Scan Receipt"} /></span>
       </div>
 
       {/* Camera view */}
@@ -214,7 +216,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
         {/* Starting state */}
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-white/50 text-sm">Starting camera…</p>
+            <p className="text-white/50 text-sm"><T s={"Starting camera…"} /></p>
           </div>
         )}
 
@@ -250,7 +252,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
       </div>
 
       {/* Hint */}
-      <p className="text-white/50 text-xs text-center py-2 px-8">Align the receipt inside the frame</p>
+      <p className="text-white/50 text-xs text-center py-2 px-8"><T s={"Align the receipt inside the frame"} /></p>
 
       {/* Bottom controls */}
       <div
@@ -263,13 +265,13 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
           disabled={!ready}
           className="rounded-full border-[5px] border-white/30 disabled:opacity-25 active:scale-90 transition-transform"
           style={{ width: 74, height: 74, background: 'rgba(255,255,255,0.92)' }}
-          aria-label="Capture"
+          aria-label={tx("Capture")}
         />
 
         {/* File fallback */}
         <label className="text-white/45 text-xs cursor-pointer active:opacity-60 underline underline-offset-2">
           <input type="file" accept="image/jpeg,image/png" className="hidden" onChange={handleFile} />
-          Use photo from library instead
+          <T s={"Use photo from library instead"} />
         </label>
       </div>
 

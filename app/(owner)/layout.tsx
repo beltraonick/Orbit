@@ -6,6 +6,7 @@ import { LocaleProvider } from '@/lib/i18n/LocaleContext'
 import { t } from '@/lib/i18n/translate'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SupabaseAuthBridge } from '@/components/SupabaseAuthBridge'
+import { BugReporter } from '@/components/BugReporter'
 
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -54,6 +55,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
       <main style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}>{children}</main>
+      <BugReporter />
     </div>
     </LocaleProvider>
   )

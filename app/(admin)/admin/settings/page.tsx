@@ -1,6 +1,7 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -173,8 +174,8 @@ function QBOIntegrationSection() {
           </svg>
         </div>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-primary">QuickBooks Online</p>
-          <p className="text-xs text-secondary">Sincronização de horas de trabalho</p>
+          <p className="text-sm font-semibold text-primary"><T s={"QuickBooks Online"} /></p>
+          <p className="text-xs text-secondary"><T s={"Sincronização de horas de trabalho"} /></p>
         </div>
         <Badge variant={status?.connected ? 'green' : 'gray'}>
           {status?.connected ? 'Conectado' : 'Desconectado'}
@@ -210,7 +211,7 @@ function QBOIntegrationSection() {
           {/* Recent log (last 5) */}
           {(status.recentLogs?.length ?? 0) > 0 && (
             <div className="space-y-1">
-              <p className="text-xs font-medium text-secondary">Últimas sincronizações</p>
+              <p className="text-xs font-medium text-secondary"><T s={"Últimas sincronizações"} /></p>
               <div className="divide-y divide-[var(--border)] rounded-input border border-[var(--border)] overflow-hidden">
                 {status.recentLogs!.slice(0, 5).map((log, i) => (
                   <div key={i} className="px-3 py-2 flex items-center gap-2 bg-surface-elevated/50">
@@ -262,7 +263,7 @@ function QBOIntegrationSection() {
               loading={disconnecting}
               className="flex-1 text-red hover:bg-red/10"
             >
-              Desconectar
+              <T s={"Desconectar"} />
             </Button>
           </div>
 
@@ -309,7 +310,7 @@ function QBOIntegrationSection() {
                   })}
                   {profiles.length === 0 && (
                     <div className="px-3 py-4 text-xs text-secondary text-center">
-                      Nenhum funcionário cadastrado no Orbit ainda.
+                      <T s={"Nenhum funcionário cadastrado no Orbit ainda."} />
                     </div>
                   )}
                 </div>
@@ -326,7 +327,7 @@ function QBOIntegrationSection() {
           </p>
           <a href="/api/qbo/connect">
             <Button className="w-full" variant="primary">
-              Conectar QuickBooks Online
+              <T s={"Conectar QuickBooks Online"} />
             </Button>
           </a>
         </div>
@@ -346,6 +347,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function SettingsPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const [copied, setCopied] = useState('')
@@ -756,7 +758,7 @@ export default function SettingsPage() {
       </Section>
 
       {/* Clock-in/out Window */}
-      <Section title="Clock-in/out Window">
+      <Section title={tx("Clock-in/out Window")}>
         <Card>
           <form onSubmit={handleSaveClockWindow} className="space-y-4">
             {clockWindowLoading ? (
@@ -780,11 +782,11 @@ export default function SettingsPage() {
                     onChange={e => setClockWindow(w => ({ ...w, enforce_clock_window: e.target.checked }))}
                     className="w-4 h-4 rounded accent-brand"
                   />
-                  <span className="text-sm text-primary">Enforce a clock-in/out window for this company</span>
+                  <span className="text-sm text-primary"><T s={"Enforce a clock-in/out window for this company"} /></span>
                 </label>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-secondary">Timezone</label>
+                  <label className="text-sm font-medium text-secondary"><T s={"Timezone"} /></label>
                   <select
                     value={clockWindow.timezone}
                     onChange={e => setClockWindow(w => ({ ...w, timezone: e.target.value }))}
@@ -798,7 +800,7 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-secondary">Clock-in opens</label>
+                    <label className="text-sm font-medium text-secondary"><T s={"Clock-in opens"} /></label>
                     <input
                       type="time"
                       value={clockWindow.clock_in_window_start}
@@ -807,7 +809,7 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-secondary">Clock-in closes</label>
+                    <label className="text-sm font-medium text-secondary"><T s={"Clock-in closes"} /></label>
                     <input
                       type="time"
                       value={clockWindow.clock_in_window_end}
@@ -816,7 +818,7 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-secondary">Normal end of day</label>
+                    <label className="text-sm font-medium text-secondary"><T s={"Normal end of day"} /></label>
                     <input
                       type="time"
                       value={clockWindow.normal_clock_out_time}
@@ -825,7 +827,7 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-secondary">Auto clock-out at (hard ceiling)</label>
+                    <label className="text-sm font-medium text-secondary"><T s={"Auto clock-out at (hard ceiling)"} /></label>
                     <input
                       type="time"
                       value={clockWindow.clock_out_deadline}
@@ -855,7 +857,7 @@ export default function SettingsPage() {
       </Section>
 
       {/* Geofencing */}
-      <Section title="Location Restriction (Geofencing)">
+      <Section title={tx("Location Restriction (Geofencing)")}>
         <Card>
           <form onSubmit={handleSaveGeofence} className="space-y-4">
             <p className="text-xs text-secondary">
@@ -870,7 +872,7 @@ export default function SettingsPage() {
                 onChange={e => setGeofenceEnabled(e.target.checked)}
                 className="w-4 h-4 rounded accent-brand"
               />
-              <span className="text-sm text-primary">Restrict clock-in to authorized job sites</span>
+              <span className="text-sm text-primary"><T s={"Restrict clock-in to authorized job sites"} /></span>
             </label>
             <div className="pt-1 flex items-center gap-3">
               <Button
@@ -892,22 +894,22 @@ export default function SettingsPage() {
               href="/admin/settings/job-sites"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
             >
-              Manage Job Sites
+              <T s={"Manage Job Sites"} />
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                 <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
               </svg>
             </a>
-            <p className="text-xs text-secondary mt-1">Add named locations with a GPS coordinate and radius.</p>
+            <p className="text-xs text-secondary mt-1"><T s={"Add named locations with a GPS coordinate and radius."} /></p>
           </div>
         </Card>
       </Section>
 
       {/* Pay System */}
-      <Section title="Payroll & Compensation">
+      <Section title={tx("Payroll & Compensation")}>
         <Card>
           <div className="space-y-4">
             <p className="text-xs text-secondary">
-              Choose how this company pays its normal employees and workers. This sets the default for new people you add and the terminology shown across Home, Time, Pay, and Reports. Each employee/worker still has their own individual rate — this only decides whether that rate is per day or per hour by default.
+              <T s={"Choose how this company pays its normal employees and workers. This sets the default for new people you add and the terminology shown across Home, Time, Pay, and Reports. Each employee/worker still has their own individual rate — this only decides whether that rate is per day or per hour by default."} />
             </p>
             {paySystemLoading ? (
               <div className="h-16 bg-surface-elevated rounded-input animate-pulse" />
@@ -923,8 +925,8 @@ export default function SettingsPage() {
                       : 'border-[var(--border)] text-secondary hover:text-primary'
                   }`}
                 >
-                  <p>Daily Pay</p>
-                  <p className="text-xs font-normal text-tertiary mt-0.5">Full Day / Half Day + individual Daily Rate</p>
+                  <p><T s={"Daily Pay"} /></p>
+                  <p className="text-xs font-normal text-tertiary mt-0.5"><T s={"Full Day / Half Day + individual Daily Rate"} /></p>
                 </button>
                 <button
                   type="button"
@@ -936,13 +938,13 @@ export default function SettingsPage() {
                       : 'border-[var(--border)] text-secondary hover:text-primary'
                   }`}
                 >
-                  <p>Hourly Pay</p>
-                  <p className="text-xs font-normal text-tertiary mt-0.5">Worked hours + individual Hourly Rate</p>
+                  <p><T s={"Hourly Pay"} /></p>
+                  <p className="text-xs font-normal text-tertiary mt-0.5"><T s={"Worked hours + individual Hourly Rate"} /></p>
                 </button>
               </div>
             )}
             {paySystem == null && !paySystemLoading && (
-              <p className="text-xs text-amber">No Pay System selected yet — employee/worker forms will keep showing a per-person Daily/Hourly choice until you set one.</p>
+              <p className="text-xs text-amber"><T s={"No Pay System selected yet — employee/worker forms will keep showing a per-person Daily/Hourly choice until you set one."} /></p>
             )}
             {saveErrors.paySystem && <span className="text-xs text-danger">{saveErrors.paySystem}</span>}
               {paySystemSaved && (
@@ -954,7 +956,7 @@ export default function SettingsPage() {
                   {paySystemConflicts.length} active {paySystemConflicts.length === 1 ? 'person doesn\'t' : 'people don\'t'} match your {paySystem === 'daily' ? 'Daily' : 'Hourly'} Pay System
                 </p>
                 <p className="text-xs text-secondary mb-1.5">
-                  Their rate is unchanged and their pay still calculates correctly — this is just a heads-up in case you want everyone aligned with the company setting. Nothing here was changed automatically.
+                  <T s={"Their rate is unchanged and their pay still calculates correctly — this is just a heads-up in case you want everyone aligned with the company setting. Nothing here was changed automatically."} />
                 </p>
                 <ul className="text-xs text-secondary list-disc list-inside space-y-0.5">
                   {paySystemConflicts.slice(0, 8).map((c, i) => (
@@ -963,7 +965,7 @@ export default function SettingsPage() {
                   {paySystemConflicts.length > 8 && <li>+ {paySystemConflicts.length - 8} more</li>}
                 </ul>
                 <a href="/admin/employees" className="text-xs font-medium text-brand hover:underline mt-1.5 inline-block">
-                  Review in Employees →
+                  <T s={"Review in Employees →"} />
                 </a>
               </div>
             )}
@@ -972,11 +974,11 @@ export default function SettingsPage() {
       </Section>
 
       {/* Dashboard Period */}
-      <Section title="Pay Period">
+      <Section title={tx("Pay Period")}>
         <Card>
           <form onSubmit={handleSaveHomePeriod} className="space-y-4">
             <p className="text-xs text-secondary">
-              Your payroll cycle. It sets Payroll → Last / Current Pay Period and the period employees see on Home, Days and Pay.
+              <T s={"Your payroll cycle. It sets Payroll → Last / Current Pay Period and the period employees see on Home, Days and Pay."} />
             </p>
             {homePeriodLoading ? (
               <div className="h-11 bg-surface-elevated rounded-input animate-pulse" />
@@ -1008,7 +1010,7 @@ export default function SettingsPage() {
             {homePeriodType !== 'monthly' && (
               <div>
                 <label className="block text-xs font-medium text-secondary mb-1">
-                  First day of a pay period (optional)
+                  <T s={"First day of a pay period (optional)"} />
                 </label>
                 <input
                   type="date"
@@ -1028,7 +1030,7 @@ export default function SettingsPage() {
             )}
             <p className="text-xs text-tertiary">
               Employees&apos; Home, Hours and Pay (and Payroll&apos;s &quot;Pay Period (to pay)&quot;) show the oldest
-              period that has ended and hasn&apos;t been marked as paid yet. After you tap <strong>Mark as Paid</strong> in
+              period that has ended and hasn&apos;t been marked as paid yet. After you tap <strong><T s={"Mark as Paid"} /></strong> in
               Payroll, everyone moves on to the next period automatically.
             </p>
             {homePeriodError && <p className="text-xs text-danger">{homePeriodError}</p>}

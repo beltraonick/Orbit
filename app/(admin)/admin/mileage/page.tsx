@@ -1,6 +1,8 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -60,11 +62,11 @@ const fmtMi = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigit
 const fmt$ = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 function statusBadge(status: string) {
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  return <Badge variant="default">Draft</Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  return <Badge variant="default"><T s={"Draft"} /></Badge>
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -264,7 +266,7 @@ export default function MileagePage() {
             <button
               onClick={() => setEditingRate(false)}
               className="text-xs text-secondary hover:text-primary"
-            >Cancel</button>
+            ><T s={"Cancel"} /></button>
           </div>
         ) : (
           <button
@@ -274,7 +276,7 @@ export default function MileagePage() {
             <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5">
               <path d="M12.146.854a.5.5 0 01.707 0l2.293 2.293a.5.5 0 010 .707L4.854 14.146a.5.5 0 01-.353.146H2a.5.5 0 01-.5-.5v-2.5a.5.5 0 01.146-.354L12.146.854z"/>
             </svg>
-            Edit Rate
+            <T s={"Edit Rate"} />
           </button>
         )}
       </div>
@@ -298,7 +300,7 @@ export default function MileagePage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : trips.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{filter === 'all' ? m('noTrips') : m('noTripsFiltered')}</p>
       ) : (
@@ -350,7 +352,7 @@ export default function MileagePage() {
                             </div>
                           </div>
                         ) : (
-                          <Button size="sm" onClick={() => { setReviewingId(trip.id); setReviewNotes('') }}>Review</Button>
+                          <Button size="sm" onClick={() => { setReviewingId(trip.id); setReviewNotes('') }}><T s={"Review"} /></Button>
                         )}
                       </>
                     )}

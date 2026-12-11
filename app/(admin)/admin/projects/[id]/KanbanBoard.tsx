@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -97,6 +98,7 @@ function TaskDrawer({
   onUpdated: (t: KanbanTask) => void
   onDeleted: (id: string) => void
 }) {
+  const tx = useTx()
   const { t } = useTranslation()
   const currentUser = useCurrentUser()
 
@@ -413,7 +415,7 @@ function TaskDrawer({
           {/* Column + Assignee */}
           <div className="space-y-3">
             <Select
-              label="Column"
+              label={tx("Column")}
               options={columnOpts}
               value={form.column_id}
               onChange={e => setForm(f => ({ ...f, column_id: e.target.value }))}
@@ -499,11 +501,11 @@ function TaskDrawer({
 
           {/* Color Label */}
           <div>
-            <label className="block text-xs font-medium text-secondary mb-2">Color Label</label>
+            <label className="block text-xs font-medium text-secondary mb-2"><T s={"Color Label"} /></label>
             <div className="flex gap-1.5 items-center overflow-x-auto pb-0.5">
               <button
                 onClick={() => setForm(f => ({ ...f, label_color: null }))}
-                title="No color"
+                title={tx("No color")}
                 className={['w-7 h-7 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all',
                   !form.label_color ? 'border-brand bg-surface-elevated' : 'border-[var(--border)] hover:border-[var(--border-strong)] bg-surface-elevated',
                 ].join(' ')}
@@ -1162,7 +1164,7 @@ export function KanbanBoard({
       {/* Uncolumned tasks (tasks not assigned to any column) */}
       {uncolumnedTasks.length > 0 && (
         <div className="mt-6">
-          <p className="text-xs font-medium text-tertiary mb-2 uppercase tracking-wide">Unassigned</p>
+          <p className="text-xs font-medium text-tertiary mb-2 uppercase tracking-wide"><T s={"Unassigned"} /></p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
             {uncolumnedTasks.map(task => (
               <TaskCard

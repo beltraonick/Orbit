@@ -10,6 +10,8 @@ import { LocaleProvider } from '@/lib/i18n/LocaleContext'
 import { t } from '@/lib/i18n/translate'
 import { ClientNav } from './ClientNav'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { BugReporter } from '@/components/BugReporter'
+import { PageTracker } from '@/components/PageTracker'
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -72,6 +74,8 @@ export default async function ClientLayout({ children }: { children: React.React
       </div>
     </div>
     <ImpersonationBanner />
+    <BugReporter />
+    <PageTracker />
     </LocaleProvider>
   )
 }

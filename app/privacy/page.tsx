@@ -5,7 +5,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPage() {
-  const effectiveDate = 'December 10, 2026'
+  const effectiveDate = 'December 11, 2026'
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-12 text-sm leading-relaxed" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
@@ -91,6 +91,27 @@ export default function PrivacyPage() {
           momentarily for this check and are not stored as a location history or shared with any third
           party. You can deny location permission at any time in your device settings; doing so will
           prevent GPS-based clock-in from working.
+        </p>
+      </section>
+
+      <section className="mb-6">
+        <h2 className="font-semibold text-base mb-2">4a. Problem Reports, App Usage and Orbit AI</h2>
+        <p className="mb-2">
+          <strong>Problem reports.</strong> When you use &ldquo;Report a problem&rdquo; (by shaking your phone
+          twice or tapping the button), we receive your message, a picture of the screen you were on (which
+          may show information that was on that screen), your name, email, company, the screen name, the app
+          version and your device type. We use this only to find and fix the problem.
+        </p>
+        <p className="mb-2">
+          <strong>App usage.</strong> We count which screens of the app are opened (the screen name, your
+          company and type of user &mdash; not what you type or see on it) to understand which features are
+          used and improve the product.
+        </p>
+        <p>
+          <strong>Orbit AI.</strong> Questions asked to Orbit AI are stored with your company&rsquo;s chat
+          history. Our team may review these questions to improve Orbit AI. To answer, the question and the
+          company information it needs are sent to our AI provider (Groq) only to generate the answer; they are
+          not shown to other companies.
         </p>
       </section>
 

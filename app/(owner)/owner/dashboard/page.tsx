@@ -118,6 +118,10 @@ export default async function OwnerDashboardPage() {
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t(locale, 'owner.dashboard.title')}</h1>
         <p className="text-sm text-secondary mt-1">{t(locale, 'owner.dashboard.subtitle')}</p>
+        <div className="flex gap-2 mt-3 flex-wrap">
+          <Link href="/owner/bugs" className="text-xs px-3 py-1.5 rounded-button border border-[var(--border)] text-secondary hover:text-primary bg-surface">{locale === 'pt' ? 'Problemas reportados' : locale === 'es' ? 'Problemas reportados' : 'Reported problems'}</Link>
+          <Link href="/owner/usage" className="text-xs px-3 py-1.5 rounded-button border border-[var(--border)] text-secondary hover:text-primary bg-surface">{locale === 'pt' ? 'Uso do app e perguntas à IA' : locale === 'es' ? 'Uso de la app y preguntas a la IA' : 'App usage & AI questions'}</Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-3 md:mb-4">

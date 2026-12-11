@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
 import { SkeletonLine } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -79,6 +80,7 @@ const BLANK = {
 }
 
 export default function TasksPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   useOfflinePhotoSync(companyId)
@@ -614,7 +616,7 @@ export default function TasksPage() {
             <button
               onClick={e => { e.stopPropagation(); openEdit(task) }}
               className="p-1.5 rounded text-tertiary hover:text-primary hover:bg-surface-elevated transition-colors"
-              title="Edit"
+              title={tx("Edit")}
             >
               <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3">
                 <path d="M11.013 2.508a1.75 1.75 0 012.475 2.474L5.87 12.6l-3.371.749.749-3.371 7.765-7.47z"/>
@@ -623,7 +625,7 @@ export default function TasksPage() {
             <button
               onClick={e => { e.stopPropagation(); deleteTask(task.id) }}
               className="p-1.5 rounded text-tertiary hover:text-danger hover:bg-danger/10 transition-colors"
-              title="Delete"
+              title={tx("Delete")}
             >
               <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3">
                 <path fillRule="evenodd" d="M5 3.25V4H2.75a.75.75 0 000 1.5h.3l.815 8.15A1.5 1.5 0 005.357 15h5.285a1.5 1.5 0 001.493-1.35l.815-8.15h.3a.75.75 0 000-1.5H11v-.75A2.25 2.25 0 008.75 1h-1.5A2.25 2.25 0 005 3.25zm2.25-.75a.75.75 0 00-.75.75V4h3v-.75a.75.75 0 00-.75-.75h-1.5zM6.05 6a.75.75 0 01.787.713l.275 5.5a.75.75 0 01-1.498.075l-.275-5.5A.75.75 0 016.05 6zm3.9 0a.75.75 0 01.712.787l-.275 5.5a.75.75 0 01-1.498-.075l.275-5.5a.75.75 0 01.786-.711z" clipRule="evenodd"/>
@@ -658,7 +660,7 @@ export default function TasksPage() {
             href="/admin/reports/task-report"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
-            Exportar PDF
+            <T s={"Exportar PDF"} />
           </a>
           <button
             onClick={() => { setSelectMode(m => !m); setSelectedIds(new Set()) }}
@@ -1075,7 +1077,7 @@ export default function TasksPage() {
                       }}
                     />
                     {form.project_id && roomOptionsFor(form.project_id).length === 1 && (
-                      <p className="text-[10px] text-tertiary mt-1">No rooms for this project yet</p>
+                      <p className="text-[10px] text-tertiary mt-1"><T s={"No rooms for this project yet"} /></p>
                     )}
                   </div>
                   <Input
@@ -1094,12 +1096,12 @@ export default function TasksPage() {
                 />
 
                 <div>
-                  <label className="block text-xs font-medium text-secondary mb-2">Color Label</label>
+                  <label className="block text-xs font-medium text-secondary mb-2"><T s={"Color Label"} /></label>
                   <div className="flex gap-1.5 items-center overflow-x-auto pb-0.5">
                     <button
                       type="button"
                       onClick={() => setForm(f => ({ ...f, label_color: null }))}
-                      title="No color"
+                      title={tx("No color")}
                       className={[
                         'w-7 h-7 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all',
                         !form.label_color ? 'border-brand bg-surface-elevated' : 'border-[var(--border)] hover:border-[var(--border-strong)] bg-surface-elevated',

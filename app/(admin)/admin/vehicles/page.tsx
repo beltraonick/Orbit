@@ -1,6 +1,7 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -179,7 +180,7 @@ export default function VehiclesPage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : displayed.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{v('noVehicles')}</p>
       ) : (

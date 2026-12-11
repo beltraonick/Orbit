@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback } from 'react'
+import { T } from '@/lib/i18n/literal'
 
 interface PhotoPickerProps {
   onFiles: (files: File[]) => void
@@ -68,8 +69,8 @@ export function PhotoPicker({ onFiles, multiple = true, disabled = false, trigge
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary">Take Photo</p>
-                  <p className="text-xs text-secondary">Open camera</p>
+                  <p className="text-sm font-semibold text-primary"><T s={"Take Photo"} /></p>
+                  <p className="text-xs text-secondary"><T s={"Open camera"} /></p>
                 </div>
               </button>
 
@@ -84,8 +85,8 @@ export function PhotoPicker({ onFiles, multiple = true, disabled = false, trigge
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary">Photo Library</p>
-                  <p className="text-xs text-secondary">Choose from your photos</p>
+                  <p className="text-sm font-semibold text-primary"><T s={"Photo Library"} /></p>
+                  <p className="text-xs text-secondary"><T s={"Choose from your photos"} /></p>
                 </div>
               </button>
 
@@ -100,8 +101,8 @@ export function PhotoPicker({ onFiles, multiple = true, disabled = false, trigge
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary">Choose File</p>
-                  <p className="text-xs text-secondary">Browse files &amp; documents</p>
+                  <p className="text-sm font-semibold text-primary"><T s={"Choose File"} /></p>
+                  <p className="text-xs text-secondary"><T s={"Browse files & documents"} /></p>
                 </div>
               </button>
             </div>
@@ -112,7 +113,7 @@ export function PhotoPicker({ onFiles, multiple = true, disabled = false, trigge
                 className="w-full py-3.5 rounded-[14px] bg-surface-elevated text-sm font-semibold text-secondary hover:text-primary active:opacity-70 transition-colors"
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                <T s={"Cancel"} />
               </button>
             </div>
           </div>

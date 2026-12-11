@@ -1,6 +1,8 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T, useTx } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -34,15 +36,16 @@ type Tab = 'pending' | 'approved' | 'paid' | 'all'
 const fmt$ = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 function statusBadge(status: string) {
-  if (status === 'paid') return <Badge variant="green">Paid</Badge>
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  return <Badge variant="default">Draft</Badge>
+  if (status === 'paid') return <Badge variant="green"><T s={"Paid"} /></Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  return <Badge variant="default"><T s={"Draft"} /></Badge>
 }
 
 export default function AdminReceiptsPage() {
+  const tx = useTx()
   const [tab, setTab] = usePersistentState<Tab>('receipts.tab', 'pending', oneOf(['pending', 'approved', 'paid', 'all'] as const))
   const [search, setSearch] = useState('')
   const [expenses, setExpenses] = useState<Expense[]>([])
@@ -114,18 +117,18 @@ export default function AdminReceiptsPage() {
   return (
     <div className="p-4 md:p-6 space-y-4 pb-24">
       <div>
-        <h1 className="text-2xl font-bold">Receipts</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Review and approve employee expense receipts</p>
+        <h1 className="text-2xl font-bold"><T s={"Receipts"} /></h1>
+        <p className="text-sm text-gray-500 mt-0.5"><T s={"Review and approve employee expense receipts"} /></p>
       </div>
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-3 text-center">
-          <div className="text-xs text-gray-500">Awaiting Review</div>
+          <div className="text-xs text-gray-500"><T s={"Awaiting Review"} /></div>
           <div className="text-xl font-bold mt-1 text-amber">{fmt$(pendingTotal)}</div>
         </Card>
         <Card className="p-3 text-center">
-          <div className="text-xs text-gray-500">Approved (unpaid)</div>
+          <div className="text-xs text-gray-500"><T s={"Approved (unpaid)"} /></div>
           <div className="text-xl font-bold mt-1 text-green">{fmt$(approvedTotal)}</div>
         </Card>
       </div>
@@ -134,7 +137,7 @@ export default function AdminReceiptsPage() {
       <Input
         value={search}
         onChange={e => setSearch(e.target.value)}
-        placeholder="Search by employee, merchant, project…"
+        placeholder={tx("Search by employee, merchant, project…")}
       />
 
       {/* Tabs */}
@@ -156,9 +159,9 @@ export default function AdminReceiptsPage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : filtered.length === 0 ? (
-        <p className="text-gray-400 text-sm py-8 text-center">No receipts found</p>
+        <p className="text-gray-400 text-sm py-8 text-center"><T s={"No receipts found"} /></p>
       ) : (
         <div className="space-y-3">
           {filtered.map(exp => (
@@ -198,16 +201,16 @@ export default function AdminReceiptsPage() {
                           <Input
                             value={reviewNotes}
                             onChange={e => setReviewNotes(e.target.value)}
-                            placeholder="Optional notes…"
+                            placeholder={tx("Optional notes…")}
                           />
                           <div className="flex gap-1.5">
-                            <Button size="sm" onClick={() => handleApprove(exp.id)}>Approve</Button>
-                            <Button size="sm" variant="ghost" onClick={() => handleReject(exp.id)}>Reject</Button>
-                            <Button size="sm" variant="ghost" onClick={() => setReviewingId(null)}>Cancel</Button>
+                            <Button size="sm" onClick={() => handleApprove(exp.id)}><T s={"Approve"} /></Button>
+                            <Button size="sm" variant="ghost" onClick={() => handleReject(exp.id)}><T s={"Reject"} /></Button>
+                            <Button size="sm" variant="ghost" onClick={() => setReviewingId(null)}><T s={"Cancel"} /></Button>
                           </div>
                         </div>
                       ) : (
-                        <Button size="sm" onClick={() => { setReviewingId(exp.id); setReviewNotes('') }}>Review</Button>
+                        <Button size="sm" onClick={() => { setReviewingId(exp.id); setReviewNotes('') }}><T s={"Review"} /></Button>
                       )}
                     </div>
                   )}
@@ -215,7 +218,7 @@ export default function AdminReceiptsPage() {
                   {/* Mark paid */}
                   {exp.approval_status === 'approved' && (
                     <div className="mt-2">
-                      <Button size="sm" onClick={() => handleMarkPaid(exp.id)}>Mark as Paid</Button>
+                      <Button size="sm" onClick={() => handleMarkPaid(exp.id)}><T s={"Mark as Paid"} /></Button>
                     </div>
                   )}
                 </div>

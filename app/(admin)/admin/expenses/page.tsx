@@ -1,6 +1,8 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T, useTx } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -61,18 +63,19 @@ const BLANK_FORM = {
 const fmt$ = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 function statusBadge(status: string) {
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  if (status === 'paid') return <Badge variant="green">Paid</Badge>
-  if (status === 'draft') return <Badge variant="default">Draft</Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  if (status === 'paid') return <Badge variant="green"><T s={"Paid"} /></Badge>
+  if (status === 'draft') return <Badge variant="default"><T s={"Draft"} /></Badge>
   return <Badge variant="default">{status || 'Unknown'}</Badge>
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ExpensesPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const e = (k: string) => t(`admin.expenses.${k}`)
@@ -332,7 +335,7 @@ export default function ExpensesPage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : expenses.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{filter === 'all' ? e('noExpenses') : e('noExpensesFiltered')}</p>
       ) : (
@@ -374,8 +377,8 @@ export default function ExpensesPage() {
                         <Button size="sm" variant="ghost" onClick={() => handleSubmit(exp.id)}>{e('submitForReview')}</Button>
                       </>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => handleDelete(exp.id)} aria-label="Delete expense" title="Delete expense">
-                      Delete
+                    <Button size="sm" variant="ghost" onClick={() => handleDelete(exp.id)} aria-label={tx("Delete expense")} title={tx("Delete expense")}>
+                      <T s={"Delete"} />
                     </Button>
                     {['submitted', 'needs_review'].includes(exp.approval_status) && (
                       <>
@@ -393,7 +396,7 @@ export default function ExpensesPage() {
                             </div>
                           </div>
                         ) : (
-                          <Button size="sm" onClick={() => { setReviewingId(exp.id); setReviewNotes('') }}>Review</Button>
+                          <Button size="sm" onClick={() => { setReviewingId(exp.id); setReviewNotes('') }}><T s={"Review"} /></Button>
                         )}
                       </>
                     )}
@@ -435,7 +438,7 @@ export default function ExpensesPage() {
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                   </svg>
-                  Attach a receipt photo
+                  <T s={"Attach a receipt photo"} />
                 </button>
               )}
 
@@ -483,7 +486,7 @@ export default function ExpensesPage() {
 
               {form.expense_type === 'reimbursement' && employees.length > 0 && (
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Employee</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300"><T s={"Employee"} /></label>
                   <select
                     value={form.for_profile_id}
                     onChange={ev => setForm(f => ({ ...f, for_profile_id: ev.target.value }))}

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { T, useTx } from '@/lib/i18n/literal'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Avatar } from '@/components/ui/Avatar'
@@ -8,6 +9,7 @@ import { LogoutForm } from '@/components/LogoutForm'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import type { SessionUser } from '@/lib/auth/types'
+import { openBugReport } from '@/components/BugReporter'
 
 function useNav() {
   const { t } = useTranslation()
@@ -244,6 +246,7 @@ export interface SidebarAlerts {
 }
 
 export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts }) {
+  const tx = useTx()
   const pathname = usePathname()
   const { t } = useTranslation()
   const NAV = useNav()
@@ -409,7 +412,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/profile" aria-label="Profile & Settings">
+          <Link href="/profile" aria-label={tx("Profile & Settings")}>
             <Avatar name={user.full_name} size="sm" />
           </Link>
           <LogoutForm>
@@ -503,7 +506,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
-          <p className="text-sm font-semibold text-primary">Menu</p>
+          <p className="text-sm font-semibold text-primary"><T s={"Menu"} /></p>
           <button
             type="button"
             onClick={() => setMoreOpen(false)}
@@ -562,6 +565,13 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
           >
             {t('common.helpSupport')} · we@novarks.com
           </a>
+          <button
+            type="button"
+            onClick={() => { setMoreOpen(false); setTimeout(openBugReport, 250) }}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium text-secondary bg-surface-elevated hover:text-primary transition-colors"
+          >
+            {t('common.report.button')}
+          </button>
         </div>
       </div>
     </>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { supervisorClockIn, supervisorClockOut, getProjectTeamStatus } from '@/app/actions/workerActions'
 import { setDayOff } from '@/app/actions/scheduleActions'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -251,9 +252,7 @@ export function TeamClockIn({ projectId }: { projectId?: string }) {
 
   if (loading) {
     return (
-      <div className="px-4 py-8 text-center text-sm text-secondary">
-        {t('common.loading')}
-      </div>
+      <div className="px-4 py-4"><div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div></div>
     )
   }
 

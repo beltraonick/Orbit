@@ -1,6 +1,8 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T, useTx } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -56,6 +58,7 @@ const fmtMi = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigit
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ApprovalsPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const a = (k: string) => t(`admin.approvals.${k}`)
 
@@ -219,7 +222,7 @@ export default function ApprovalsPage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : displayed.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{a('noApprovals')}</p>
       ) : (
@@ -289,12 +292,12 @@ export default function ApprovalsPage() {
                       <div className="flex gap-2">
                         <Button size="sm" className="flex-1" onClick={() => handleApprove(item, reviewNotes || undefined)}>{a('approve')}</Button>
                         <Button size="sm" variant="secondary" className="flex-1" onClick={() => handleReject(item, reviewNotes || undefined)}>{a('reject')}</Button>
-                        <Button size="sm" variant="ghost" onClick={() => setReviewingId(null)} aria-label="Close">✕</Button>
+                        <Button size="sm" variant="ghost" onClick={() => setReviewingId(null)} aria-label={tx("Close")}>✕</Button>
                       </div>
                     </div>
                   ) : (
                     <div className="flex gap-2 mt-3 flex-wrap">
-                      <Button size="sm" onClick={() => { setReviewingId(item.id); setReviewNotes('') }}>Review</Button>
+                      <Button size="sm" onClick={() => { setReviewingId(item.id); setReviewNotes('') }}><T s={"Review"} /></Button>
                       {item.kind === 'expense' && (
                         <Button size="sm" variant="ghost" onClick={() => handleFlag(item)}>{a('needsReview')}</Button>
                       )}

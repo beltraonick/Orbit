@@ -1,0 +1,181 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useTranslation } from '@/lib/i18n/LocaleContext'
+
+// "Report a problem" for every panel (company, employee, client, owner).
+// Opens by shaking the phone twice (like Instagram), the floating button on
+// computers, or anything that fires window event 'orbit:report-bug' (menus,
+// Profile). Takes a screenshot of the screen first, then the person writes
+// what happened. Sends to /api/bug-report. Changes no company data.
+
+export const REPORT_BUG_EVENT = 'orbit:report-bug'
+export function openBugReport() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(REPORT_BUG_EVENT))
+}
+
+type MotionPermission = { requestPermission?: () => Promise<'granted' | 'denied'> }
+
+export function BugReporter() {
+  const { t } = useTranslation()
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [shot, setShot] = useState<string | null>(null)
+  const [message, setMessage] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const busy = useRef(false)
+
+  const start = useCallback(async () => {
+    if (busy.current || open) return
+    busy.current = true
+    let img: string | null = null
+    try {
+      const html2canvas = (await import('html2canvas')).default
+      const canvas = await html2canvas(document.body, {
+        logging: false,
+        useCORS: true,
+        scale: Math.min(1, 900 / Math.max(window.innerWidth, 1)),
+        x: window.scrollX,
+        y: window.scrollY,
+        width: window.innerWidth,
+        height: window.innerHeight,
+      })
+      img = canvas.toDataURL('image/jpeg', 0.6)
+    } catch {
+      img = null // the report still goes without a picture
+    }
+    setShot(img)
+    setMessage('')
+    setState('idle')
+    setOpen(true)
+    busy.current = false
+  }, [open])
+
+  // Menus / Profile open it through a window event.
+  useEffect(() => {
+    const h = () => { void start() }
+    window.addEventListener(REPORT_BUG_EVENT, h)
+    return () => window.removeEventListener(REPORT_BUG_EVENT, h)
+  }, [start])
+
+  // Shake twice within ~1.5 s.
+  useEffect(() => {
+    let last = { x: 0, y: 0, z: 0 }
+    let shakes: number[] = []
+    let lastShake = 0
+    function onMotion(e: DeviceMotionEvent) {
+      const a = e.accelerationIncludingGravity
+      if (!a || a.x == null || a.y == null || a.z == null) return
+      const delta = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z)
+      last = { x: a.x, y: a.y, z: a.z }
+      const now = Date.now()
+      if (delta > 32 && now - lastShake > 350) {
+        lastShake = now
+        shakes = [...shakes.filter(s => now - s < 1500), now]
+        if (shakes.length >= 2) { shakes = []; void start() }
+      }
+    }
+    const DM = typeof window !== 'undefined' ? (window.DeviceMotionEvent as unknown as MotionPermission | undefined) : undefined
+    let asked = false
+    // iPhone asks permission for motion once, on the first tap.
+    function askOnce() {
+      if (asked) return
+      asked = true
+      DM?.requestPermission?.().then(r => { if (r === 'granted') window.addEventListener('devicemotion', onMotion) }).catch(() => {})
+    }
+    if (DM && typeof DM.requestPermission === 'function') {
+      window.addEventListener('touchend', askOnce, { once: true })
+    } else {
+      window.addEventListener('devicemotion', onMotion)
+    }
+    return () => {
+      window.removeEventListener('devicemotion', onMotion)
+      window.removeEventListener('touchend', askOnce)
+    }
+  }, [start])
+
+  async function send() {
+    if (!message.trim() || state === 'sending') return
+    setState('sending')
+    try {
+      const res = await fetch('/api/bug-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          screenshot: shot,
+          path: pathname,
+          version: (process.env.NEXT_PUBLIC_BUILD_ID ?? 'dev').slice(0, 7),
+        }),
+      })
+      setState(res.ok ? 'sent' : 'error')
+    } catch {
+      setState('error')
+    }
+  }
+
+  return (
+    <>
+      {/* Computers: small button in the corner. Phones: shake twice. */}
+      <button
+        type="button"
+        onClick={() => void start()}
+        data-html2canvas-ignore
+        className="hidden md:flex fixed bottom-4 right-4 z-30 items-center gap-1.5 px-3 py-2 rounded-full bg-surface border border-[var(--border)] shadow-sm text-xs font-medium text-secondary hover:text-primary transition-colors print:hidden"
+      >
+        <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+        </svg>
+        {t('common.report.button')}
+      </button>
+
+      {open && (
+        <div data-html2canvas-ignore className="fixed inset-0 z-[60] flex items-end md:items-center justify-center p-4 bg-black/50">
+          <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+            {state === 'sent' ? (
+              <>
+                <h2 className="text-base font-semibold text-primary">{t('common.report.thanksTitle')}</h2>
+                <p className="text-sm text-secondary">{t('common.report.thanksBody')}</p>
+                <button onClick={() => setOpen(false)} className="w-full px-4 py-2.5 text-sm rounded-button bg-brand text-white font-medium">OK</button>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h2 className="text-base font-semibold text-primary">{t('common.report.title')}</h2>
+                  <p className="text-xs text-secondary mt-1">{t('common.report.subtitle')}</p>
+                </div>
+                {shot && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={shot} alt="" className="w-full max-h-56 object-contain rounded-input border border-[var(--border)] bg-surface-elevated" />
+                )}
+                <textarea
+                  value={message}
+                  onChange={e => setMessage(e.target.value)}
+                  placeholder={t('common.report.placeholder')}
+                  rows={4}
+                  maxLength={4000}
+                  autoFocus
+                  className="w-full px-3 py-2 text-sm rounded-button border border-[var(--border)] bg-[var(--surface)] text-primary focus:outline-none focus:ring-2 focus:ring-brand/40"
+                />
+                {state === 'error' && <p className="text-xs text-danger">{t('common.report.error')}</p>}
+                <div className="flex gap-3">
+                  <button onClick={() => setOpen(false)} className="flex-1 px-4 py-2.5 text-sm rounded-button border border-[var(--border)] text-secondary">
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    onClick={send}
+                    disabled={!message.trim() || state === 'sending'}
+                    className="flex-1 px-4 py-2.5 text-sm rounded-button bg-brand text-white font-medium disabled:opacity-60"
+                  >
+                    {state === 'sending' ? t('common.report.sending') : t('common.report.send')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

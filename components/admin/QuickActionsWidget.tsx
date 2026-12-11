@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { T, useTx } from '@/lib/i18n/literal'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 
@@ -227,6 +228,7 @@ const PlusIcon = () => (
 )
 
 export function QuickActionsWidget() {
+  const tx = useTx()
   const { t } = useTranslation()
   const [selectedHrefs, setSelectedHrefs] = useState<string[]>(DEFAULT_HREFS)
   const [editOpen, setEditOpen] = useState(false)
@@ -279,7 +281,7 @@ export function QuickActionsWidget() {
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
           </svg>
-          Customize
+          <T s={"Customize"} />
         </button>
       </div>
 
@@ -325,7 +327,7 @@ export function QuickActionsWidget() {
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
           <div>
-            <p className="text-sm font-semibold text-primary">Customize Quick Actions</p>
+            <p className="text-sm font-semibold text-primary"><T s={"Customize Quick Actions"} /></p>
             <p className="text-xs text-secondary mt-0.5">{selected.length} of {MAX} selected</p>
           </div>
           <button
@@ -340,7 +342,7 @@ export function QuickActionsWidget() {
           {/* Active */}
           {selected.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-tertiary uppercase tracking-widest mb-2 px-1">Active</p>
+              <p className="text-[10px] font-semibold text-tertiary uppercase tracking-widest mb-2 px-1"><T s={"Active"} /></p>
               <div className="space-y-1.5">
                 {selected.map(action => (
                   <div
@@ -354,7 +356,7 @@ export function QuickActionsWidget() {
                     <button
                       onClick={() => removeAction(action.href)}
                       className="p-1.5 rounded-full text-tertiary hover:text-danger hover:bg-danger/10 transition-colors"
-                      aria-label="Remove"
+                      aria-label={tx("Remove")}
                     >
                       <XIcon />
                     </button>

@@ -1,6 +1,7 @@
 'use client'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
+import { T, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -126,12 +127,12 @@ function getPeriodEnd(p: string, customEnd?: string): Date | null {
 }
 
 function statusBadge(status: string) {
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  if (status === 'paid') return <Badge variant="green">Paid</Badge>
-  if (status === 'draft') return <Badge variant="default">Draft</Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  if (status === 'paid') return <Badge variant="green"><T s={"Paid"} /></Badge>
+  if (status === 'draft') return <Badge variant="default"><T s={"Draft"} /></Badge>
   return <Badge variant="default">{status || 'Unknown'}</Badge>
 }
 
@@ -548,6 +549,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
 // ─── Expenses Tab ─────────────────────────────────────────────────────────────
 
 function ExpensesReport({ period, customStart, customEnd }: { period: string; customStart?: string; customEnd?: string }) {
+  const tx = useTx()
   const companyId = useCompanyId()
   const [expenses, setExpenses] = useState<ExpenseRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -600,7 +602,7 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
             type="text"
             value={searchText}
             onChange={ev => setSearchText(ev.target.value)}
-            placeholder="Search by store / description…"
+            placeholder={tx("Search by store / description…")}
             className="flex-1 min-w-[180px] h-10 rounded-input bg-surface-elevated border border-[var(--border)] px-3 text-sm text-primary placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 transition-colors"
           />
           <select
@@ -608,7 +610,7 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
             onChange={ev => setEmployeeFilter(ev.target.value)}
             className="h-10 rounded-input bg-surface-elevated border border-[var(--border)] px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 transition-colors"
           >
-            <option value="">All employees</option>
+            <option value=""><T s={"All employees"} /></option>
             {employeeNames.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </div>
@@ -617,15 +619,15 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
       {!loading && expenses.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Total Expenses</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Total Expenses"} /></p>
             <p className="text-2xl font-bold text-primary">{fmt(totalAmount)}</p>
           </Card>
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Approved</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Approved"} /></p>
             <p className="text-2xl font-bold text-green">{fmt(approvedAmount)}</p>
           </Card>
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Pending Review</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Pending Review"} /></p>
             <p className="text-2xl font-bold text-amber">{pendingCount}</p>
           </Card>
         </div>
@@ -633,25 +635,25 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
 
       <Card padding="none">
         <div className="px-5 py-4 border-b border-[var(--border)]">
-          <h2 className="text-sm font-semibold text-primary">Expense Submissions</h2>
+          <h2 className="text-sm font-semibold text-primary"><T s={"Expense Submissions"} /></h2>
         </div>
         {loading ? (
           <SkeletonRows />
         ) : expenses.length === 0 ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">No expenses for this period.</p>
+          <p className="px-5 py-10 text-sm text-secondary text-center"><T s={"No expenses for this period."} /></p>
         ) : filtered.length === 0 ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">No expenses match this filter.</p>
+          <p className="px-5 py-10 text-sm text-secondary text-center"><T s={"No expenses match this filter."} /></p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  <th className="text-left px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Employee</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Description</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Category</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Date</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Status</th>
-                  <th className="text-right px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Employee"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Description"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Category"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Date"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Status"} /></th>
+                  <th className="text-right px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Amount"} /></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -729,7 +731,7 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
             onChange={ev => setEmployeeFilter(ev.target.value)}
             className="h-10 rounded-input bg-surface-elevated border border-[var(--border)] px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 transition-colors"
           >
-            <option value="">All employees</option>
+            <option value=""><T s={"All employees"} /></option>
             {employeeNames.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </div>
@@ -738,15 +740,15 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
       {!loading && trips.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Total Miles</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Total Miles"} /></p>
             <p className="text-2xl font-bold text-primary">{totalMiles.toFixed(1)} mi</p>
           </Card>
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Total Reimbursement</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Total Reimbursement"} /></p>
             <p className="text-2xl font-bold text-primary">{fmt(totalReimbursement)}</p>
           </Card>
           <Card>
-            <p className="text-xs text-secondary uppercase tracking-wide mb-1">Approved</p>
+            <p className="text-xs text-secondary uppercase tracking-wide mb-1"><T s={"Approved"} /></p>
             <p className="text-2xl font-bold text-green">{fmt(approvedReimbursement)}</p>
           </Card>
         </div>
@@ -754,25 +756,25 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
 
       <Card padding="none">
         <div className="px-5 py-4 border-b border-[var(--border)]">
-          <h2 className="text-sm font-semibold text-primary">Mileage Trips</h2>
+          <h2 className="text-sm font-semibold text-primary"><T s={"Mileage Trips"} /></h2>
         </div>
         {loading ? (
           <SkeletonRows />
         ) : trips.length === 0 ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">No mileage trips for this period.</p>
+          <p className="px-5 py-10 text-sm text-secondary text-center"><T s={"No mileage trips for this period."} /></p>
         ) : filtered.length === 0 ? (
-          <p className="px-5 py-10 text-sm text-secondary text-center">No trips match this filter.</p>
+          <p className="px-5 py-10 text-sm text-secondary text-center"><T s={"No trips match this filter."} /></p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  <th className="text-left px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Employee</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Date</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Route</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Status</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Miles</th>
-                  <th className="text-right px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide">Reimbursement</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Employee"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Date"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Route"} /></th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Status"} /></th>
+                  <th className="text-right px-4 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Miles"} /></th>
+                  <th className="text-right px-5 py-3 text-xs font-medium text-tertiary uppercase tracking-wide"><T s={"Reimbursement"} /></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -930,13 +932,13 @@ export default function ReportsPage() {
             rel="noopener noreferrer"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
-            Payment Receipt (PDF)
+            <T s={"Payment Receipt (PDF)"} />
           </a>
           <a
             href="/admin/reports/task-report"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
-            Relatório de Tarefas (PDF)
+            <T s={"Relatório de Tarefas (PDF)"} />
           </a>
           {/* Print works on a computer; on iPhone (home-screen app) it does
               nothing, so the PDF button builds a real file to share/save. */}

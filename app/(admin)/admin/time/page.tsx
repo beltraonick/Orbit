@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -136,6 +137,7 @@ function getRange(filter: string, period: CompanyPeriodSettings | null): { start
 }
 
 export default function TimePage() {
+  const tx = useTx()
   const { t, locale } = useTranslation()
   const companyId = useCompanyId()
 
@@ -585,7 +587,7 @@ export default function TimePage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="text-sm font-medium text-primary truncate max-w-[160px]">{personName(e)}</p>
-                            {e.worker_id && <Badge variant="gray">Worker</Badge>}
+                            {e.worker_id && <Badge variant="gray"><T s={"Worker"} /></Badge>}
                             <Badge variant="amber">{t('common.pending')}</Badge>
                           </div>
                           <p className="text-xs text-secondary mt-0.5">
@@ -662,7 +664,7 @@ export default function TimePage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="text-sm font-medium text-primary truncate max-w-[160px]">{personName(e)}</p>
-                            {e.worker_id && <Badge variant="gray">Worker</Badge>}
+                            {e.worker_id && <Badge variant="gray"><T s={"Worker"} /></Badge>}
                             {status === 'rejected' && <Badge variant="red">{t('admin.time.notPaid')}</Badge>}
                           </div>
                           <p className="text-xs text-secondary mt-0.5">
@@ -707,7 +709,7 @@ export default function TimePage() {
                               onClick={() => openEdit(e)}
                               className="text-xs px-2 py-1 rounded-button bg-surface-elevated text-secondary hover:text-primary hover:bg-[var(--border)] transition-colors"
                             >
-                              Edit
+                              <T s={"Edit"} />
                             </button>
                             {status === 'rejected' ? (
                               <button
@@ -777,11 +779,11 @@ export default function TimePage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Notes</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Notes"} /></label>
               <Input
                 value={clockOutNotes}
                 onChange={ev => setClockOutNotes(ev.target.value)}
-                placeholder="Optional note"
+                placeholder={tx("Optional note")}
               />
             </div>
             {clockOutError && <p className="text-xs text-danger">{clockOutError}</p>}
@@ -808,10 +810,10 @@ export default function TimePage() {
       {editEntry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-[var(--surface)] rounded-card w-full max-w-sm shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-base font-semibold text-primary">Edit Entry</h2>
+            <h2 className="text-base font-semibold text-primary"><T s={"Edit Entry"} /></h2>
             <p className="text-sm text-secondary -mt-2">{personName(editEntry)}</p>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Clock-in</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Clock-in"} /></label>
               <input
                 type="datetime-local"
                 value={editClockIn}
@@ -820,7 +822,7 @@ export default function TimePage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Clock-out</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Clock-out"} /></label>
               <input
                 type="datetime-local"
                 value={editClockOut}
@@ -829,23 +831,23 @@ export default function TimePage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-2">Was this a full day?</label>
+              <label className="block text-xs font-medium text-secondary mb-2"><T s={"Was this a full day?"} /></label>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setEditIsFullDay(true)}
                   className={`flex-1 py-2 text-sm font-medium rounded-button border transition-colors ${editIsFullDay ? 'bg-brand text-white border-brand' : 'border-[var(--border)] text-secondary hover:text-primary'}`}
-                >Full Day</button>
+                ><T s={"Full Day"} /></button>
                 <button
                   type="button"
                   onClick={() => setEditIsFullDay(false)}
                   className={`flex-1 py-2 text-sm font-medium rounded-button border transition-colors ${!editIsFullDay ? 'bg-brand text-white border-brand' : 'border-[var(--border)] text-secondary hover:text-primary'}`}
-                >Partial Day</button>
+                ><T s={"Partial Day"} /></button>
               </div>
             </div>
             {projects.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-secondary mb-1">Project / Location</label>
+                <label className="block text-xs font-medium text-secondary mb-1"><T s={"Project / Location"} /></label>
                 <select
                   value={editProjectId}
                   onChange={e => setEditProjectId(e.target.value)}
@@ -859,11 +861,11 @@ export default function TimePage() {
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Notes</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Notes"} /></label>
               <Input
                 value={editNotes}
                 onChange={ev => setEditNotes(ev.target.value)}
-                placeholder="Optional note"
+                placeholder={tx("Optional note")}
               />
             </div>
             {editError && <p className="text-xs text-danger">{editError}</p>}
@@ -890,10 +892,10 @@ export default function TimePage() {
       {addOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-[var(--surface)] rounded-card w-full max-w-sm shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-base font-semibold text-primary">Add Time Entry</h2>
-            <p className="text-xs text-secondary -mt-2">Manual entries are saved as approved.</p>
+            <h2 className="text-base font-semibold text-primary"><T s={"Add Time Entry"} /></h2>
+            <p className="text-xs text-secondary -mt-2"><T s={"Manual entries are saved as approved."} /></p>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Employee</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Employee"} /></label>
               <select
                 value={addPersonId}
                 onChange={e => setAddPersonId(e.target.value)}
@@ -906,7 +908,7 @@ export default function TimePage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Date *</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Date *"} /></label>
               <input
                 type="date"
                 value={addDate}
@@ -915,23 +917,23 @@ export default function TimePage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-2">Was this a full day?</label>
+              <label className="block text-xs font-medium text-secondary mb-2"><T s={"Was this a full day?"} /></label>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setAddIsFullDay(true)}
                   className={`flex-1 py-2 text-sm font-medium rounded-button border transition-colors ${addIsFullDay ? 'bg-brand text-white border-brand' : 'border-[var(--border)] text-secondary hover:text-primary'}`}
-                >Full Day</button>
+                ><T s={"Full Day"} /></button>
                 <button
                   type="button"
                   onClick={() => setAddIsFullDay(false)}
                   className={`flex-1 py-2 text-sm font-medium rounded-button border transition-colors ${!addIsFullDay ? 'bg-brand text-white border-brand' : 'border-[var(--border)] text-secondary hover:text-primary'}`}
-                >Partial Day</button>
+                ><T s={"Partial Day"} /></button>
               </div>
             </div>
             {projects.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-secondary mb-1">Project (optional)</label>
+                <label className="block text-xs font-medium text-secondary mb-1"><T s={"Project (optional)"} /></label>
                 <select
                   value={addProjectId}
                   onChange={e => setAddProjectId(e.target.value)}
@@ -945,7 +947,7 @@ export default function TimePage() {
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Notes (optional)</label>
+              <label className="block text-xs font-medium text-secondary mb-1"><T s={"Notes (optional)"} /></label>
               <Input
                 value={addNotes}
                 onChange={ev => setAddNotes(ev.target.value)}
@@ -1014,8 +1016,8 @@ export default function TimePage() {
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-[var(--surface)] rounded-card w-full max-w-xs shadow-xl p-5 space-y-4">
-            <h2 className="text-base font-semibold text-primary">Delete entry?</h2>
-            <p className="text-sm text-secondary">This clock-in record will be permanently removed.</p>
+            <h2 className="text-base font-semibold text-primary"><T s={"Delete entry?"} /></h2>
+            <p className="text-sm text-secondary"><T s={"This clock-in record will be permanently removed."} /></p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteId(null)}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { T } from '@/lib/i18n/literal'
 import { useState } from 'react'
 import { stopImpersonation } from '@/app/actions/owner'
 
@@ -24,7 +25,7 @@ export function ImpersonationBannerClient({ name }: { name: string }) {
         disabled={loading}
         className="underline font-semibold flex-shrink-0 disabled:opacity-60"
       >
-        Voltar para o painel do dono
+        <T s={"Voltar para o painel do dono"} />
       </button>
     </div>
   )

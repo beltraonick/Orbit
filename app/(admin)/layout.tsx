@@ -15,6 +15,8 @@ import { getAttendanceStatus } from '@/app/actions/scheduleActions'
 import { countUnseenPayApprovals } from '@/app/actions/payApprovalActions'
 import { getCompanyAccess, type CompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
+import { BugReporter } from '@/components/BugReporter'
+import { PageTracker } from '@/components/PageTracker'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -80,6 +82,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {children}
             </main>
             <ImpersonationBanner />
+            <BugReporter />
+            <PageTracker />
           </div>
         </UserProvider>
       </CompanyProvider>

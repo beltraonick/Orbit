@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { T } from '@/lib/i18n/literal'
 import { createClient } from '@/lib/supabase/client'
 import { Card } from '@/components/ui/Card'
 
@@ -43,7 +44,7 @@ export function OvertimeConfirmationsCard({ companyId }: { companyId: string }) 
 
   return (
     <Card className="mb-6">
-      <h2 className="text-sm font-semibold text-primary mb-3">Overtime confirmations today</h2>
+      <h2 className="text-sm font-semibold text-primary mb-3"><T s={"Overtime confirmations today"} /></h2>
       <div className="space-y-2">
         {Array.from(latestPerEmployee.entries()).map(([name, c]) => (
           <div key={c.id} className="flex items-center justify-between text-sm">

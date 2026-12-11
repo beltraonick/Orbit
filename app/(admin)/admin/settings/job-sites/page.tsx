@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { T, useTx } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -20,6 +21,7 @@ interface JobSiteRow {
 const DEFAULT_RADIUS = 200
 
 export default function JobSitesPage() {
+  const tx = useTx()
   const companyId = useCompanyId()
   const router = useRouter()
 
@@ -183,28 +185,28 @@ export default function JobSitesPage() {
         <button
           onClick={() => router.push('/admin/settings')}
           className="p-1.5 rounded-button text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
-          aria-label="Back"
+          aria-label={tx("Back")}
         >
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
             <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
           </svg>
         </button>
-        <h1 className="text-xl font-bold text-primary">Job Sites</h1>
+        <h1 className="text-xl font-bold text-primary"><T s={"Job Sites"} /></h1>
       </div>
 
       {/* Add new site */}
       <Card className="mb-5">
-        <h2 className="text-sm font-semibold text-primary mb-3">Add a Job Site</h2>
+        <h2 className="text-sm font-semibold text-primary mb-3"><T s={"Add a Job Site"} /></h2>
         <form onSubmit={handleAdd} className="space-y-3">
           <Input
-            label="Site Name"
+            label={tx("Site Name")}
             placeholder="e.g. Main Street Project"
             value={name}
             onChange={e => setName(e.target.value)}
           />
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-secondary">Address</label>
+            <label className="text-sm font-medium text-secondary"><T s={"Address"} /></label>
             <div className="relative">
               <div className="flex gap-2">
                 <input
@@ -271,7 +273,7 @@ export default function JobSitesPage() {
 
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-secondary">
-              Radius (metres)
+              <T s={"Radius (metres)"} />
             </label>
             <input
               type="number"
@@ -291,13 +293,13 @@ export default function JobSitesPage() {
           {addError && <p className="text-xs text-danger">{addError}</p>}
 
           <Button type="submit" loading={adding} disabled={adding || gettingLocation}>
-            Add Site
+            <T s={"Add Site"} />
           </Button>
         </form>
       </Card>
 
       {/* Site list */}
-      <h2 className="text-sm font-semibold text-primary mb-3">Existing Sites</h2>
+      <h2 className="text-sm font-semibold text-primary mb-3"><T s={"Existing Sites"} /></h2>
       {loading ? (
         <div className="space-y-2">
           {[1, 2].map(i => (
@@ -306,7 +308,7 @@ export default function JobSitesPage() {
         </div>
       ) : sites.length === 0 ? (
         <Card>
-          <p className="text-sm text-secondary text-center py-4">No job sites added yet.</p>
+          <p className="text-sm text-secondary text-center py-4"><T s={"No job sites added yet."} /></p>
         </Card>
       ) : (
         <div className="space-y-2">
@@ -337,14 +339,14 @@ export default function JobSitesPage() {
                       <button onClick={() => saveRadius(site.id)} disabled={savingRadiusId === site.id} className="text-xs text-brand hover:underline disabled:opacity-50">
                         {savingRadiusId === site.id ? '…' : 'Save'}
                       </button>
-                      <button onClick={() => setEditingRadiusId(null)} className="text-xs text-secondary hover:underline">Cancel</button>
+                      <button onClick={() => setEditingRadiusId(null)} className="text-xs text-secondary hover:underline"><T s={"Cancel"} /></button>
                     </div>
                   ) : (
                     <button
                       onClick={() => { setEditingRadiusId(site.id); setEditingRadiusValue(String(site.radius_meters)) }}
                       className="text-xs text-secondary hover:text-primary mt-1"
                     >
-                      {site.radius_meters} m radius · <span className="underline">Edit</span>
+                      {site.radius_meters} m radius · <span className="underline"><T s={"Edit"} /></span>
                     </button>
                   )}
                 </div>
@@ -359,7 +361,7 @@ export default function JobSitesPage() {
                     onClick={() => handleDelete(site.id)}
                     className="text-xs text-danger hover:underline"
                   >
-                    Delete
+                    <T s={"Delete"} />
                   </button>
                 </div>
               </div>

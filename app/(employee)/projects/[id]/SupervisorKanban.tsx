@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
 import { useState, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -141,7 +142,7 @@ function KanbanColumnView({ col, tasks, onTaskClick, onDragStart, onDrop, onAddT
         <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
           <path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd" />
         </svg>
-        Add task
+        <T s={"Add task"} />
       </button>
     </div>
   )
@@ -537,6 +538,7 @@ export function SupervisorKanban({
   projectId: string
   profileName: string
 }) {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const [columns, setColumns] = useState<KanbanColumn[]>([])
@@ -661,10 +663,10 @@ export function SupervisorKanban({
       {columns.length === 0 && tasks.length === 0 && (
         <div className="text-center py-16 border-2 border-dashed border-[var(--border)] rounded-card">
           <p className="text-sm font-medium text-primary mb-1">
-            Nenhuma tarefa ainda
+            <T s={"Nenhuma tarefa ainda"} />
           </p>
           <p className="text-xs text-tertiary">
-            As tarefas aparecerão aqui quando o admin as criar.
+            <T s={"As tarefas aparecerão aqui quando o admin as criar."} />
           </p>
         </div>
       )}
@@ -674,7 +676,7 @@ export function SupervisorKanban({
         <div className={columns.length > 0 ? 'mt-6' : ''}>
           {columns.length > 0 && (
             <p className="text-xs font-medium text-tertiary mb-2 uppercase tracking-wide">
-              Sem coluna
+              <T s={"Sem coluna"} />
             </p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -715,14 +717,14 @@ export function SupervisorKanban({
             <div className="flex justify-center mb-4">
               <div className="w-10 h-1 rounded-full bg-tertiary/40" />
             </div>
-            <p className="text-sm font-semibold text-primary mb-3">Nova tarefa</p>
+            <p className="text-sm font-semibold text-primary mb-3"><T s={"Nova tarefa"} /></p>
             <input
               autoFocus
               type="text"
               value={newTaskTitle}
               onChange={e => setNewTaskTitle(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') submitAddTask() }}
-              placeholder="Título da tarefa…"
+              placeholder={tx("Título da tarefa…")}
               className="w-full bg-surface-elevated text-sm text-primary placeholder:text-tertiary rounded-input px-3 py-2.5 border border-[var(--border)] focus:border-brand/50 outline-none mb-3"
             />
             <div className="flex gap-2">
@@ -730,7 +732,7 @@ export function SupervisorKanban({
                 onClick={() => setAddingToCol(null)}
                 className="flex-1 h-10 rounded-button border border-[var(--border)] text-sm text-secondary hover:text-primary transition-colors"
               >
-                Cancelar
+                <T s={"Cancelar"} />
               </button>
               <button
                 onClick={submitAddTask}

@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { T } from '@/lib/i18n/literal'
 import { SkeletonLine } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
@@ -417,7 +418,7 @@ export default function ProjectsPage() {
 
                 {/* Cover photo */}
                 <div>
-                  <label className="block text-xs font-medium text-secondary mb-2">Cover Photo</label>
+                  <label className="block text-xs font-medium text-secondary mb-2"><T s={"Cover Photo"} /></label>
                   {coverPreview ? (
                     <div className="relative rounded-input overflow-hidden h-32 bg-surface-elevated">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -431,7 +432,7 @@ export default function ProjectsPage() {
                         type="button"
                         onClick={() => coverInputRef.current?.click()}
                         className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-button hover:bg-black/80 transition-colors"
-                      >Change</button>
+                      ><T s={"Change"} /></button>
                     </div>
                   ) : (
                     <button
@@ -442,7 +443,7 @@ export default function ProjectsPage() {
                       <svg viewBox="0 0 20 20" fill="currentColor" className="w-6 h-6 text-tertiary">
                         <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
                       </svg>
-                      <span className="text-xs text-tertiary">Add cover photo</span>
+                      <span className="text-xs text-tertiary"><T s={"Add cover photo"} /></span>
                     </button>
                   )}
                   <input ref={coverInputRef} type="file" accept="image/*" className="sr-only" onChange={handleCoverChange} />

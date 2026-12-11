@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { T } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { actionFailed } from '@/lib/write-feedback'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -74,11 +76,11 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
 }
 
 function statusBadge(status: string) {
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  return <Badge variant="default">Draft</Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  return <Badge variant="default"><T s={"Draft"} /></Badge>
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -139,7 +141,7 @@ export default function EmployeeMileagePage() {
   if (!canTrack) {
     return (
       <div className="p-4 flex flex-col items-center justify-center min-h-screen gap-3">
-        <p className="text-gray-400 text-center">You do not have permission to track mileage. Contact your admin.</p>
+        <p className="text-gray-400 text-center"><T s={"You do not have permission to track mileage. Contact your admin."} /></p>
       </div>
     )
   }
@@ -286,7 +288,7 @@ export default function EmployeeMileagePage() {
 
       {/* List */}
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : trips.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{m('noTrips')}</p>
       ) : (
@@ -323,7 +325,7 @@ export default function EmployeeMileagePage() {
 
           {history.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">History</h2>
+              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide"><T s={"History"} /></h2>
               {history.map(trip => (
                 <Card key={trip.id} className="p-4">
                   <div className="flex items-start justify-between gap-3">

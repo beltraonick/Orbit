@@ -1,6 +1,8 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
+import { T, useTx } from '@/lib/i18n/literal'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -55,15 +57,16 @@ const BLANK_FORM = {
 const fmt$ = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 function statusBadge(status: string) {
-  if (status === 'approved') return <Badge variant="green">Approved</Badge>
-  if (status === 'paid') return <Badge variant="green">Paid</Badge>
-  if (status === 'rejected') return <Badge variant="red">Rejected</Badge>
-  if (status === 'needs_review') return <Badge variant="amber">Needs Review</Badge>
-  if (status === 'submitted') return <Badge variant="blue">Submitted</Badge>
-  return <Badge variant="default">Draft</Badge>
+  if (status === 'approved') return <Badge variant="green"><T s={"Approved"} /></Badge>
+  if (status === 'paid') return <Badge variant="green"><T s={"Paid"} /></Badge>
+  if (status === 'rejected') return <Badge variant="red"><T s={"Rejected"} /></Badge>
+  if (status === 'needs_review') return <Badge variant="amber"><T s={"Needs Review"} /></Badge>
+  if (status === 'submitted') return <Badge variant="blue"><T s={"Submitted"} /></Badge>
+  return <Badge variant="default"><T s={"Draft"} /></Badge>
 }
 
 export default function EmployeeExpensesPage() {
+  const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const permissions = usePermissions()
@@ -110,7 +113,7 @@ export default function EmployeeExpensesPage() {
   if (!canUpload) {
     return (
       <div className="p-4 flex flex-col items-center justify-center min-h-screen gap-3">
-        <p className="text-gray-400 text-center">You do not have permission to submit expenses. Contact your admin.</p>
+        <p className="text-gray-400 text-center"><T s={"You do not have permission to submit expenses. Contact your admin."} /></p>
       </div>
     )
   }
@@ -266,7 +269,7 @@ export default function EmployeeExpensesPage() {
       </div>
 
       {loading ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Loading…</p>
+        <div className="rounded-card bg-surface border border-[var(--border)]"><SkeletonRows /></div>
       ) : expenses.length === 0 ? (
         <p className="text-gray-400 text-sm py-8 text-center">{e('noExpenses')}</p>
       ) : (
@@ -290,7 +293,7 @@ export default function EmployeeExpensesPage() {
                           onClick={() => setViewingReceiptUrl(exp.receipt!.file_url)}
                           className="text-xs text-blue hover:opacity-80 mt-1 inline-block"
                         >
-                          View receipt
+                          <T s={"View receipt"} />
                         </button>
                       )}
                     </div>
@@ -312,7 +315,7 @@ export default function EmployeeExpensesPage() {
 
           {history.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">History</h2>
+              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide"><T s={"History"} /></h2>
               {history.map(exp => (
                 <Card key={exp.id} className="p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -362,12 +365,12 @@ export default function EmployeeExpensesPage() {
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                   </svg>
-                  Attach a receipt photo
+                  <T s={"Attach a receipt photo"} />
                 </button>
               )}
 
               <Input
-                label="Merchant / Store"
+                label={tx("Merchant / Store")}
                 value={form.description}
                 onChange={ev => setForm(f => ({ ...f, description: ev.target.value }))}
                 placeholder="e.g. Home Depot"
@@ -404,7 +407,7 @@ export default function EmployeeExpensesPage() {
 
               {projects.length > 0 && (
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Project</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300"><T s={"Project"} /></label>
                   <select
                     value={form.project_id}
                     onChange={ev => setForm(f => ({ ...f, project_id: ev.target.value }))}
@@ -417,11 +420,11 @@ export default function EmployeeExpensesPage() {
               )}
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Notes</label>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300"><T s={"Notes"} /></label>
                 <textarea
                   value={form.notes}
                   onChange={ev => setForm(f => ({ ...f, notes: ev.target.value }))}
-                  placeholder="Optional note…"
+                  placeholder={tx("Optional note…")}
                   rows={2}
                   className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 resize-none"
                 />

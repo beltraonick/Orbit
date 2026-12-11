@@ -13,6 +13,8 @@ import { SupabaseAuthBridge } from '@/components/SupabaseAuthBridge'
 import type { EmployeePermissions } from '@/lib/permissions'
 import { getCompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
+import { BugReporter } from '@/components/BugReporter'
+import { PageTracker } from '@/components/PageTracker'
 
 const supabaseReady =
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -66,6 +68,8 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
             {children}
             <EmployeeNav />
             <ImpersonationBanner />
+            <BugReporter />
+            <PageTracker />
           </div>
         </PermissionsProvider>
       </CompanyProvider>
