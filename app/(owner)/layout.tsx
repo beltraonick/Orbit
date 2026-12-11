@@ -25,7 +25,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-background">
       <header
         className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
-        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        style={{ paddingTop: 'var(--sat)' }}
       >
         {/* Notch padding goes above the 56px row, not inside it (see /profile). */}
         <div className="flex items-center justify-between px-4 md:px-8 h-14">
@@ -54,7 +54,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         </div>
         </div>
       </header>
-      <main style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}>{children}</main>
+      <main style={{ paddingTop: 'calc(3.5rem + var(--sat))' }}>{children}</main>
       <BugReporter />
     </div>
     </LocaleProvider>

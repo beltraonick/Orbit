@@ -33,7 +33,7 @@ export default async function ProfilePage() {
             buttons, pushing Back under the status bar where it can't be tapped. */}
         <header
           className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
-          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+          style={{ paddingTop: 'var(--sat)' }}
         >
           <div className="flex items-center justify-between px-4 h-14">
           <a href={backHref} className="flex items-center gap-2 text-sm font-medium text-primary min-h-[44px] pr-3">
@@ -49,7 +49,7 @@ export default async function ProfilePage() {
           </div>
         </header>
 
-        <main className="max-w-lg mx-auto px-4 py-6 md:py-8" style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}>
+        <main className="max-w-lg mx-auto px-4 py-6 md:py-8" style={{ paddingTop: 'calc(3.5rem + var(--sat))' }}>
           <ProfileForm
             initialProfile={{
               id: user.id,

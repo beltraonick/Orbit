@@ -48,7 +48,7 @@ export function PhotoPicker({ onFiles, multiple = true, disabled = false, trigge
 
           <div
             className="relative w-full max-w-lg bg-surface rounded-t-[20px] border-t border-l border-r border-[var(--border)] shadow-2xl"
-            style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}
+            style={{ paddingBottom: 'max(var(--sab), 16px)' }}
             onClick={e => e.stopPropagation()}
           >
             {/* Pill */}

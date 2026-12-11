@@ -32,7 +32,7 @@ export default async function ClientLayout({ children }: { children: React.React
     <SupabaseAuthBridge />
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <header className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -63,8 +63,8 @@ export default async function ClientLayout({ children }: { children: React.React
         </div>
       </header>
 
-      <div style={{ paddingTop: 'calc(3.5rem + env(safe-area-inset-top))' }}>
-        <div className="sticky z-30" style={{ top: 'calc(3.5rem + env(safe-area-inset-top))' }}>
+      <div style={{ paddingTop: 'calc(3.5rem + var(--sat))' }}>
+        <div className="sticky z-30" style={{ top: 'calc(3.5rem + var(--sat))' }}>
           <ClientNav />
         </div>
 

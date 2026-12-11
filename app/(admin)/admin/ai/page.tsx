@@ -254,7 +254,7 @@ function AdminAIChat() {
   const SUGGESTIONS = SUGGESTIONS_KEY.map(key => t(key))
 
   return (
-    <div className="h-[calc(100dvh-56px)] md:h-screen flex overflow-hidden">
+    <div className="h-[calc(var(--app-h)-56px)] md:h-screen flex overflow-hidden">
       {consentDialog}
       {/* Mobile backdrop */}
       {sidebarOpen && (

@@ -317,7 +317,7 @@ export function QuickActionsWidget() {
           'fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-3xl shadow-2xl transition-transform duration-300 ease-out overflow-hidden',
           editOpen ? 'translate-y-0' : 'translate-y-full',
         ].join(' ')}
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        style={{ paddingBottom: 'var(--sab)' }}
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">

@@ -77,7 +77,7 @@ function ClockOutSheet({
           {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
         </div>
 
-        <div className="px-5 pt-3 shrink-0" style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}>
+        <div className="px-5 pt-3 shrink-0" style={{ paddingBottom: 'calc(1.25rem + var(--sab))' }}>
           <button
             onClick={handleClockOut}
             disabled={saving}
@@ -166,7 +166,7 @@ function ClockInSheet({
           {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
         </div>
 
-        <div className="px-5 pt-3 shrink-0" style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}>
+        <div className="px-5 pt-3 shrink-0" style={{ paddingBottom: 'calc(1.25rem + var(--sab))' }}>
           <button
             onClick={handleClockIn}
             disabled={saving}

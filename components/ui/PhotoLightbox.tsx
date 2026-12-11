@@ -135,7 +135,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
       {/* Top bar */}
       <div
         className="flex items-center justify-between px-4 flex-shrink-0"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)', paddingBottom: 12 }}
+        style={{ paddingTop: 'calc(var(--sat) + 12px)', paddingBottom: 12 }}
       >
         <button
           onClick={onClose}
@@ -224,7 +224,7 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
       {/* Metadata + dots */}
       <div
         className="flex-shrink-0 px-5 pt-4 space-y-1.5"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
+        style={{ paddingBottom: 'calc(var(--sab) + 16px)' }}
       >
         <div className="flex items-center gap-2">
           {catInfo && (

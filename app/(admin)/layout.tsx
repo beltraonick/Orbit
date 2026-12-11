@@ -79,7 +79,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <LocaleProvider locale={user.language}>
       <CompanyProvider companyId={user.company_id as string}>
         <UserProvider user={{ id: user.id, name: user.full_name }}>
-          <div className="flex h-screen h-[100dvh] bg-background overflow-hidden">
+          <div className="admin-shell flex h-[var(--app-h)] bg-background overflow-hidden">
             <SupabaseAuthBridge />
             <OfflineBanner />
             <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} />

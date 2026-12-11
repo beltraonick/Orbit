@@ -114,15 +114,39 @@ html { overflow-x: clip; }
    moved them vertically. None of these strips has a fixed height. */
 .overflow-x-auto { overflow-y: hidden; overscroll-behavior-x: contain; }
 
-/* safe-area insets for iOS notch / home indicator */
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.safe-top    { padding-top: env(safe-area-inset-top, 0px); }
+/* Safe-area insets (notch / home indicator) — always use var(--sat)/var(--sab),
+   never env() directly. The iOS app (Capacitor, contentInset: 'always') already
+   pushes the page below the status bar and above the home indicator natively,
+   so there the CSS insets must be 0 and the screen height must leave those two
+   strips out. Otherwise the page was taller than the screen: dragging moved the
+   whole app, the header slid under the clock and the bottom bar sat too high.
+   html.cap-inset is set in app/layout.tsx before first paint. */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --app-h: 100vh;
+}
+@supports (height: 100dvh) { :root { --app-h: 100dvh; } }
+html.cap-inset {
+  --sat: 0px;
+  --sab: 0px;
+  --app-h: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+html.cap-inset, html.cap-inset body { min-height: var(--app-h); }
+html.cap-inset .min-h-screen { min-height: var(--app-h); }
+html.cap-inset .h-screen { height: var(--app-h); }
+/* Company panel scrolls inside <main>, so the page itself never moves. */
+html.cap-inset:has(.admin-shell),
+html.cap-inset:has(.admin-shell) body { height: var(--app-h); overflow: hidden; }
+
+.safe-bottom { padding-bottom: var(--sab); }
+.safe-top    { padding-top: var(--sat); }
 /* admin mobile main: below fixed header (3.5rem) + status bar; resets on md */
-.pt-safe-header { padding-top: calc(3.5rem + env(safe-area-inset-top, 0px)); }
+.pt-safe-header { padding-top: calc(3.5rem + var(--sat)); }
 @media (min-width: 768px) { .pt-safe-header { padding-top: 0; } }
 /* admin mobile main: room for the fixed bottom tab bar + home indicator, so
    the last rows of long pages (Reports, Employees) are never hidden. */
-.pb-admin-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+.pb-admin-nav { padding-bottom: calc(5.5rem + var(--sab)); }
 @media (min-width: 768px) { .pb-admin-nav { padding-bottom: 0; } }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }

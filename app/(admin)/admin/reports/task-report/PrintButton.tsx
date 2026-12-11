@@ -13,7 +13,7 @@ export default function PrintButton({ projectName }: { projectName: string }) {
   return (
     <div
       data-pdf-ignore
-      className="fixed right-4 md:right-6 z-[100] flex flex-wrap justify-end items-center gap-2 bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-6 print:hidden"
+      className="fixed right-4 md:right-6 z-[100] flex flex-wrap justify-end items-center gap-2 bottom-[calc(84px+var(--sab))] md:bottom-6 print:hidden"
     >
       <a
         href="/admin/reports/task-report"

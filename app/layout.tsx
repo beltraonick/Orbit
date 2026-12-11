@@ -49,6 +49,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{if(localStorage.getItem('orbit-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
           }}
         />
+        {/* iOS app: the native shell already insets the page — see globals.css */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var C=window.Capacitor,W=window.webkit;if((C&&(C.isNativePlatform&&C.isNativePlatform()||C.getPlatform&&C.getPlatform()==='ios'))||(W&&W.messageHandlers&&W.messageHandlers.bridge))document.documentElement.classList.add('cap-inset')}catch(e){}`,
+          }}
+        />
         <meta name="apple-mobile-web-app-title" content="Orbit Constructions" />
         <meta name="application-name" content="Orbit Constructions" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

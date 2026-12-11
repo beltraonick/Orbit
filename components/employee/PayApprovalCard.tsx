@@ -153,7 +153,7 @@ function PayApprovalCardInner({ periodStart, periodEnd, amount, quantity, isDail
             role="dialog"
             aria-modal="true"
             className="w-full md:max-w-sm bg-surface rounded-t-[20px] md:rounded-[20px] p-5"
-            style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
+            style={{ paddingBottom: 'calc(1.25rem + var(--sab))' }}
             onClick={e => e.stopPropagation()}
           >
             <h3 className="text-base font-semibold text-primary">{t('schedule.pay.confirmTitle')}</h3>

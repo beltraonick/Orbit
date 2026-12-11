@@ -403,7 +403,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </aside>
 
       {/* ── Mobile Top Bar (< md) ── */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -497,7 +497,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
           'md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-3xl shadow-2xl transition-transform duration-300 ease-out overflow-hidden',
           moreOpen ? 'translate-y-0' : 'translate-y-full',
         ].join(' ')}
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        style={{ paddingBottom: 'var(--sab)' }}
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">

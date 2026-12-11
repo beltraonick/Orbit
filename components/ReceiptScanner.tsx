@@ -116,7 +116,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
     return (
       <div className="fixed inset-0 z-[60] bg-black flex flex-col select-none" style={{ touchAction: 'none' }}>
         {/* Header */}
-        <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, env(safe-area-inset-top, 0px) + 16px)' }}>
+        <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, var(--sat) + 16px)' }}>
           <button
             onClick={handleClose}
             className="absolute left-5 text-white/70 text-sm font-medium active:opacity-50 transition-opacity"
@@ -142,7 +142,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
         {/* Bottom controls */}
         <div
           className="flex items-center gap-4 px-6"
-          style={{ paddingBottom: 'max(40px, env(safe-area-inset-bottom, 0px) + 28px)' }}
+          style={{ paddingBottom: 'max(40px, var(--sab) + 28px)' }}
         >
           <button
             onClick={handleRetake}
@@ -193,7 +193,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
     <div className="fixed inset-0 z-[60] bg-black flex flex-col select-none" style={{ touchAction: 'none' }}>
 
       {/* Header */}
-      <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, env(safe-area-inset-top, 0px) + 16px)' }}>
+      <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, var(--sat) + 16px)' }}>
         <button
           onClick={handleClose}
           className="absolute left-5 text-white/80 text-sm font-medium active:opacity-50 transition-opacity"
@@ -257,7 +257,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
       {/* Bottom controls */}
       <div
         className="flex flex-col items-center gap-5"
-        style={{ paddingBottom: 'max(40px, env(safe-area-inset-bottom, 0px) + 28px)' }}
+        style={{ paddingBottom: 'max(40px, var(--sab) + 28px)' }}
       >
         {/* Shutter button */}
         <button
