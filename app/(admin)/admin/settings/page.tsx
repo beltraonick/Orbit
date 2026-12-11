@@ -1,4 +1,5 @@
 'use client'
+import { copyText } from '@/lib/copy-text'
 import Link from 'next/link'
 
 import { actionFailed } from '@/lib/write-feedback'
@@ -624,7 +625,8 @@ export default function SettingsPage() {
   }
 
   function copy(text: string, label: string) {
-    navigator.clipboard.writeText(text).then(() => {
+    void copyText(text).then(ok => {
+      if (!ok) return
       setCopied(label)
       setTimeout(() => setCopied(''), 1500)
     })

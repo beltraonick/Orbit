@@ -1,4 +1,5 @@
 'use client'
+import { saveFile } from '@/lib/save-file'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
@@ -35,12 +36,27 @@ const fmtDateLong = (iso: string) =>
 function downloadCSV(filename: string, csvContent: string) {
   const BOM = '﻿'
   const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
+  // Download on a computer; iPhone share sheet in the app (see lib/save-file).
+  void saveFile(blob, filename, 'text/csv')
+}
+
+// Renders the invoice HTML off-screen and turns it into a PDF to share.
+async function invoiceToPdf(html: string, fileName: string) {
+  const frame = document.createElement('iframe')
+  frame.setAttribute('style', 'position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0;visibility:hidden')
+  document.body.appendChild(frame)
+  try {
+    await new Promise<void>(resolve => { frame.onload = () => resolve(); frame.srcdoc = html })
+    const body = frame.contentDocument?.body
+    if (!body) throw new Error('no body')
+    const { buildPdf } = await import('@/components/SharePdfButton')
+    const file = await buildPdf(body, fileName)
+    await saveFile(file, fileName, 'application/pdf')
+  } catch (err) {
+    console.error('[invoice pdf]', err)
+  } finally {
+    frame.remove()
+  }
 }
 
 function escapeCSV(v: string | number | null | undefined): string {
@@ -836,6 +852,12 @@ ${manualOnlySections}
 </body>
 </html>`
 
+    // iPhone app: no pop-up windows or printing there — turn the invoice
+    // into a real PDF file and open the share sheet instead.
+    if (typeof window !== 'undefined' && (window as unknown as { Capacitor?: unknown }).Capacitor) {
+      void invoiceToPdf(html, `invoice-${periodStart}.pdf`)
+      return
+    }
     const win = window.open('', '_blank')
     if (win) {
       win.document.write(html)

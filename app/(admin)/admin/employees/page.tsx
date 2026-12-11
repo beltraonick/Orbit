@@ -1,4 +1,5 @@
 'use client'
+import { copyText } from '@/lib/copy-text'
 
 import { writeFailed } from '@/lib/write-feedback'
 import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
@@ -854,7 +855,7 @@ export default function EmployeesPage() {
                     <p className="text-xs font-mono text-secondary break-all select-all">{activationUrl}</p>
                     <button
                       type="button"
-                      onClick={() => { navigator.clipboard.writeText(activationUrl); setCopied('act') }}
+                      onClick={() => { void copyText(activationUrl); setCopied('act') }}
                       className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                     >
                       {copied === 'act' ? t('admin.employees.copied') : t('admin.employees.copyLink')}

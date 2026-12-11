@@ -26,7 +26,7 @@ interface Props {
 // iOS Safari refuses canvases above ~16.7M pixels (they render blank).
 const MAX_CANVAS_PIXELS = 16_000_000
 
-async function buildPdf(target: HTMLElement, fileName: string): Promise<File> {
+export async function buildPdf(target: HTMLElement, fileName: string): Promise<File> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')])
 
   const width = target.scrollWidth

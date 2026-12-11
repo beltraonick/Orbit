@@ -258,5 +258,7 @@ export async function exportPayrollXLSX(data: ExportData): Promise<void> {
   ])
   XLSX.utils.book_append_sheet(wb, ws7, 'Manual Compensation')
 
-  XLSX.writeFile(wb, `Payroll-${data.period_start ?? new Date().toISOString().slice(0, 10)}.xlsx`)
+  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
+  const { saveFile } = await import('@/lib/save-file')
+  await saveFile(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Payroll-${data.period_start ?? new Date().toISOString().slice(0, 10)}.xlsx`)
 }
