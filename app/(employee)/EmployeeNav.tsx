@@ -108,7 +108,7 @@ export function EmployeeNav() {
   ]
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] flex safe-bottom">
+    <nav className="glass-nav fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] flex">
       {NAV.map(item => {
         const active = pathname === item.href || pathname.startsWith(item.href + '/')
         return (

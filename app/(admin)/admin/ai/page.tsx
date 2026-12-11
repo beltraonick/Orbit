@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import { MessageActions } from '@/components/ai/MessageActions'
 import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -265,7 +266,7 @@ function AdminAIChat() {
     // Mobile: full screen (covers the app header and bottom bar) with its own
     // back button. Desktop keeps the sidebar layout.
     <div
-      className="fixed inset-0 z-[55] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
+      className="bleed-top bleed-bottom fixed inset-0 z-[55] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
       style={{ paddingTop: 'var(--sat)', paddingBottom: 'var(--sab)' }}
     >
       {consentDialog}
@@ -384,15 +385,18 @@ function AdminAIChat() {
                   {m.action ? (
                     <ActionCard message={m} onDecide={decideAction} t={t} />
                   ) : (
+                    <div className={m.role === 'assistant' ? 'max-w-[85%] md:max-w-[70%] flex flex-col items-start' : 'contents'}>
                     <div
                       className={[
-                        'max-w-[85%] md:max-w-[70%] text-sm rounded-card px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap',
+                        m.role === 'assistant' ? 'text-sm rounded-card px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap' : 'max-w-[85%] md:max-w-[70%] text-sm rounded-card px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap',
                         m.role === 'user'
                           ? 'bg-brand text-white'
                           : 'bg-surface-elevated text-primary border border-[var(--border)]',
                       ].join(' ')}
                     >
                       {m.role === 'assistant' ? <RichText text={m.content} /> : m.content}
+                    </div>
+                    {m.role === 'assistant' && m.content && <MessageActions text={m.content} />}
                     </div>
                   )}
                 </div>

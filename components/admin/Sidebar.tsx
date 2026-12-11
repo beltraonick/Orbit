@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { helloName } from '@/lib/i18n/greeting'
 import { T, useTx } from '@/lib/i18n/literal'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
@@ -248,7 +249,7 @@ export interface SidebarAlerts {
 export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts }) {
   const tx = useTx()
   const pathname = usePathname()
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const NAV = useNav()
 
   const [moreOpen, setMoreOpen] = useState(false)
@@ -407,8 +408,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="Orbit Constructions" className="w-7 h-7 rounded-lg object-cover" />
-          <span className="text-sm font-semibold text-primary">Orbit Constructions</span>
+          <span className="text-base font-semibold text-primary truncate">{helloName(locale, user.full_name)}</span>
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
@@ -431,7 +431,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </header>
 
       {/* ── Mobile Bottom Nav (< md) — 3 primary tabs + More ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] safe-bottom">
+      <nav className="glass-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)]">
         <div className="flex">
           {MOBILE_PRIMARY.map(item => {
             const active = pathname === item.href || pathname.startsWith(item.href + '/')

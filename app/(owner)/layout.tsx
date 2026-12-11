@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { helloName } from '@/lib/i18n/greeting'
 import Link from 'next/link'
 import { getCurrentUser } from '@/lib/auth/session'
 import { LogoutForm } from '@/components/LogoutForm'
@@ -30,10 +31,8 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         {/* Notch padding goes above the 56px row, not inside it (see /profile). */}
         <div className="flex items-center justify-between px-4 md:px-8 h-14">
         <div className="flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="Orbit Constructions" className="w-7 h-7 rounded-lg object-cover" />
           <div>
-            <p className="text-sm font-semibold text-primary leading-tight">Orbit Constructions</p>
+            <p className="text-sm font-semibold text-primary leading-tight">{helloName(user.language, user.full_name)}</p>
             <p className="text-[10px] text-tertiary leading-tight">{t(user.language, 'owner.platformOwner')}</p>
           </div>
         </div>

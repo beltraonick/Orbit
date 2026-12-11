@@ -152,7 +152,18 @@ html.cap-inset, html.cap-inset body { min-height: var(--app-h); }
    iPhone in the page's root colour. Paint the root the same grey as the top
    bar and bottom bar so they read as one piece; the page itself keeps its
    normal background on <body>. */
-html.cap-inset { background: var(--surface); }
+html.cap-inset { background: var(--background); }
+html.cap-inset:has(.bleed-top) { background: var(--surface); }
+/* Company panel: the page runs behind the clock strip and the home-bar strip
+   too, so content scrolls under the glass bottom bar to the very edge. */
+html.cap-inset .admin-shell {
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+}
+html.cap-inset .admin-shell > main {
+  padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
 /* iPhone app: top bar and bottom bars reach the very edge of the screen
    (behind the clock and the home bar), like a normal iPhone app. The iPhone
    keeps those two strips outside the page, so the bars are pushed into them
@@ -163,6 +174,9 @@ html.cap-inset .bleed-bottom {
   /* Icons sit just above the home bar, not a full strip higher. */
   padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important;
 }
+/* Closed bottom sheets park just below the screen; push them well past the
+   home-bar strip too so no edge of them peeks out there. */
+html.cap-inset .translate-y-full { --tw-translate-y: calc(100% + 120px); }
 html.cap-inset .bleed-top {
   top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
   padding-top: env(safe-area-inset-top, 0px) !important;
@@ -303,3 +317,27 @@ input:-webkit-autofill:focus {
 
 @keyframes hub-spin-cw  { to { transform: rotate(360deg); } }
 @keyframes hub-spin-ccw { to { transform: rotate(-360deg); } }
+
+/* Floating glass bottom bar (iPhone style). Phones only; desktop has the sidebar. */
+@media (max-width: 767px) {
+  .glass-nav {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important;
+    padding-bottom: 0 !important;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.82) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  html.dark .glass-nav {
+    background: rgba(38, 38, 42, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.13) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  /* iPhone app: the bottom of the page already stops above the home bar, so
+     sit the capsule just above the home bar instead. */
+  html.cap-inset .glass-nav { bottom: calc(20px - env(safe-area-inset-bottom, 0px)) !important; }
+}

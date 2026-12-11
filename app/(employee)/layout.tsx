@@ -85,7 +85,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
       <CompanyProvider companyId={user.company_id as string}>
         <PermissionsProvider permissions={permissions}>
          <PlanProvider value={planState ?? FALLBACK_PLAN}>
-          <div className="min-h-screen bg-background pb-20 safe-top">
+          <div className="min-h-screen bg-background pb-28 safe-top">
             <SupabaseAuthBridge />
             <OfflineBanner />
             {accountBlocked && <AccountBanner role="employee" state="expired" blocked trialDaysLeft={null} subscribed={false} />}
