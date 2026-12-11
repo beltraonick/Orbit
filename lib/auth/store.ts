@@ -144,6 +144,9 @@ export async function findUserByEmail(email: string): Promise<AuthUser | null> {
     if (result.data) return rowToAuthUser(result.data as ProfileAuthRow)
   }
 
+  // Built-in demo logins only exist when there is no database (local dev).
+  // In production every login must be a real row in profiles.
+  if (supabaseReady) return null
   return findSeedByEmail(normalized)
 }
 
