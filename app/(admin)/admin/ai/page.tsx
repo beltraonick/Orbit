@@ -265,7 +265,7 @@ function AdminAIChat() {
     // Mobile: full screen (covers the app header and bottom bar) with its own
     // back button. Desktop keeps the sidebar layout.
     <div
-      className="fixed inset-x-0 top-0 z-[55] h-[var(--app-h)] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
+      className="fixed inset-0 z-[55] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
       style={{ paddingTop: 'var(--sat)', paddingBottom: 'var(--sab)' }}
     >
       {consentDialog}

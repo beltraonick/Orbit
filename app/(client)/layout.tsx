@@ -32,7 +32,7 @@ export default async function ClientLayout({ children }: { children: React.React
     <SupabaseAuthBridge />
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
+      <header className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}

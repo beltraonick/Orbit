@@ -32,7 +32,7 @@ export default async function ProfilePage() {
             fixed h-14 the iPhone safe-area inset (~47px) left ~9px for the
             buttons, pushing Back under the status bar where it can't be tapped. */}
         <header
-          className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
+          className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
           style={{ paddingTop: 'var(--sat)' }}
         >
           <div className="flex items-center justify-between px-4 h-14">

@@ -403,7 +403,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </aside>
 
       {/* ── Mobile Top Bar (< md) ── */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
+      <header className="bleed-top md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
         <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -440,7 +440,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
                 key={item.href}
                 href={item.href}
                 className={[
-                  'relative flex-1 flex flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors duration-150',
+                  'relative flex-1 flex flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors duration-150',
                   active ? 'text-brand' : 'text-tertiary',
                 ].join(' ')}
               >
@@ -460,7 +460,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
             type="button"
             onClick={() => setMoreOpen(true)}
             className={[
-              'relative flex-1 flex flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors duration-150',
+              'relative flex-1 flex flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors duration-150',
               sheetActive ? 'text-brand' : 'text-tertiary',
             ].join(' ')}
           >
@@ -494,7 +494,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       {/* ── More Sheet Panel ── */}
       <div
         className={[
-          'md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-3xl shadow-2xl transition-transform duration-300 ease-out overflow-hidden',
+          'bleed-bottom md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-3xl shadow-2xl transition-transform duration-300 ease-out overflow-hidden',
           moreOpen ? 'translate-y-0' : 'translate-y-full',
         ].join(' ')}
         style={{ paddingBottom: 'var(--sab)' }}

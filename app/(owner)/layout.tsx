@@ -24,7 +24,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
     <SupabaseAuthBridge />
     <div className="min-h-screen bg-background">
       <header
-        className="fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
+        className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
         style={{ paddingTop: 'var(--sat)' }}
       >
         {/* Notch padding goes above the 56px row, not inside it (see /profile). */}
