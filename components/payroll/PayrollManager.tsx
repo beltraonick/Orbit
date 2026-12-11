@@ -610,7 +610,7 @@ export function PayrollManager() {
       fmtDate(r.date),
       r.payMode === 'daily' ? r.dailyRate.toFixed(2) : r.hourlyRate.toFixed(2),
       r.payMode === 'daily' ? (r.fullDay ? 'Yes' : 'No') : '—',
-      r.hoursWorked != null ? r.hoursWorked.toFixed(2) : '—',
+      r.hoursWorked != null ? r.hoursWorked.toFixed(1) : '—',
       r.totalPay.toFixed(2),
       r.notes ?? '',
       r.projectName,
