@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { usePlan } from '@/components/plans/PlanUpgrade'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { approvePay, getMyPayApproval, type PayApproval } from '@/app/actions/payApprovalActions'
 
@@ -27,7 +28,14 @@ interface Props {
 // "Approve payment" on the Pay screen: the employee confirms the days and
 // amount of the period being paid. Can't be undone; if the amount changes
 // afterwards, they're asked to approve the new amount.
-export function PayApprovalCard({ periodStart, periodEnd, amount, quantity, isDailyRate, periodEnded }: Props) {
+export function PayApprovalCard(props: Props) {
+  // Pay approval is a Pro feature: hidden on plans without it.
+  const { can } = usePlan()
+  if (!can('payApproval')) return null
+  return <PayApprovalCardInner {...props} />
+}
+
+function PayApprovalCardInner({ periodStart, periodEnd, amount, quantity, isDailyRate, periodEnded }: Props) {
   const { t } = useTranslation()
   const [approval, setApproval] = useState<PayApproval | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'setup' | 'paid'>('loading')

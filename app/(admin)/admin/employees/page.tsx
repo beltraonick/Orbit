@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
@@ -41,6 +42,7 @@ interface Project { id: string; name: string }
 
 
 export default function EmployeesPage() {
+  const { can } = usePlan()
   const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
@@ -237,6 +239,8 @@ export default function EmployeesPage() {
         permissions: (form.permissions ?? {}) as EmployeePermissions,
       })
       if (result.error) {
+        // Over the plan's team or admin limit: show the upgrade options too.
+        if (/^Your plan/.test(result.error)) openUpgrade(/admins/.test(result.error) ? 'admins' : 'fieldTeam')
         setError(result.error)
         setSaving(false)
         return
@@ -657,6 +661,7 @@ export default function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => {
+                            if (!can('supervisors')) { openUpgrade('supervisors'); return }
                             const isSup = form.permissions?.supervisor && form.permissions?.checkin_team
                             setForm(f => ({
                               ...f,
@@ -681,8 +686,11 @@ export default function EmployeesPage() {
                             <input
                               type="checkbox"
                               checked={form.permissions?.[key] === true}
-                              onChange={e =>
+                              onChange={e => {
+                                // Supervisor tools are a Pro feature.
+                                if (e.target.checked && ['supervisor', 'checkin_team', 'create_extras', 'close_payroll'].includes(key) && !can('supervisors')) { openUpgrade('supervisors'); return }
                                 setForm(f => ({ ...f, permissions: { ...f.permissions, [key]: e.target.checked } }))
+                              }
                               }
                               className="w-4 h-4 rounded accent-brand flex-shrink-0 mt-0.5"
                             />

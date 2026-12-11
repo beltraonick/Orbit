@@ -1,6 +1,7 @@
 'use client'
 
 import { writeFailed } from '@/lib/write-feedback'
+import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -41,6 +42,7 @@ function statusBadge(s: string, t: (key: string) => string) {
 }
 
 export default function ChangeOrdersPage() {
+  const { can } = usePlan()
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const [orders, setOrders] = useState<ChangeOrder[]>([])
@@ -83,12 +85,14 @@ export default function ChangeOrdersPage() {
   }, [showModal])
 
   function openAdd() {
+    if (!can('changeOrders')) { openUpgrade('changeOrders'); return }
     setForm({ ...BLANK, project_id: projects[0]?.id ?? '' })
     setEditingId(null)
     setShowModal(true)
   }
 
   function openEdit(o: ChangeOrder) {
+    if (!can('changeOrders')) { openUpgrade('changeOrders'); return }
     setForm({
       project_id: o.project_id,
       title: o.title,

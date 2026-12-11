@@ -15,6 +15,15 @@ import { getCompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
 import { BugReporter } from '@/components/BugReporter'
 import { PageTracker } from '@/components/PageTracker'
+import { getPlanState } from '@/lib/plan-state'
+import { createServiceRoleClient } from '@/lib/supabase/service-role'
+import { PlanProvider, type PlanState } from '@/components/plans/PlanUpgrade'
+
+const FALLBACK_PLAN: PlanState = {
+  planKey: 'business', unlimited: true,
+  features: { ai: true, receiptAi: true, quickbooks: true, changeOrders: true, supervisors: true, payApproval: true },
+  fieldTeamLimit: null, adminLimit: null, fieldTeamUsed: 0, adminsUsed: 0, companyName: '', isAdmin: false,
+}
 
 const supabaseReady =
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -32,6 +41,15 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
 
   if (!getImpersonatorToken()) await touchAccess(user.id, user.company_id)
 
+  let planState: PlanState | null = null
+  if (supabaseReady && user.company_id) {
+    try {
+      planState = await getPlanState(createServiceRoleClient(), user.company_id, false)
+    } catch {
+      // plan locks just stay off
+    }
+  }
+
   let permissions: EmployeePermissions = {}
   if (supabaseReady) {
     try {
@@ -43,6 +61,11 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
         .eq('company_id', user.company_id)
         .maybeSingle()
       permissions = (profile?.permissions as EmployeePermissions | null) ?? {}
+      // Supervisor tools are a Pro feature: on a plan without them the
+      // menu entries stay hidden (the saved permissions are not changed).
+      if (planState && !planState.unlimited && !planState.features.supervisors) {
+        permissions = { ...permissions, supervisor: false, checkin_team: false, create_extras: false, close_payroll: false }
+      }
     } catch {
       // silent — permission-gated features just stay hidden
     }
@@ -61,6 +84,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
     <LocaleProvider locale={user.language}>
       <CompanyProvider companyId={user.company_id as string}>
         <PermissionsProvider permissions={permissions}>
+         <PlanProvider value={planState ?? FALLBACK_PLAN}>
           <div className="min-h-screen bg-background pb-20 safe-top">
             <SupabaseAuthBridge />
             <OfflineBanner />
@@ -71,6 +95,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
             <BugReporter />
             <PageTracker />
           </div>
+         </PlanProvider>
         </PermissionsProvider>
       </CompanyProvider>
     </LocaleProvider>

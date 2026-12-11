@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useAIConsent } from '@/components/AIConsent'
@@ -103,6 +104,12 @@ function ActionCard({ message, onDecide, t }: {
 }
 
 export default function AdminAIPage() {
+  const { can } = usePlan()
+  if (!can('ai')) return <div className="p-4 md:p-8 max-w-lg"><PlanLockCard feature="ai" /></div>
+  return <AdminAIChat />
+}
+
+function AdminAIChat() {
   const tx = useTx()
   const { t } = useTranslation()
   const { ensureConsent, dialog: consentDialog } = useAIConsent()

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 
@@ -33,8 +34,10 @@ export function OrbitAIHub() {
   const router = useRouter()
   const { t } = useTranslation()
   const [input, setInput] = useState('')
+  const { can } = usePlan()
 
   function open(question?: string) {
+    if (!can('ai')) { openUpgrade('ai'); return }
     const q = question?.trim()
     router.push(q ? `/admin/ai?q=${encodeURIComponent(q)}` : '/admin/ai')
   }

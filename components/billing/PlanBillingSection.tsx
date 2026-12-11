@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { ComparePlansButton } from '@/components/plans/PlanUpgrade'
+import { supportMailto } from '@/lib/support'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -238,7 +240,22 @@ export function PlanBillingSection() {
               </div>
             )
           })}
+          {/* Custom plan: above Business, priced per company by email. */}
+          <div className="rounded-input border border-[var(--border)] bg-surface-elevated px-4 py-3">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-sm font-semibold text-primary">{t('common.plans.customName')}</span>
+              <span className="text-xs font-medium text-secondary">{t('common.plans.customPrice')}</span>
+            </div>
+            <p className="text-xs text-secondary mt-1">{t('common.plans.customDesc')}</p>
+            <a
+              href={supportMailto(`Orbit Constructions — Custom plan`)}
+              className="w-full mt-3 inline-flex items-center justify-center h-10 px-4 text-sm font-medium rounded-button border border-brand text-brand"
+            >
+              {t('common.plans.customCta')}
+            </a>
+          </div>
         </div>
+        <div className="flex justify-center"><ComparePlansButton /></div>
 
         {/* Extra people + Stripe portal (only once there's a subscription) */}
         {hasLiveSubscription && (

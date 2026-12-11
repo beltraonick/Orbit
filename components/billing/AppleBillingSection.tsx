@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { ComparePlansButton } from '@/components/plans/PlanUpgrade'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -207,6 +208,8 @@ export function AppleBillingSection() {
                 })}
               </div>
             )}
+
+            <div className="flex justify-center"><ComparePlansButton /></div>
 
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={restore} loading={busy === 'restore'} disabled={!!busy}>

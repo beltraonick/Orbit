@@ -17,6 +17,8 @@ import { getCompanyAccess, type CompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
 import { BugReporter } from '@/components/BugReporter'
 import { PageTracker } from '@/components/PageTracker'
+import { getPlanState } from '@/lib/plan-state'
+import { PlanProvider, OverPlanBanner, type PlanState } from '@/components/plans/PlanUpgrade'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -64,6 +66,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // never block the admin screens over this
   }
 
+  let planState: PlanState | null = null
+  try {
+    planState = await getPlanState(createClient(), user.company_id as string, true, access)
+  } catch {
+    // plan prompts just stay hidden
+  }
+
   return (
     // Every non-owner profile always has a company_id — owner is the
     // only role that isn't scoped to one, and it's redirected above.
@@ -79,7 +88,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {access && (
                 <AccountBanner role="admin" state={access.state} blocked={access.blocked} trialDaysLeft={access.trialDaysLeft} subscribed={access.subscribed} />
               )}
-              {children}
+              {planState ? (
+                <PlanProvider value={planState}>
+                  <OverPlanBanner />
+                  {children}
+                </PlanProvider>
+              ) : children}
             </main>
             <ImpersonationBanner />
             <BugReporter />

@@ -1,6 +1,7 @@
 'use client'
 
 import { actionFailed } from '@/lib/write-feedback'
+import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -353,6 +354,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function SettingsPage() {
+  const { can } = usePlan()
   const tx = useTx()
   const { t } = useTranslation()
   const companyId = useCompanyId()
@@ -720,7 +722,7 @@ export default function SettingsPage() {
 
       {/* QuickBooks Integration */}
       <Section title={t('admin.settings.sectionIntegrations')}>
-        <QBOIntegrationSection />
+        {can('quickbooks') ? <QBOIntegrationSection /> : <PlanLockCard feature="quickbooks" />}
       </Section>
 
       {/* Mileage Reimbursement Rate */}
