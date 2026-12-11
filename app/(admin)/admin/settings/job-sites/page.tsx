@@ -285,7 +285,11 @@ export default function JobSitesPage() {
             />
             <p className="text-xs text-secondary">
               {parseInt(radius, 10) > 0
-                ? `Employees must be within ${parseInt(radius, 10)} m (~${Math.round(parseInt(radius, 10) * 3.28)}  ft) to clock in.`
+                ? <Tr
+                    en={<>Employees must be within {parseInt(radius, 10)} m (~{Math.round(parseInt(radius, 10) * 3.28)} ft) to clock in.</>}
+                    pt={<>Os funcionários precisam estar a até {parseInt(radius, 10)} m (~{Math.round(parseInt(radius, 10) * 3.28)} pés) para bater o ponto.</>}
+                    es={<>Los empleados deben estar a menos de {parseInt(radius, 10)} m (~{Math.round(parseInt(radius, 10) * 3.28)} pies) para marcar entrada.</>}
+                  />
                 : tx("How close employees must be to clock in.")}
             </p>
           </div>

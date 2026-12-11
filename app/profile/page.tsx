@@ -22,7 +22,8 @@ export default async function ProfilePage() {
 
   const profile = await getMyProfile()
   const backHref = BACK_BY_ROLE[user.role] ?? '/login'
-  const locale = profile?.language ?? user.language
+  // The session carries the language chosen at login / saved in Profile.
+  const locale = user.language ?? profile?.language
 
   return (
     <LocaleProvider locale={locale}>
