@@ -145,6 +145,12 @@ html.cap-inset {
   --app-h: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 }
 html.cap-inset, html.cap-inset body { min-height: var(--app-h); }
+/* The strips behind the clock/Wi-Fi and under the bottom bar are drawn by the
+   iPhone in the page's root colour. Paint the root the same grey as the top
+   bar and bottom bar so they read as one piece; the page itself keeps its
+   normal background on <body>. */
+html.cap-inset { background: var(--surface); }
+html.cap-inset body { background: var(--background); }
 html.cap-inset .min-h-screen { min-height: var(--app-h); }
 html.cap-inset .h-screen { height: var(--app-h); }
 /* Company panel scrolls inside <main>, so the page itself never moves. */

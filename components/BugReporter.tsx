@@ -61,24 +61,31 @@ export function BugReporter() {
     return () => window.removeEventListener(REPORT_BUG_EVENT, h)
   }, [start])
 
-  // Shake the phone (two firm shakes within ~1.5 s).
-  // Old version compared one motion reading with the next (~16 ms apart);
-  // those differences are small even when shaking hard, so it almost never
-  // fired. Now: how much stronger than gravity the phone is being moved.
+  // Shake the phone (two firm shakes within ~1.5 s): how much stronger than
+  // gravity the phone is being moved.
   useEffect(() => {
+    if (typeof window === 'undefined' || !('ontouchstart' in window)) return
     const G = 9.81
     let peaks: number[] = []
     let lastPeak = 0
     let listening = false
+    let maxForce = 0
+    let events = 0
+    let reported = false
+    const diag = (what: string) => {
+      try { void fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/__diag/shake-' + what }), keepalive: true }) } catch { /* ignore */ }
+    }
     function onMotion(e: DeviceMotionEvent) {
       const a = e.accelerationIncludingGravity
       if (!a || a.x == null || a.y == null || a.z == null) return
+      events++
       const force = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - G)
+      if (force > maxForce) maxForce = force
       const now = Date.now()
-      if (force > 12 && now - lastPeak > 250) {
+      if (force > 8 && now - lastPeak > 250) {
         lastPeak = now
         peaks = [...peaks.filter(t => now - t < 1500), now]
-        if (peaks.length >= 2) { peaks = []; void start() }
+        if (peaks.length >= 2) { peaks = []; diag('opened-' + Math.round(maxForce)); void start() }
       }
     }
     function listen() {
@@ -86,26 +93,39 @@ export function BugReporter() {
       listening = true
       window.addEventListener('devicemotion', onMotion)
     }
-    const DM = typeof window !== 'undefined' ? (window.DeviceMotionEvent as unknown as MotionPermission | undefined) : undefined
-    // iPhone: motion needs permission. The Orbit app grants it by itself;
-    // Safari asks once. Try right away, and again on the first tap (Safari
-    // only allows asking after a tap).
+    // One line in the server log per app open, so a phone where shaking
+    // doesn't work can be diagnosed: sensor on? events arriving? how strong?
+    const t = window.setTimeout(() => {
+      if (reported) return
+      reported = true
+      diag(`status-listening:${listening}-events:${events}-max:${Math.round(maxForce)}`)
+    }, 20000)
+    const DM = window.DeviceMotionEvent as unknown as MotionPermission | undefined
+    const needsAsk = !!DM && typeof DM.requestPermission === 'function'
+    // iPhone: motion needs permission, asked once per app open. The Orbit
+    // app grants it by itself; Safari shows a prompt. Asking needs a tap.
     function ask() {
-      DM?.requestPermission?.().then(r => { if (r === 'granted') listen() }).catch(() => {})
+      DM?.requestPermission?.()
+        .then(r => { if (r === 'granted') listen(); else diag('perm-' + r) })
+        .catch(err => diag('perm-error-' + String((err as Error)?.name ?? err).slice(0, 40)))
     }
-    function askOnTap() {
-      window.removeEventListener('touchend', askOnTap)
-      if (!listening) ask()
-    }
-    if (DM && typeof DM.requestPermission === 'function') {
+    let asks = 0
+    function onTap() {
+      if (listening || asks >= 3) return
+      asks++
       ask()
-      window.addEventListener('touchend', askOnTap)
+    }
+    if (needsAsk) {
+      window.addEventListener('touchend', onTap)
+      window.addEventListener('click', onTap)
     } else {
       listen()
     }
     return () => {
+      window.clearTimeout(t)
       window.removeEventListener('devicemotion', onMotion)
-      window.removeEventListener('touchend', askOnTap)
+      window.removeEventListener('touchend', onTap)
+      window.removeEventListener('click', onTap)
     }
   }, [start])
 

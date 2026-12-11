@@ -14,6 +14,16 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 })
 
+// iPhone app: the clock/Wi-Fi strip now takes the top bar's colour (white in
+// light mode), so switch the status bar text to dark/light to stay readable.
+function syncStatusBar(theme: Theme) {
+  try {
+    const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: { setStyle?: (o: { style: string }) => Promise<void> } } } })
+      .Capacitor?.Plugins?.StatusBar
+    void sb?.setStyle?.({ style: theme === 'dark' ? 'DARK' : 'LIGHT' })?.catch?.(() => {})
+  } catch { /* not the app */ }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light')
 
@@ -22,6 +32,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const resolved: Theme = saved === 'dark' ? 'dark' : 'light'
     setTheme(resolved)
     document.documentElement.classList.toggle('dark', resolved === 'dark')
+    syncStatusBar(resolved)
   }, [])
 
   function toggleTheme() {
@@ -29,6 +40,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setTheme(next)
     localStorage.setItem('orbit-theme', next)
     document.documentElement.classList.toggle('dark', next === 'dark')
+    syncStatusBar(next)
   }
 
   return (
