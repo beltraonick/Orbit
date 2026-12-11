@@ -16,7 +16,6 @@ import { getPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/e
 import { useSalesChannel } from '@/lib/use-native-app'
 import { AppleBillingSection } from '@/components/billing/AppleBillingSection'
 
-const VERSION = '1.0.0'
 
 
 // ─── QuickBooks Integration ────────────────────────────────────────────────────
@@ -678,37 +677,6 @@ export default function SettingsPage() {
             >
               {t('admin.settings.regenerateCode')}
             </Button>
-          </div>
-        </Card>
-      </Section>
-
-      {/* Platform info */}
-      <Section title={t('admin.settings.sectionPlatform')}>
-        <Card>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-primary">Orbit Constructions</p>
-                <p className="text-xs text-secondary">{t('admin.settings.constructionTeamManagement')}</p>
-              </div>
-              <Badge variant="green">v{VERSION}</Badge>
-            </div>
-            <div className="border-t border-[var(--border)] pt-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-secondary">Supabase</span>
-                <Badge variant="green">{t('admin.settings.connected')}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-secondary">{t('admin.settings.pwaOffline')}</span>
-                <Badge variant="green">{t('admin.settings.enabled')}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-secondary">Orbit AI</span>
-                <Badge variant={orbitAiKey ? 'green' : 'amber'}>
-                  {orbitAiKey ? t('common.active') : t('admin.settings.addApiKey')}
-                </Badge>
-              </div>
-            </div>
           </div>
         </Card>
       </Section>
