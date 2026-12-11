@@ -6,7 +6,8 @@ import { LoginForm } from './LoginForm'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { getStoredLocale, storeLocale, t, type Locale } from '@/lib/i18n/login'
 import { restoreSession } from '@/app/actions/auth'
-import { getRememberToken, clearRememberToken, roleRedirectPath } from '@/lib/auth/remember'
+import { getRememberToken, clearRememberToken, roleRedirectPath, saveRememberToken } from '@/lib/auth/remember'
+import { getSavedAccounts, removeSavedAccount, type SavedAccount } from '@/lib/auth/saved-accounts'
 
 export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean }) {
   const router = useRouter()
@@ -14,6 +15,39 @@ export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean
   // Starts true so we don't flash the login form while checking for a
   // saved session to silently restore (see lib/auth/remember.ts).
   const [restoring, setRestoring] = useState(true)
+  const [saved, setSaved] = useState<SavedAccount[]>([])
+  const [showForm, setShowForm] = useState(false)
+  const [switching, setSwitching] = useState<string | null>(null)
+  const [savedError, setSavedError] = useState('')
+
+  useEffect(() => { setSaved(getSavedAccounts()) }, [])
+
+  async function continueAs(a: SavedAccount) {
+    setSwitching(a.email)
+    setSavedError('')
+    try {
+      const result = await restoreSession(a.token)
+      if (result.error) {
+        removeSavedAccount(a.email)
+        setSaved(getSavedAccounts())
+        setSavedError(t(locale, 'savedExpired'))
+        setSwitching(null)
+        setShowForm(true)
+        return
+      }
+      saveRememberToken(a.token)
+      router.push(roleRedirectPath(result.role, result.status))
+    } catch {
+      setSwitching(null)
+    }
+  }
+
+  function forget(email: string) {
+    removeSavedAccount(email)
+    const left = getSavedAccounts()
+    setSaved(left)
+    if (left.length === 0) setShowForm(true)
+  }
 
   useEffect(() => {
     setLocale(getStoredLocale())
@@ -62,10 +96,51 @@ export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean
           <p className="text-sm text-secondary mt-1">{t(locale, 'tagline')}</p>
         </div>
 
-        {/* Card */}
+        {/* Accounts saved on this device (one tap to get back in) */}
+        {saved.length > 0 && !showForm && (
+          <div className="bg-surface rounded-card border border-[var(--border)] p-4 mb-4">
+            <p className="text-xs font-semibold text-tertiary uppercase tracking-wide mb-2">{t(locale, 'savedTitle')}</p>
+            <div className="divide-y divide-[var(--border)]">
+              {saved.map(a => (
+                <div key={a.email} className="flex items-center gap-3 py-2.5">
+                  <div className="w-10 h-10 rounded-full bg-brand/10 text-brand font-semibold text-sm flex items-center justify-center flex-shrink-0">
+                    {(a.name || a.email).split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-primary truncate">{a.name || a.email}</p>
+                    <p className="text-xs text-tertiary truncate">{a.email}</p>
+                  </div>
+                  <button
+                    onClick={() => continueAs(a)}
+                    disabled={!!switching}
+                    className="text-xs px-3 py-1.5 rounded-button bg-brand text-white font-medium disabled:opacity-60"
+                  >
+                    {switching === a.email ? '…' : t(locale, 'savedContinue')}
+                  </button>
+                  <button
+                    onClick={() => forget(a.email)}
+                    aria-label={t(locale, 'savedRemove')}
+                    title={t(locale, 'savedRemove')}
+                    className="p-1.5 text-tertiary hover:text-danger"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setShowForm(true)} className="w-full mt-2 text-sm text-brand font-medium py-2">
+              {t(locale, 'savedOther')}
+            </button>
+          </div>
+        )}
+
+        {savedError && <p className="text-xs text-danger text-center mb-3">{savedError}</p>}
+
+        {(saved.length === 0 || showForm) && (
         <div className="bg-surface rounded-card border border-[var(--border)] p-6">
           <LoginForm locale={locale} showOwnerRole={showOwnerRole} />
         </div>
+        )}
 
 
       </div>

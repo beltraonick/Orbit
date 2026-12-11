@@ -40,7 +40,7 @@ export async function login(
   email: string,
   password: string,
   locale?: Language
-): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string; needs_consent?: boolean }> {
+): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string; needs_consent?: boolean; name?: string }> {
 
   if (!email?.trim() || !password) {
     return { error: 'Email and password are required.' }
@@ -130,7 +130,7 @@ export async function login(
   const token = createToken(sessionUser)
 
   const needsConsent = !(await hasAcceptedCurrentTerms(user.id))
-  return { role: user.role, status: user.status, token, needs_consent: needsConsent }
+  return { role: user.role, status: user.status, token, needs_consent: needsConsent, name: user.full_name }
 }
 
 // Re-issues the session cookie from a token the client saved as a backup

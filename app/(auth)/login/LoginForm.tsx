@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { saveAccount } from '@/lib/auth/saved-accounts'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { login } from '@/app/actions/auth'
@@ -94,7 +95,10 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
         return
       }
 
-      if (result.token) saveRememberToken(result.token)
+      if (result.token) {
+        saveRememberToken(result.token)
+        saveAccount({ email: email.trim().toLowerCase(), name: result.name ?? email, role: result.role ?? '', token: result.token })
+      }
       const destination = roleRedirectPath(result.role, result.status)
       if (result.needs_consent) {
         router.push(`/consent?next=${encodeURIComponent(destination)}`)
