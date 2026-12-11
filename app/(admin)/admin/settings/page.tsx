@@ -17,6 +17,7 @@ import { DEFAULT_CLOCK_WINDOW, COMMON_TIMEZONES } from '@/lib/clock-window'
 import { getPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
 import { useSalesChannel } from '@/lib/use-native-app'
 import { AppleBillingSection } from '@/components/billing/AppleBillingSection'
+import { LanguagePicker } from '@/components/LanguagePicker'
 
 
 
@@ -641,6 +642,10 @@ export default function SettingsPage() {
         <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t('admin.settings.title')}</h1>
         <p className="text-sm text-secondary mt-1">{t('admin.settings.subtitle')}</p>
       </div>
+
+      <Section title={tx('Language')}>
+        <LanguagePicker />
+      </Section>
 
       {/* Plan & Billing — website: Stripe. iOS builds with IAP: Apple In-App
           Purchase. iOS 1.0 (no IAP): not shown at all (App Store 3.1.1). */}

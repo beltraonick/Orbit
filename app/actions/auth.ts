@@ -110,8 +110,11 @@ export async function login(
   if (locale && locale !== user.language) {
     user.language = locale
     try {
-      const supabase = createClient()
-      await supabase.from('profiles').update({ language: locale }).eq('id', user.id)
+      // No session exists yet at this point, so the normal client runs as
+      // anon and RLS silently dropped this write — the pick only lasted one
+      // session. The password was just verified for this exact id, and only
+      // the language column is touched.
+      await createServiceRoleClient().from('profiles').update({ language: locale }).eq('id', user.id)
     } catch {
       // best-effort — the session below still reflects the chosen locale
     }
@@ -137,16 +140,34 @@ export async function login(
 // (see login() above). Used when the cookie itself is missing — typically
 // because iOS cleared it for a home-screen-installed app — but the client
 // still has a valid saved copy.
-export async function restoreSession(token: string): Promise<{ error?: string; role?: UserRole; status?: UserStatus }> {
+export async function restoreSession(token: string, locale?: Language): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string }> {
   const user: SessionUser | null = verifyToken(token)
   if (!user) return { error: 'Session expired.' }
   // The saved copy is as old as the login: refuse it if the account was
   // removed since (see lib/auth/revocation.ts).
   if (await isSessionRevoked(user)) return { error: 'Session expired.' }
 
-  setSessionCookie(user)
+  // The saved copy also carries the language from that old login. Use the
+  // flag picked on the login screen ("Continue" on a saved account), else
+  // the language saved on the account now (changed later in Settings/Profile).
+  let language = user.language
+  try {
+    const admin = createServiceRoleClient()
+    if (locale && (locale === 'en' || locale === 'pt' || locale === 'es')) {
+      language = locale
+      if (locale !== user.language) await admin.from('profiles').update({ language: locale }).eq('id', user.id)
+    } else {
+      const { data } = await admin.from('profiles').select('language').eq('id', user.id).maybeSingle()
+      if (data?.language) language = data.language as Language
+    }
+  } catch {
+    // best-effort — keep the language from the saved copy
+  }
+  const fresh: SessionUser = { ...user, language }
+
+  setSessionCookie(fresh)
   await recordAccess(user.id, user.company_id)
-  return { role: user.role, status: user.status }
+  return { role: user.role, status: user.status, token: language !== user.language ? createToken(fresh) : undefined }
 }
 
 export async function register(data: {

@@ -559,6 +559,9 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
               </div>
             </div>
           ))}
+        </div>
+        {/* Always visible under the list, never cut off at the bottom */}
+        <div className="px-4 pt-3 pb-4 space-y-2 border-t border-[var(--border)]">
           <a
             href="mailto:we@novarks.com?subject=Orbit%20Constructions%20%E2%80%94%20help"
             className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium text-secondary bg-surface-elevated hover:text-primary transition-colors"

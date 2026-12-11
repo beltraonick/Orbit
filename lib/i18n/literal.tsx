@@ -289,6 +289,8 @@ const M: Record<string, Tr> = {
   "e.g. make-up shift from last week": { en: "e.g. make-up shift from last week", pt: "ex.: reposição de turno da semana passada", es: "ej.: turno de reposición de la semana pasada" },
   "e.g. Home Depot": { en: "e.g. Home Depot", pt: "ex.: Home Depot", es: "ej.: Home Depot" },
   "e.g. Rooms completed / production work — Hampton Inn Beckley": { en: "e.g. Rooms completed / production work — Hampton Inn Beckley", pt: "ex.: Quartos concluídos / produção — Hampton Inn Beckley", es: "ej.: Cuartos terminados / producción — Hampton Inn Beckley" },
+  "Language": { en: "Language", pt: "Idioma", es: "Idioma" },
+  "Your language for the whole app. Saved on your account.": { en: "Your language for the whole app. Saved on your account.", pt: "O idioma do app inteiro. Fica salvo na sua conta.", es: "El idioma de toda la app. Se guarda en tu cuenta." },
   "Toggle conversations": { en: "Toggle conversations", pt: "Mostrar conversas", es: "Mostrar conversaciones" },
   "até": { en: "to", pt: "até", es: "hasta" },
   "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.": { en: "Disconnect QuickBooks? Entries already synced stay in QBO.", pt: "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.", es: "¿Desconectar QuickBooks? Los registros ya sincronizados quedan en QBO." },

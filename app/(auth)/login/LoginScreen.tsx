@@ -7,7 +7,7 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 import { getStoredLocale, storeLocale, t, type Locale } from '@/lib/i18n/login'
 import { restoreSession } from '@/app/actions/auth'
 import { getRememberToken, clearRememberToken, roleRedirectPath, saveRememberToken } from '@/lib/auth/remember'
-import { getSavedAccounts, removeSavedAccount, type SavedAccount } from '@/lib/auth/saved-accounts'
+import { getSavedAccounts, removeSavedAccount, saveAccount, type SavedAccount } from '@/lib/auth/saved-accounts'
 
 export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean }) {
   const router = useRouter()
@@ -26,7 +26,8 @@ export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean
     setSwitching(a.email)
     setSavedError('')
     try {
-      const result = await restoreSession(a.token)
+      // The flag picked on this screen wins over the language of that old login.
+      const result = await restoreSession(a.token, locale)
       if (result.error) {
         removeSavedAccount(a.email)
         setSaved(getSavedAccounts())
@@ -35,7 +36,9 @@ export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean
         setShowForm(true)
         return
       }
-      saveRememberToken(a.token)
+      const token = result.token ?? a.token
+      if (result.token) saveAccount({ email: a.email, name: a.name, role: a.role, token })
+      saveRememberToken(token)
       router.push(roleRedirectPath(result.role, result.status))
     } catch {
       setSwitching(null)
@@ -64,6 +67,7 @@ export function LoginScreen({ showOwnerRole = false }: { showOwnerRole?: boolean
           setRestoring(false)
           return
         }
+        if (result.token) saveRememberToken(result.token)
         router.push(roleRedirectPath(result.role, result.status))
       })
       .catch(() => setRestoring(false))

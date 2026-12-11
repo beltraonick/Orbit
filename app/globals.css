@@ -114,6 +114,18 @@ html { overflow-x: clip; }
    moved them vertically. None of these strips has a fixed height. */
 .overflow-x-auto { overflow-y: hidden; overscroll-behavior-x: contain; }
 
+/* iPhone draws date/time fields at their own fixed width, ignoring w-full, so
+   they stuck out of their cards. Make them obey the layout (the picker still
+   opens normally) and line the value up on the left like the other fields. */
+input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+input::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.4em; }
+
 /* Safe-area insets (notch / home indicator) — always use var(--sat)/var(--sab),
    never env() directly. The iOS app (Capacitor, contentInset: 'always') already
    pushes the page below the status bar and above the home indicator natively,

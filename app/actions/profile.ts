@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth/session'
-import { setSessionCookie, clearSessionCookie, getImpersonatorToken } from '@/lib/auth/session'
+import { setSessionCookie, clearSessionCookie, getImpersonatorToken, createToken } from '@/lib/auth/session'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { hashPassword, verifyPassword } from '@/lib/auth/crypto'
 import { toSessionUser } from '@/lib/auth/store'
@@ -65,6 +65,22 @@ export async function updateProfile(data: {
   setSessionCookie(toSessionUser(authUser))
 
   return {}
+}
+
+// Language picker in Settings (and anywhere else): saves it on the account
+// and refreshes the session so every screen switches right away.
+export async function setMyLanguage(language: Language): Promise<{ error?: string; token?: string }> {
+  const user = getCurrentUser()
+  if (!user) return { error: 'Not authorized.' }
+  if (language !== 'en' && language !== 'pt' && language !== 'es') return { error: 'Invalid language.' }
+  try {
+    await createServiceRoleClient().from('profiles').update({ language }).eq('id', user.id)
+  } catch {
+    return { error: 'Could not save changes.' }
+  }
+  const fresh = { ...user, language }
+  setSessionCookie(fresh)
+  return { token: createToken(fresh) }
 }
 
 // "Delete my account" (required by the App Store for apps that let people

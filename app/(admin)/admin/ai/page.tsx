@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -111,6 +112,7 @@ export default function AdminAIPage() {
 
 function AdminAIChat() {
   const tx = useTx()
+  const router = useRouter()
   const { t } = useTranslation()
   const { ensureConsent, dialog: consentDialog } = useAIConsent()
   const [conversations, setConversations] = useState<Conversation[]>([])
@@ -253,8 +255,19 @@ function AdminAIChat() {
 
   const SUGGESTIONS = SUGGESTIONS_KEY.map(key => t(key))
 
+  // Back to the screen the AI was opened from.
+  function goBack() {
+    if (typeof window !== 'undefined' && window.history.length > 1) router.back()
+    else router.push('/admin/dashboard')
+  }
+
   return (
-    <div className="h-[calc(var(--app-h)-56px)] md:h-screen flex overflow-hidden">
+    // Mobile: full screen (covers the app header and bottom bar) with its own
+    // back button. Desktop keeps the sidebar layout.
+    <div
+      className="fixed inset-x-0 top-0 z-[55] h-[var(--app-h)] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
+      style={{ paddingTop: 'var(--sat)', paddingBottom: 'var(--sab)' }}
+    >
       {consentDialog}
       {/* Mobile backdrop */}
       {sidebarOpen && (
@@ -310,6 +323,15 @@ function AdminAIChat() {
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border)] flex-shrink-0">
+          <button
+            onClick={goBack}
+            className="md:hidden p-1.5 -ml-1.5 rounded-button text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
+            aria-label={tx("Back")}
+          >
+            <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+              <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </button>
           <button
             onClick={() => setSidebarOpen(o => !o)}
             className="md:hidden p-1.5 -ml-1.5 rounded-button text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
@@ -370,7 +392,7 @@ function AdminAIChat() {
                           : 'bg-surface-elevated text-primary border border-[var(--border)]',
                       ].join(' ')}
                     >
-                      {m.content}
+                      {m.role === 'assistant' ? <RichText text={m.content} /> : m.content}
                     </div>
                   )}
                 </div>
@@ -412,5 +434,19 @@ function AdminAIChat() {
         </div>
       </div>
     </div>
+  )
+}
+
+// The AI writes **bold** / *italic*; show it formatted instead of the stars.
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g)
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.startsWith('**') && p.endsWith('**') && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong>
+        : p.startsWith('*') && p.endsWith('*') && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em>
+        : p
+      )}
+    </>
   )
 }
