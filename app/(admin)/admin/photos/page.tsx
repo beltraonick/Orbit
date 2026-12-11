@@ -17,7 +17,7 @@ const BUCKET = 'project-photos'
 interface PhotoRecord {
   id: string
   project_id: string | null
-  employee_id: string | null
+  uploaded_by: string | null
   storage_path: string
   caption: string | null
   created_at: string
@@ -47,7 +47,9 @@ export default function PhotosPage() {
       supabase.from('projects').select('id, name').eq('company_id', companyId).order('name'),
       supabase
         .from('project_photos')
-        .select('id, project_id, employee_id, storage_path, caption, created_at, project:project_id(name), profile:employee_id(full_name)')
+        // The table stores the uploader in uploaded_by (there is no employee_id
+        // column), so asking for employee_id made this list always come back empty.
+        .select('id, project_id, uploaded_by, storage_path, caption, created_at, project:project_id(name), profile:uploaded_by(full_name)')
         .eq('company_id', companyId)
         .order('created_at', { ascending: false })
         .limit(100),

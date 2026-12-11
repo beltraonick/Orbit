@@ -43,4 +43,8 @@ CREATE TABLE IF NOT EXISTS page_views (
 CREATE INDEX IF NOT EXISTS page_views_created_idx ON page_views (created_at DESC);
 ALTER TABLE page_views ENABLE ROW LEVEL SECURITY;
 
+-- Only the server (service_role) uses these tables.
+GRANT ALL ON bug_reports TO service_role;
+GRANT ALL ON page_views TO service_role;
+
 NOTIFY pgrst, 'reload schema';
