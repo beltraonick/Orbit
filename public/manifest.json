@@ -1,14 +1,17 @@
 {
-  "name": "OrbitOps",
-  "short_name": "OrbitOps",
-  "description": "OrbitOps — Plataforma de gestão de equipes",
+  "name": "Orbit Constructions",
+  "short_name": "Orbit",
+  "description": "Orbit Constructions — Construction team management",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#111111",
   "theme_color": "#111111",
   "orientation": "portrait-primary",
-  "categories": ["productivity", "business"],
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",

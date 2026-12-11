@@ -1,5 +1,6 @@
 import { getCurrentUser, getImpersonatorToken } from '@/lib/auth/session'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
+import { notifyOwners } from '@/lib/push'
 
 // "Report a problem": saves what the user wrote + a screenshot, and emails the
 // team when RESEND_API_KEY and BUG_REPORT_TO are set in Vercel.
@@ -39,6 +40,13 @@ export async function POST(req: Request) {
     console.error('[bug-report] insert failed', error.message)
     return Response.json({ error: 'Could not send. Please try again.' }, { status: 500 })
   }
+
+  // Notification on the platform owners' phones.
+  await notifyOwners({
+    title: 'New problem reported',
+    body: `${user.full_name}: ${message.slice(0, 120)}`,
+    url: '/owner/bugs',
+  }).catch(() => {})
 
   const to = process.env.BUG_REPORT_TO
   if (process.env.RESEND_API_KEY && to) {

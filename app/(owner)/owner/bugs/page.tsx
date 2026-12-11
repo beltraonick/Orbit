@@ -5,6 +5,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { setBugReportStatus } from '@/app/actions/ownerBugReports'
+import { EnablePushCard } from '@/components/owner/EnablePushCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +40,7 @@ export default async function OwnerBugsPage() {
       <Link href="/owner/dashboard" className="text-xs text-secondary hover:text-primary">{l.back}</Link>
       <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight mt-2">{l.title}</h1>
       <p className="text-sm text-secondary mt-1 mb-6">{l.sub}</p>
+      <EnablePushCard locale={user.language} />
       {error ? (
         <Card><p className="text-sm text-amber">{l.missing}</p></Card>
       ) : reports.length === 0 ? (
