@@ -45,6 +45,7 @@ export function MessageActions({ text }: { text: string }) {
   const [speaking, setSpeaking] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [copied, setCopied] = useState(false)
+  const [played, setPlayed] = useState(false)
   const stopped = useRef(false)
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
@@ -73,6 +74,7 @@ export function MessageActions({ text }: { text: string }) {
       synth.speak(u)
     }
     setSpeaking(true)
+    setPlayed(true)
     next()
   }
 
@@ -114,33 +116,37 @@ export function MessageActions({ text }: { text: string }) {
     }
   }
 
-  const btn = 'p-1.5 rounded-button text-tertiary hover:text-primary hover:bg-surface-elevated transition-colors'
+  const btn = 'w-8 h-8 inline-flex items-center justify-center rounded-full text-tertiary hover:text-primary hover:bg-surface-elevated active:scale-95 transition'
+  const icon = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
-    <div className="flex items-center gap-0.5 mt-1 ml-1">
+    <div className="flex items-center gap-0.5 mt-1.5 ml-0.5">
+      {/* 1. Copy */}
+      <button type="button" onClick={copy} className={btn} aria-label={tx('Copy')} title={tx('Copy')}>
+        {copied ? (
+          <svg {...icon} className="text-green"><path d="M20 6 9 17l-5-5" /></svg>
+        ) : (
+          <svg {...icon}><rect x="9" y="9" width="12" height="12" rx="2.5" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" /></svg>
+        )}
+      </button>
+      {/* 2. Share */}
+      <button type="button" onClick={share} className={btn} aria-label={tx('Share')} title={tx('Share')}>
+        <svg {...icon}><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></svg>
+      </button>
+      {/* 3. Listen — the speed only shows once it's playing / has played */}
       {canSpeak && (
         <button type="button" onClick={() => (speaking ? stop() : speak())} className={btn} aria-label={speaking ? tx('Stop') : tx('Listen')} title={speaking ? tx('Stop') : tx('Listen')}>
           {speaking ? (
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]"><rect x="5" y="5" width="10" height="10" rx="2" /></svg>
+            <svg {...icon}><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" /></svg>
           ) : (
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" /></svg>
+            <svg {...icon}><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
           )}
         </button>
       )}
-      {canSpeak && (
-        <button type="button" onClick={changeSpeed} className="px-1.5 py-1 rounded-button text-[11px] font-semibold text-tertiary hover:text-primary hover:bg-surface-elevated transition-colors tabular-nums" aria-label={tx('Speed')} title={tx('Speed')}>
+      {canSpeak && (speaking || played) && (
+        <button type="button" onClick={changeSpeed} className="h-7 px-2 rounded-full text-[11px] font-semibold text-secondary bg-surface-elevated border border-[var(--border)] hover:text-primary active:scale-95 transition tabular-nums" aria-label={tx('Speed')} title={tx('Speed')}>
           {speed === 1 ? '1.0' : speed}x
         </button>
       )}
-      <button type="button" onClick={copy} className={btn} aria-label={tx('Copy')} title={tx('Copy')}>
-        {copied ? (
-          <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px] text-green"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-        ) : (
-          <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" /><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" /></svg>
-        )}
-      </button>
-      <button type="button" onClick={share} className={btn} aria-label={tx('Share')} title={tx('Share')}>
-        <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]"><path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" /></svg>
-      </button>
     </div>
   )
 }

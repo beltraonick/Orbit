@@ -341,3 +341,35 @@ input:-webkit-autofill:focus {
      sit the capsule just above the home bar instead. */
   html.cap-inset .glass-nav { bottom: calc(20px - env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* Person's name in the greeting: soft gradient from the text colour into the
+   brand red. */
+.name-gradient {
+  background-image: linear-gradient(95deg, #111113 0%, #3a3a3e 45%, #c1121f 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html.dark .name-gradient {
+  background-image: linear-gradient(95deg, #ffffff 0%, #f2e6e6 45%, #ff8f8f 115%);
+}
+
+/* Glass top bar (phones). */
+@media (max-width: 767px) {
+  .glass-bar {
+    background: rgba(255, 255, 255, 0.78) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border-bottom-color: rgba(0, 0, 0, 0.06) !important;
+  }
+  html.dark .glass-bar {
+    background: rgba(28, 28, 30, 0.72) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+  }
+}
+
+/* Bottom bar hidden while scrolling down (see lib/use-hide-on-scroll). */
+@media (max-width: 767px) {
+  .nav-hidden { transform: translateY(calc(100% + 40px)); }
+}

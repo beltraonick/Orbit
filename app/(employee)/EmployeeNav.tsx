@@ -5,10 +5,12 @@ import { usePathname } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { usePermissions } from '@/lib/permissions-context'
 import { hasPermission } from '@/lib/permissions'
+import { useHideOnScroll } from '@/lib/use-hide-on-scroll'
 
 export function EmployeeNav() {
   const pathname = usePathname()
   const { t } = useTranslation()
+  const barHidden = useHideOnScroll()
   const permissions = usePermissions()
   // "Supervisor view" (supervisor) is what gives access to projects/tasks,
   // so it shows the Projects tab too — it does NOT change clock-in rules.
@@ -108,7 +110,7 @@ export function EmployeeNav() {
   ]
 
   return (
-    <nav className="glass-nav fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] flex">
+    <nav className={['glass-nav fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] flex transition-transform duration-300 ease-out', barHidden ? 'nav-hidden' : ''].join(' ')}>
       {NAV.map(item => {
         const active = pathname === item.href || pathname.startsWith(item.href + '/')
         return (

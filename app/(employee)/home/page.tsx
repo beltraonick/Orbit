@@ -7,6 +7,7 @@ import { LogoutForm } from '@/components/LogoutForm'
 import { ClockButtons } from './ClockButtons'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { Greeting } from '@/components/Greeting'
 import { t } from '@/lib/i18n/translate'
 import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
 import {
@@ -34,11 +35,6 @@ export default async function EmployeeHomePage() {
 
   const locale = user.language
   const today = new Date()
-  const greeting = today.getHours() < 12
-    ? t(locale, 'employee.home.goodMorning')
-    : today.getHours() < 18
-    ? t(locale, 'employee.home.goodAfternoon')
-    : t(locale, 'employee.home.goodEvening')
 
   let profileId: string | null = null
   let openEntryId: string | null = null
@@ -379,13 +375,7 @@ export default async function EmployeeHomePage() {
         <Link href="/profile" aria-label={locale === 'pt' ? 'Perfil e configurações' : locale === 'es' ? 'Perfil y configuración' : 'Profile & Settings'}>
           <Avatar name={user.full_name} size="xl" />
         </Link>
-        <div className="flex-1">
-          <p className="text-sm text-secondary">{greeting},</p>
-          <h1 className="text-2xl font-bold text-primary tracking-tight">{user.full_name}</h1>
-          <p className="text-sm text-secondary">
-            {today.toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
-          </p>
-        </div>
+        <Greeting name={user.full_name} variant="hero" />
         <div className="flex items-center gap-1">
           <ThemeToggle layout="icon" />
           <LogoutForm>

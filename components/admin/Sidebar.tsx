@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { helloName } from '@/lib/i18n/greeting'
+import { Greeting } from '@/components/Greeting'
+import { useHideOnScroll } from '@/lib/use-hide-on-scroll'
 import { T, useTx } from '@/lib/i18n/literal'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
@@ -249,10 +250,11 @@ export interface SidebarAlerts {
 export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts }) {
   const tx = useTx()
   const pathname = usePathname()
-  const { t, locale } = useTranslation()
+  const { t } = useTranslation()
   const NAV = useNav()
 
   const [moreOpen, setMoreOpen] = useState(false)
+  const barHidden = useHideOnScroll()
 
   // Close sheet on navigation
   useEffect(() => {
@@ -404,17 +406,14 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </aside>
 
       {/* ── Mobile Top Bar (< md) ── */}
-      <header className="bleed-top md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
-        <div className="flex items-center justify-between px-4 h-14">
-        <div className="flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <span className="text-base font-semibold text-primary truncate">{helloName(locale, user.full_name)}</span>
-        </div>
-        <div className="flex items-center gap-1">
+      <header className="bleed-top glass-bar md:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
+        <div className="flex items-center justify-between gap-3 pl-5 pr-3 h-14">
+        <Link href="/profile" aria-label={tx("Profile & Settings")} className="flex items-center gap-3 min-w-0">
+          <Avatar name={user.full_name} size="md" />
+          <Greeting name={user.full_name} />
+        </Link>
+        <div className="flex items-center gap-1 flex-shrink-0">
           <ThemeToggle />
-          <Link href="/profile" aria-label={tx("Profile & Settings")}>
-            <Avatar name={user.full_name} size="sm" />
-          </Link>
           <LogoutForm>
             <button
               type="submit"
@@ -431,7 +430,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </header>
 
       {/* ── Mobile Bottom Nav (< md) — 3 primary tabs + More ── */}
-      <nav className="glass-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)]">
+      <nav className={['glass-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] transition-transform duration-300 ease-out', barHidden && !moreOpen ? 'nav-hidden' : ''].join(' ')}>
         <div className="flex">
           {MOBILE_PRIMARY.map(item => {
             const active = pathname === item.href || pathname.startsWith(item.href + '/')

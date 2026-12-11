@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation'
-import { helloName } from '@/lib/i18n/greeting'
+import { Greeting } from '@/components/Greeting'
+import { Avatar } from '@/components/ui/Avatar'
 import Link from 'next/link'
 import { getCurrentUser } from '@/lib/auth/session'
 import { LogoutForm } from '@/components/LogoutForm'
 import { LocaleProvider } from '@/lib/i18n/LocaleContext'
-import { t } from '@/lib/i18n/translate'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SupabaseAuthBridge } from '@/components/SupabaseAuthBridge'
 import { BugReporter } from '@/components/BugReporter'
@@ -25,17 +25,15 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
     <SupabaseAuthBridge />
     <div className="min-h-screen bg-background">
       <header
-        className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
+        className="bleed-top glass-bar fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
         style={{ paddingTop: 'var(--sat)' }}
       >
         {/* Notch padding goes above the 56px row, not inside it (see /profile). */}
-        <div className="flex items-center justify-between px-4 md:px-8 h-14">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <p className="text-sm font-semibold text-primary leading-tight">{helloName(user.language, user.full_name)}</p>
-            <p className="text-[10px] text-tertiary leading-tight">{t(user.language, 'owner.platformOwner')}</p>
-          </div>
-        </div>
+        <div className="flex items-center justify-between gap-3 pl-5 pr-3 md:px-8 h-14">
+        <Link href="/profile" className="flex items-center gap-3 min-w-0">
+          <Avatar name={user.full_name} size="md" />
+          <Greeting name={user.full_name} />
+        </Link>
         <div className="flex items-center gap-2">
           <Link href="/profile" className="text-xs text-secondary hidden sm:inline hover:text-primary transition-colors">{user.full_name}</Link>
           <ThemeToggle />

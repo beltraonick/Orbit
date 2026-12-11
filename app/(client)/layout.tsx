@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { helloName } from '@/lib/i18n/greeting'
+import { Greeting } from '@/components/Greeting'
+import { Avatar } from '@/components/ui/Avatar'
 import Link from 'next/link'
 import { getCurrentUser, getImpersonatorToken } from '@/lib/auth/session'
 import { touchAccess } from '@/lib/auth/access'
@@ -33,14 +34,12 @@ export default async function ClientLayout({ children }: { children: React.React
     <SupabaseAuthBridge />
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <header className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
-        <div className="flex items-center justify-between px-4 h-14">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <p className="text-sm font-semibold text-primary leading-tight">{helloName(user.language, user.full_name)}</p>
-            <p className="text-[10px] text-tertiary leading-tight">{t(user.language, 'client.portalLabel')}</p>
-          </div>
-        </div>
+      <header className="bleed-top glass-bar fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]" style={{ paddingTop: 'var(--sat)' }}>
+        <div className="flex items-center justify-between gap-3 pl-5 pr-3 h-14">
+        <Link href="/profile" className="flex items-center gap-3 min-w-0">
+          <Avatar name={user.full_name} size="md" />
+          <Greeting name={user.full_name} />
+        </Link>
         <div className="flex items-center gap-2">
           <Link href="/profile" className="text-right hidden sm:block hover:opacity-80 transition-opacity">
             <p className="text-xs font-medium text-primary leading-tight">{user.full_name}</p>
