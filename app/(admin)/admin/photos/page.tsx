@@ -201,7 +201,7 @@ export default function PhotosPage() {
                 <div className="relative aspect-square rounded-card overflow-hidden bg-surface-elevated">
                   {photo.url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={photo.url}
                       alt={photo.caption ?? t('admin.photos.photoAlt')}
                       className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-200"

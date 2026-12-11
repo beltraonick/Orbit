@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { SharePdfButton } from '@/components/SharePdfButton'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -15,7 +16,7 @@ export default function PrintButton({ projectName }: { projectName: string }) {
       data-pdf-ignore
       className="fixed right-4 md:right-6 z-[100] flex flex-wrap justify-end items-center gap-2 bottom-[calc(84px+var(--sab))] md:bottom-6 print:hidden"
     >
-      <a
+      <Link
         href="/admin/reports/task-report"
         style={{
           padding: '10px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600,
@@ -24,7 +25,7 @@ export default function PrintButton({ projectName }: { projectName: string }) {
         }}
       >
         ← Voltar
-      </a>
+      </Link>
       <button
         type="button"
         onClick={() => window.print()}

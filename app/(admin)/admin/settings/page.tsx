@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { actionFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
@@ -333,6 +334,8 @@ function QBOIntegrationSection() {
               es="Conecta tu cuenta de QuickBooks Online para sincronizar las horas de trabajo automáticamente después de cada entrada. Solo se envían datos de tiempo — no se comparte información financiera."
             />
           </p>
+          {/* Full page navigation on purpose: this starts the QuickBooks sign-in. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/api/qbo/connect">
             <Button className="w-full" variant="primary">
               <T s={"Conectar QuickBooks Online"} />
@@ -903,7 +906,7 @@ export default function SettingsPage() {
             </div>
           </form>
           <div className="mt-4 pt-4 border-t border-[var(--border)]">
-            <a
+            <Link
               href="/admin/settings/job-sites"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
             >
@@ -911,7 +914,7 @@ export default function SettingsPage() {
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                 <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
               </svg>
-            </a>
+            </Link>
             <p className="text-xs text-secondary mt-1"><T s={"Add named locations with a GPS coordinate and radius."} /></p>
           </div>
         </Card>
@@ -981,9 +984,9 @@ export default function SettingsPage() {
                   ))}
                   {paySystemConflicts.length > 8 && <li>+ {paySystemConflicts.length - 8} <Tr en="more" pt="a mais" es="más" /></li>}
                 </ul>
-                <a href="/admin/employees" className="text-xs font-medium text-brand hover:underline mt-1.5 inline-block">
+                <Link href="/admin/employees" className="text-xs font-medium text-brand hover:underline mt-1.5 inline-block">
                   <T s={"Review in Employees →"} />
-                </a>
+                </Link>
               </div>
             )}
           </div>

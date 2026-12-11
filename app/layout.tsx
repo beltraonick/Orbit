@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/lib/theme-context'
 import { SplashScreen } from '@/components/SplashScreen'
 import { AppUpdater } from '@/components/AppUpdater'
+import { NavProgress } from '@/components/NavProgress'
 
 export const metadata: Metadata = {
   title: 'Orbit Constructions',
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <SplashScreen />
         <AppUpdater />
+        <NavProgress />
         <ThemeProvider>
           {children}
         </ThemeProvider>

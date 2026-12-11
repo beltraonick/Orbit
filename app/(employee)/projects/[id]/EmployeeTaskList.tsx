@@ -344,7 +344,7 @@ export function EmployeeTaskList({ initialTasks, locale }: Props) {
                         className="aspect-square rounded-[10px] overflow-hidden bg-surface-elevated active:opacity-70"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={url} alt="" className="w-full h-full object-cover" />
                       </button>
                     ))}
                   </div>

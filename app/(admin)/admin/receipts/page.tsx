@@ -174,7 +174,7 @@ export default function AdminReceiptsPage() {
                     className="shrink-0 w-14 h-16 rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={exp.receipt.file_url} alt="Receipt" className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={exp.receipt.file_url} alt="Receipt" className="w-full h-full object-cover" />
                   </button>
                 )}
 

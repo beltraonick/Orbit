@@ -709,7 +709,7 @@ export function TaskList({
                                     className="w-full h-full rounded-lg overflow-hidden block"
                                   >
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={taskPhotoUrl(photo.storage_path)} alt="Before" className="w-full h-full object-cover" />
+                                    <img loading="lazy" decoding="async" src={taskPhotoUrl(photo.storage_path)} alt="Before" className="w-full h-full object-cover" />
                                   </button>
                                   {canDeletePhoto(photo) && (
                                     <button
@@ -817,7 +817,7 @@ export function TaskList({
                                     className="w-full h-full rounded-lg overflow-hidden block"
                                   >
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={taskPhotoUrl(photo.storage_path)} alt="After" className="w-full h-full object-cover" />
+                                    <img loading="lazy" decoding="async" src={taskPhotoUrl(photo.storage_path)} alt="After" className="w-full h-full object-cover" />
                                   </button>
                                   {canDeletePhoto(photo) && (
                                     <button

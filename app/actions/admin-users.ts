@@ -28,6 +28,12 @@ export async function createProfileWithPassword(data: {
   if (!user || user.role !== 'admin') {
     return { error: 'Not authorized.' }
   }
+  // A company admin may only create admins, employees and clients — never
+  // a platform-owner login (the database refuses it too; this is the app's
+  // own check, so a crafted request can't even try).
+  if (data.role !== 'admin' && data.role !== 'employee' && data.role !== 'client') {
+    return { error: 'Not authorized.' }
+  }
 
   const supabase = createClient()
 

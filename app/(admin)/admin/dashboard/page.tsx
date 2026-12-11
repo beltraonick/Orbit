@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
@@ -124,12 +125,12 @@ export default async function AdminDashboardPage() {
               {t(locale, 'admin.dashboard.pendingApprovalsBody').replace('{n}', String(stats.pendingRequestsCount))}
             </p>
           </div>
-          <a
+          <Link
             href="/admin/members"
             className="flex-shrink-0 text-xs font-semibold text-brand hover:text-brand-hover transition-colors whitespace-nowrap mt-0.5"
           >
             {t(locale, 'admin.dashboard.reviewRequests')}
-          </a>
+          </Link>
         </div>
       )}
 
@@ -154,12 +155,12 @@ export default async function AdminDashboardPage() {
               {attendance.missing.map(p => p.full_name).join(', ')}
             </p>
           </div>
-          <a
+          <Link
             href="/admin/team-clock"
             className="flex-shrink-0 text-xs font-semibold text-brand hover:text-brand-hover transition-colors whitespace-nowrap mt-0.5"
           >
             {t(locale, 'schedule.alert.seeTeamClock')}
-          </a>
+          </Link>
         </div>
       )}
 
@@ -169,12 +170,12 @@ export default async function AdminDashboardPage() {
           <p className="flex-1 text-sm font-semibold text-primary">
             {t(locale, 'schedule.alert.requestsTitle').replace('{n}', String(attendance.pendingRequests))}
           </p>
-          <a
+          <Link
             href="/admin/schedule"
             className="flex-shrink-0 text-xs font-semibold text-amber whitespace-nowrap"
           >
             {t(locale, 'schedule.alert.review')}
-          </a>
+          </Link>
         </div>
       )}
 
@@ -198,14 +199,14 @@ export default async function AdminDashboardPage() {
           <Card padding="none">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <h2 className="text-sm font-semibold text-primary">{t(locale, 'admin.dashboard.activeProjects')}</h2>
-              <a href="/admin/projects" className="text-xs text-brand hover:text-brand-hover font-medium transition-colors">{t(locale, 'admin.dashboard.viewAll')}</a>
+              <Link href="/admin/projects" className="text-xs text-brand hover:text-brand-hover font-medium transition-colors">{t(locale, 'admin.dashboard.viewAll')}</Link>
             </div>
             <div className="divide-y divide-[var(--border)]">
               {!stats && <p className="px-5 py-8 text-sm text-secondary text-center">{t(locale, 'admin.dashboard.connectSupabaseProjects')}</p>}
               {stats?.recentProjects?.length === 0 && <p className="px-5 py-8 text-sm text-secondary text-center">{t(locale, 'admin.dashboard.noActiveProjects')}</p>}
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(stats?.recentProjects as any[])?.map(p => (
-                <a key={p.id} href={`/admin/projects/${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-elevated transition-colors">
+                <Link key={p.id} href={`/admin/projects/${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-elevated transition-colors">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-primary truncate">{p.name}</p>
                     <p className="text-xs text-secondary mt-0.5 truncate">{p.client_name ?? t(locale, 'admin.dashboard.noClient')}</p>
@@ -218,7 +219,7 @@ export default async function AdminDashboardPage() {
                     <ProgressBar value={p.progress} />
                   </div>
                   {statusBadge(p.status)}
-                </a>
+                </Link>
               ))}
             </div>
           </Card>
@@ -252,7 +253,7 @@ export default async function AdminDashboardPage() {
           <Card padding="none">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <h2 className="text-sm font-semibold text-primary">{t(locale, 'admin.dashboard.recentHours')}</h2>
-              <a href="/admin/time" className="text-xs text-brand hover:text-brand-hover font-medium transition-colors">{t(locale, 'admin.dashboard.viewAll')}</a>
+              <Link href="/admin/time" className="text-xs text-brand hover:text-brand-hover font-medium transition-colors">{t(locale, 'admin.dashboard.viewAll')}</Link>
             </div>
             {!stats && <p className="px-5 py-6 text-sm text-secondary text-center">{t(locale, 'admin.dashboard.connectSupabase')}</p>}
             {stats?.recentTimeEntries?.length === 0 && <p className="px-5 py-6 text-sm text-secondary text-center">{t(locale, 'admin.dashboard.noEntriesThisWeek')}</p>}

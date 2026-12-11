@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
@@ -292,9 +293,9 @@ export default async function PayrollReceiptPage({
           label="Print"
           className="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
         />
-        <a href="/admin/reports" className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
+        <Link href="/admin/reports" className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
           ← Back to Reports
-        </a>
+        </Link>
       </div>
 
       {/* On screen the receipt sits on a white "sheet" with margins (it used to

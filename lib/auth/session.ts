@@ -3,7 +3,7 @@
  * No server-side state — survives hot reloads, restarts, and horizontal scaling.
  * Swap this module for a Supabase/Firebase session handler in production.
  */
-import { createHmac } from 'crypto'
+import { createHmac, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
 import type { SessionUser } from './types'
 
@@ -40,8 +40,11 @@ export function verifyToken(token: string): SessionUser | null {
     if (dot === -1) return null
     const payload = token.slice(0, dot)
     const sig = token.slice(dot + 1)
-    // Constant-time comparison via re-signing
-    if (sign(payload) !== sig) return null
+    // Constant-time comparison, so the signature can't be guessed byte by
+    // byte from response timing.
+    const expected = Buffer.from(sign(payload))
+    const given = Buffer.from(sig)
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
     const { user, exp } = JSON.parse(fromB64url(payload))
     if (!user || !exp || Date.now() > exp) return null
     return user as SessionUser

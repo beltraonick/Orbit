@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { writeFailed } from '@/lib/write-feedback'
 import { T, useTx } from '@/lib/i18n/literal'
@@ -657,12 +658,12 @@ export default function TasksPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <a
+          <Link
             href="/admin/reports/task-report"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
             <T s={"Exportar PDF"} />
-          </a>
+          </Link>
           <button
             onClick={() => { setSelectMode(m => !m); setSelectedIds(new Set()) }}
             className={[
@@ -1163,7 +1164,7 @@ export default function TasksPage() {
                           className="flex-shrink-0 w-16 h-16 rounded-button overflow-hidden bg-surface-elevated"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={editPhotoUrl(p.storage_path)} alt="" className="w-full h-full object-cover" />
+                          <img loading="lazy" decoding="async" src={editPhotoUrl(p.storage_path)} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

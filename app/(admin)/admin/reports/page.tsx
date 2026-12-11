@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { T, useTx } from '@/lib/i18n/literal'
@@ -928,20 +929,18 @@ export default function ReportsPage() {
           >
             {exportingXLSX ? tx("Exporting…") : tx("Export XLSX")}
           </button>
-          <a
+          <Link
             href={`/admin/reports/payroll-receipt?period=${period}${rangeQuery}`}
-            target="_blank"
-            rel="noopener noreferrer"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
             <T s={"Payment Receipt (PDF)"} />
-          </a>
-          <a
+          </Link>
+          <Link
             href="/admin/reports/task-report"
             className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
           >
             <T s={"Relatório de Tarefas (PDF)"} />
-          </a>
+          </Link>
           {/* Print works on a computer; on iPhone (home-screen app) it does
               nothing, so the PDF button builds a real file to share/save. */}
           <SharePdfButton

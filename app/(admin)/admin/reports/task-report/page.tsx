@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth/session'
@@ -76,14 +77,14 @@ export default async function TaskReportPage({
         <p className="text-sm text-secondary mb-6">Selecione um projeto para gerar o relatório PDF.</p>
         <div className="space-y-2">
           {(projects ?? []).map(p => (
-            <a
+            <Link
               key={p.id}
               href={`/admin/reports/task-report?project=${p.id}`}
               className="block p-4 rounded-card border border-[var(--border)] bg-surface hover:bg-surface-elevated transition-colors"
             >
               <p className="text-sm font-medium text-primary">{p.name}</p>
               {p.address && <p className="text-xs text-secondary mt-0.5">{p.address}</p>}
-            </a>
+            </Link>
           ))}
         </div>
       </div>
@@ -347,6 +348,8 @@ export default async function TaskReportPage({
                       <img
                         src={photoUrl(photo.storage_path, 'task-photos')}
                         alt="Task photo"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="photo-caption">
                         {photo.photo_category && <span style={{ textTransform: 'capitalize', marginRight: '6px' }}>{photo.photo_category}</span>}

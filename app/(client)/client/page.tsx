@@ -270,7 +270,7 @@ export default async function ClientPortalPage() {
           <Card padding="none" className="overflow-hidden">
             <div className="relative w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={getPhotoUrl(plan.storage_path)} alt={plan.label} className="w-full h-auto block" />
+              <img loading="lazy" decoding="async" src={getPhotoUrl(plan.storage_path)} alt={plan.label} className="w-full h-auto block" />
               {planPins.map(p => (
                 <span
                   key={p.id}

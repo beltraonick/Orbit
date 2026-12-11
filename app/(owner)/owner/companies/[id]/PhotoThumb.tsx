@@ -21,6 +21,6 @@ export function PhotoThumb({ src, alt, className }: { src: string; alt: string; 
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />
+    <img loading="lazy" decoding="async" src={src} alt={alt} className={className} onError={() => setFailed(true)} />
   )
 }

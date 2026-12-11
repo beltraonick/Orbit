@@ -64,7 +64,7 @@ export default async function OwnerBugsPage() {
                 <details className="mt-2">
                   <summary className="text-xs text-brand cursor-pointer">{l.shot}</summary>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={r.screenshot} alt="" className="mt-2 max-h-[480px] rounded-input border border-[var(--border)]" />
+                  <img loading="lazy" decoding="async" src={r.screenshot} alt="" className="mt-2 max-h-[480px] rounded-input border border-[var(--border)]" />
                 </details>
               )}
               <div className="flex gap-2 mt-3">
