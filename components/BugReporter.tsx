@@ -32,7 +32,9 @@ export function BugReporter() {
     let img: string | null = null
     try {
       const html2canvas = (await import('html2canvas')).default
-      const canvas = await html2canvas(document.body, {
+      // Never keep the person waiting on the picture: after 2.5 s the
+      // report opens without it.
+      const canvas = await Promise.race([html2canvas(document.body, {
         logging: false,
         useCORS: true,
         scale: Math.min(1, 900 / Math.max(window.innerWidth, 1)),
@@ -40,8 +42,8 @@ export function BugReporter() {
         y: window.scrollY,
         width: window.innerWidth,
         height: window.innerHeight,
-      })
-      img = canvas.toDataURL('image/jpeg', 0.6)
+      }), new Promise<null>(r => setTimeout(() => r(null), 2500))])
+      img = canvas ? canvas.toDataURL('image/jpeg', 0.6) : null
     } catch {
       img = null // the report still goes without a picture
     }
@@ -59,39 +61,51 @@ export function BugReporter() {
     return () => window.removeEventListener(REPORT_BUG_EVENT, h)
   }, [start])
 
-  // Shake twice within ~1.5 s.
+  // Shake the phone (two firm shakes within ~1.5 s).
+  // Old version compared one motion reading with the next (~16 ms apart);
+  // those differences are small even when shaking hard, so it almost never
+  // fired. Now: how much stronger than gravity the phone is being moved.
   useEffect(() => {
-    let last = { x: 0, y: 0, z: 0 }
-    let shakes: number[] = []
-    let lastShake = 0
+    const G = 9.81
+    let peaks: number[] = []
+    let lastPeak = 0
+    let listening = false
     function onMotion(e: DeviceMotionEvent) {
       const a = e.accelerationIncludingGravity
       if (!a || a.x == null || a.y == null || a.z == null) return
-      const delta = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z)
-      last = { x: a.x, y: a.y, z: a.z }
+      const force = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - G)
       const now = Date.now()
-      if (delta > 32 && now - lastShake > 350) {
-        lastShake = now
-        shakes = [...shakes.filter(s => now - s < 1500), now]
-        if (shakes.length >= 2) { shakes = []; void start() }
+      if (force > 12 && now - lastPeak > 250) {
+        lastPeak = now
+        peaks = [...peaks.filter(t => now - t < 1500), now]
+        if (peaks.length >= 2) { peaks = []; void start() }
       }
     }
+    function listen() {
+      if (listening) return
+      listening = true
+      window.addEventListener('devicemotion', onMotion)
+    }
     const DM = typeof window !== 'undefined' ? (window.DeviceMotionEvent as unknown as MotionPermission | undefined) : undefined
-    let asked = false
-    // iPhone asks permission for motion once, on the first tap.
-    function askOnce() {
-      if (asked) return
-      asked = true
-      DM?.requestPermission?.().then(r => { if (r === 'granted') window.addEventListener('devicemotion', onMotion) }).catch(() => {})
+    // iPhone: motion needs permission. The Orbit app grants it by itself;
+    // Safari asks once. Try right away, and again on the first tap (Safari
+    // only allows asking after a tap).
+    function ask() {
+      DM?.requestPermission?.().then(r => { if (r === 'granted') listen() }).catch(() => {})
+    }
+    function askOnTap() {
+      window.removeEventListener('touchend', askOnTap)
+      if (!listening) ask()
     }
     if (DM && typeof DM.requestPermission === 'function') {
-      window.addEventListener('touchend', askOnce, { once: true })
+      ask()
+      window.addEventListener('touchend', askOnTap)
     } else {
-      window.addEventListener('devicemotion', onMotion)
+      listen()
     }
     return () => {
       window.removeEventListener('devicemotion', onMotion)
-      window.removeEventListener('touchend', askOnce)
+      window.removeEventListener('touchend', askOnTap)
     }
   }, [start])
 
