@@ -121,6 +121,7 @@ export default async function OwnerDashboardPage() {
         <div className="flex gap-2 mt-3 flex-wrap">
           <Link href="/owner/bugs" className="text-xs px-3 py-1.5 rounded-button border border-[var(--border)] text-secondary hover:text-primary bg-surface">{locale === 'pt' ? 'Problemas reportados' : locale === 'es' ? 'Problemas reportados' : 'Reported problems'}</Link>
           <Link href="/owner/usage" className="text-xs px-3 py-1.5 rounded-button border border-[var(--border)] text-secondary hover:text-primary bg-surface">{locale === 'pt' ? 'Uso do app e perguntas à IA' : locale === 'es' ? 'Uso de la app y preguntas a la IA' : 'App usage & AI questions'}</Link>
+          <Link href="/owner/security" className="text-xs px-3 py-1.5 rounded-button border border-[var(--border)] text-secondary hover:text-primary bg-surface">{locale === 'pt' ? 'Segurança' : locale === 'es' ? 'Seguridad' : 'Security'}</Link>
         </div>
       </div>
 

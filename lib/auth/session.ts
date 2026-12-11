@@ -13,6 +13,9 @@ if (!process.env.AUTH_SECRET) {
   throw new Error('AUTH_SECRET environment variable is not set. Set it in Vercel → Settings → Environment Variables.')
 }
 const SECRET = process.env.AUTH_SECRET
+// The platform owner (sees every company) stays signed in for 12 hours only.
+const OWNER_MAX_AGE = 60 * 60 * 12
+const maxAgeFor = (user: SessionUser) => (user.role === 'owner' ? OWNER_MAX_AGE : MAX_AGE)
 
 // ─── Token encoding/decoding ─────────────────────────────────────────────────
 
@@ -29,7 +32,7 @@ function sign(payload: string): string {
 }
 
 export function createToken(user: SessionUser): string {
-  const payload = b64url(JSON.stringify({ user, exp: Date.now() + MAX_AGE * 1000 }))
+  const payload = b64url(JSON.stringify({ user, exp: Date.now() + maxAgeFor(user) * 1000 }))
   const sig = sign(payload)
   return `${payload}.${sig}`
 }
@@ -61,7 +64,7 @@ export function setSessionCookie(user: SessionUser): void {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: MAX_AGE,
+    maxAge: maxAgeFor(user),
     path: '/',
   })
 }

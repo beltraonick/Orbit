@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth/session'
 import { getMyProfile } from '@/app/actions/profile'
@@ -32,16 +33,16 @@ export default async function ProfilePage() {
             fixed h-14 the iPhone safe-area inset (~47px) left ~9px for the
             buttons, pushing Back under the status bar where it can't be tapped. */}
         <header
-          className="bleed-top fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
+          className="bleed-top glass-bar fixed top-0 left-0 right-0 z-40 bg-surface border-b border-[var(--border)]"
           style={{ paddingTop: 'var(--sat)' }}
         >
           <div className="flex items-center justify-between px-4 h-14">
-          <a href={backHref} className="flex items-center gap-2 text-sm font-medium text-primary min-h-[44px] pr-3">
+          <Link href={backHref} className="flex items-center gap-2 text-sm font-medium text-primary min-h-[44px] pr-3">
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
               <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
             </svg>
             {t(locale, 'profile.back')}
-          </a>
+          </Link>
           <p className="text-sm font-semibold text-primary">{t(locale, 'profile.header')}</p>
           <LogoutForm>
             <button type="submit" className="text-xs text-secondary hover:text-danger transition-colors min-h-[44px] pl-3">{t(locale, 'profile.signOut')}</button>

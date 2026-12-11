@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { saveAccount } from '@/lib/auth/saved-accounts'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { login } from '@/app/actions/auth'
+import { login, verifyOwnerCode } from '@/app/actions/auth'
 import { Input } from '@/components/ui/Input'
 import { t, translateError, type Locale } from '@/lib/i18n/login'
 import { saveRememberToken, roleRedirectPath } from '@/lib/auth/remember'
@@ -24,6 +24,9 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
   const [selectedRole, setSelectedRole] = useState<RoleOption>('admin')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [ticket, setTicket] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [pendingEmail, setPendingEmail] = useState('')
   // Company sign-up: website, and iOS builds with Apple In-App Purchase.
   // The iOS 1.0 build (no IAP) keeps it hidden, as approved (App Store 3.1.1).
   // Employees can always join their company with an invite code.
@@ -94,6 +97,41 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
         setLoading(false)
         return
       }
+      if (result.mfa && result.ticket) {
+        setTicket(result.ticket)
+        setPendingEmail(email)
+        setLoading(false)
+        return
+      }
+      finish(result, email)
+    } catch {
+      setError(t(locale, 'errorGeneric'))
+      setLoading(false)
+    }
+  }
+
+  async function handleCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!ticket) return
+    setError('')
+    setLoading(true)
+    try {
+      const result = await verifyOwnerCode(ticket, code)
+      if (result.error) {
+        setError(translateError(locale, result.error))
+        if (result.error === 'Session expired.') { setTicket(null); setCode('') }
+        setLoading(false)
+        return
+      }
+      finish(result, pendingEmail)
+    } catch {
+      setError(t(locale, 'errorGeneric'))
+      setLoading(false)
+    }
+  }
+
+  function finish(result: Awaited<ReturnType<typeof login>>, email: string) {
+    {
 
       if (result.token) {
         saveRememberToken(result.token)
@@ -105,10 +143,35 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
       } else {
         router.push(destination)
       }
-    } catch {
-      setError(t(locale, 'errorGeneric'))
-      setLoading(false)
     }
+  }
+
+  if (ticket) {
+    return (
+      <form onSubmit={handleCode} className="space-y-4">
+        <div>
+          <p className="text-base font-semibold text-primary">{t(locale, 'codeTitle')}</p>
+          <p className="text-sm text-secondary mt-1">{t(locale, 'codeHint')}</p>
+        </div>
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          maxLength={6}
+          value={code}
+          onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          className="h-14 w-full rounded-input bg-surface-elevated border border-[var(--border)] text-center text-2xl tracking-[0.5em] font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-brand/40"
+          aria-label={t(locale, 'codeTitle')}
+        />
+        {error && <p className="text-sm text-danger">{error}</p>}
+        <button type="submit" disabled={loading || code.length !== 6} className="w-full h-11 rounded-button bg-brand text-white font-semibold disabled:opacity-50">
+          {loading ? '…' : t(locale, 'codeVerify')}
+        </button>
+        <button type="button" onClick={() => { setTicket(null); setCode(''); setError('') }} className="w-full text-sm text-secondary">
+          {t(locale, 'codeBack')}
+        </button>
+      </form>
+    )
   }
 
   return (

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Greeting } from '@/components/Greeting'
 import { useHideOnScroll } from '@/lib/use-hide-on-scroll'
 import { T, useTx } from '@/lib/i18n/literal'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Avatar } from '@/components/ui/Avatar'
 import { LogoutForm } from '@/components/LogoutForm'
@@ -253,6 +253,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
   const { t } = useTranslation()
   const NAV = useNav()
 
+  const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
   const barHidden = useHideOnScroll()
 
@@ -457,7 +458,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
           {/* More tab */}
           <button
             type="button"
-            onClick={() => setMoreOpen(true)}
+            onClick={() => { setMoreOpen(true); router.refresh() /* fresh badge numbers */ }}
             className={[
               'relative flex-1 flex flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors duration-150',
               sheetActive ? 'text-brand' : 'text-tertiary',

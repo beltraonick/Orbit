@@ -15,7 +15,7 @@ export function useHideOnScroll(): boolean {
       const el = t instanceof Document ? (t.scrollingElement as HTMLElement | null) : (t as HTMLElement)
       if (!el) return
       // Only the main vertical scroll areas, not sideways tab strips or sheets.
-      if (!(t instanceof Document) && el.tagName !== 'MAIN') return
+      if (!(t instanceof Document) && el.tagName !== 'MAIN' && el.tagName !== 'BODY') return
       const y = el.scrollTop
       const prev = t instanceof Document ? lastDoc : (last.get(el) ?? 0)
       const dy = y - prev

@@ -13,6 +13,7 @@ import { subscriptionStatusKey, subscriptionStatusVariant } from '@/lib/owner-st
 import { BillingForm } from './BillingForm'
 import { UnlimitedOverrideToggle } from './UnlimitedOverrideToggle'
 import { PeopleTable } from './PeopleTable'
+import { ReopenCompanyButton } from './ReopenCompanyButton'
 import { PhotoThumb } from './PhotoThumb'
 
 const DATE_LOCALE: Record<string, string> = { en: 'en-US', pt: 'pt-BR', es: 'es-ES' }
@@ -136,6 +137,19 @@ export default async function OwnerCompanyDetailPage({ params }: { params: { id:
 
   const plan = company.plan as unknown as { name: string; price_cents: number; project_limit: number | null } | null
 
+  // Closed account + deleted logins (migration 063). Tolerant: if the
+  // migration isn't run yet these just stay empty.
+  let closedAt: string | null = null
+  let deletions: { full_name: string | null; email: string | null; phone: string | null; role: string | null; deleted_at: string }[] = []
+  try {
+    const [{ data: c }, { data: d }] = await Promise.all([
+      supabase.from('companies').select('closed_at').eq('id', params.id).maybeSingle(),
+      supabase.from('account_deletions').select('full_name, email, phone, role, deleted_at').eq('company_id', params.id).order('deleted_at', { ascending: false }).limit(50),
+    ])
+    closedAt = (c as { closed_at?: string | null } | null)?.closed_at ?? null
+    deletions = (d ?? []) as typeof deletions
+  } catch { /* migration 063 not run */ }
+
   return (
     <div className="p-4 md:p-8 max-w-[1000px] pb-20">
       <Link href="/owner/dashboard" className="text-sm text-secondary hover:text-primary transition-colors">
@@ -206,7 +220,25 @@ export default async function OwnerCompanyDetailPage({ params }: { params: { id:
 
       <Card padding="none" className="mb-6">
         <h2 className="text-sm font-semibold text-primary px-5 pt-4 pb-3">{t(locale, 'owner.companyDetail.peopleTitle')}</h2>
+        {closedAt && (
+          <div className="mb-3 rounded-card border border-danger/30 bg-danger/5 p-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-danger">{locale === 'pt' ? 'A empresa encerrou a conta em' : locale === 'es' ? 'La empresa cerró la cuenta el' : 'The company closed its account on'} {new Date(closedAt).toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US')}</p>
+            <ReopenCompanyButton companyId={params.id} label={locale === 'pt' ? 'Reabrir conta' : locale === 'es' ? 'Reabrir cuenta' : 'Reopen account'} />
+          </div>
+        )}
         <PeopleTable people={people ?? []} accessesThisMonth={accessesThisMonth} accessHistory={accessHistory} />
+        {deletions.length > 0 && (
+          <div className="mt-4 rounded-card border border-[var(--border)] bg-surface p-3">
+            <p className="text-sm font-semibold text-primary mb-2">{locale === 'pt' ? 'Contas excluídas (dados guardados)' : locale === 'es' ? 'Cuentas eliminadas (datos guardados)' : 'Deleted accounts (data kept)'}</p>
+            <ul className="space-y-1.5">
+              {deletions.map((d, i) => (
+                <li key={i} className="text-xs text-secondary">
+                  <span className="text-primary font-medium">{d.full_name}</span> · {d.email}{d.phone ? ' · ' + d.phone : ''} · {d.role} · {new Date(d.deleted_at).toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US')}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Card>
 
       <Card padding="none">

@@ -447,10 +447,18 @@ export default async function EmployeeHomePage() {
           <p className="text-xl font-bold text-primary tabular-nums">
             {supabaseReady && profileId && periodEarnings > 0
               ? `$${periodEarnings.toFixed(0)}`
+              : supabaseReady && profileId && periodStatValue === 0
+              ? '$0'
               : '—'}
           </p>
           {periodEarnings > 0 && (
             <p className="text-[11px] text-secondary mt-0.5 leading-snug">{rateCaption}</p>
+          )}
+          {/* "$0" + why, instead of a bare dash that looked like an error. */}
+          {supabaseReady && profileId && periodEarnings <= 0 && periodStatValue === 0 && (
+            <p className="text-[11px] text-secondary mt-0.5 leading-snug">
+              {locale === 'pt' ? 'Nada trabalhado ainda neste período' : locale === 'es' ? 'Nada trabajado aún en este período' : 'Nothing worked yet this period'}
+            </p>
           )}
         </Card>
       </div>

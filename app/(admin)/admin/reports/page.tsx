@@ -813,6 +813,7 @@ export default function ReportsPage() {
   const { t } = useTranslation()
   const companyId = useCompanyId()
   const PERIOD_OPTIONS = usePeriodOptions()
+  const [exportOpen, setExportOpen] = useState(false)
   const [period, setPeriod] = usePersistentState<string>('reports.period', 'all', oneOf(['week', 'last_week', 'month', 'last_month', 'all', 'custom'] as const))
   const [tab, setTab] = usePersistentState<ReportTab>('reports.tab', 'payroll', oneOf(['payroll', 'expenses', 'mileage'] as const))
   const [customStart, setCustomStart] = useState('')
@@ -922,40 +923,57 @@ export default function ReportsPage() {
               />
             </div>
           )}
+          {/* One "Export" button; the options open in a sheet. */}
           <button
-            onClick={handleExportXLSX}
-            disabled={exportingXLSX}
-            className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors disabled:opacity-50"
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-button bg-brand text-white text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition"
           >
-            {exportingXLSX ? tx("Exporting…") : tx("Export XLSX")}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+            {tx('Export')}
           </button>
-          <Link
-            href={`/admin/reports/payroll-receipt?period=${period}${rangeQuery}`}
-            className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
-          >
-            <T s={"Payment Receipt (PDF)"} />
-          </Link>
-          <Link
-            href="/admin/reports/task-report"
-            className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
-          >
-            <T s={"Relatório de Tarefas (PDF)"} />
-          </Link>
-          {/* Print works on a computer; on iPhone (home-screen app) it does
-              nothing, so the PDF button builds a real file to share/save. */}
-          <SharePdfButton
-            target="#report-content"
-            fileName={`report-${tab}-${period}.pdf`}
-            className="px-3 py-2 rounded-button bg-brand text-white text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
-            labels={{
-              build: t('common.pdf.build'), building: t('common.pdf.building'), share: t('common.pdf.share'),
-              open: t('common.pdf.open'), error: t('common.pdf.error'),
-            }}
-          />
-          <PrintPageButton
-            label={t('admin.reports.print')}
-            className="px-3 py-2 rounded-button border border-[var(--border)] text-xs font-medium text-secondary hover:text-primary hover:bg-surface-elevated transition-colors"
-          />
+          {exportOpen && (
+            <div className="fixed inset-0 z-[110] flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setExportOpen(false)}>
+              <div className="w-full max-w-md bg-surface rounded-t-3xl md:rounded-3xl p-4 pb-8 shadow-2xl" onClick={e => e.stopPropagation()} data-pdf-ignore>
+                <div className="flex justify-center mb-2 md:hidden"><div className="w-10 h-1 rounded-full bg-[var(--border)]" /></div>
+                <p className="text-[17px] font-semibold text-primary text-center mb-3">{tx('Export')}</p>
+                <div className="rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+                  <button type="button" disabled={exportingXLSX} onClick={async () => { await handleExportXLSX(); setExportOpen(false) }} className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-surface-elevated disabled:opacity-50">
+                    <span className="w-9 h-9 rounded-xl bg-green/15 text-green flex items-center justify-center text-[11px] font-bold">XLS</span>
+                    <span className="flex-1"><span className="block text-[15px] text-primary">{exportingXLSX ? tx("Exporting…") : tx('Spreadsheet (Excel)')}</span><span className="block text-xs text-secondary">{tx('Hours and pay for this period')}</span></span>
+                  </button>
+                  <div className="flex items-center gap-3 px-4 py-3">
+                    <span className="w-9 h-9 rounded-xl bg-brand/15 text-brand flex items-center justify-center text-[11px] font-bold">PDF</span>
+                    <span className="flex-1"><span className="block text-[15px] text-primary">{tx('This report as PDF')}</span><span className="block text-xs text-secondary">{tx('Save, send or print')}</span></span>
+                    <SharePdfButton
+                      target="#report-content"
+                      fileName={`report-${tab}-${period}.pdf`}
+                      className="px-3 py-1.5 rounded-full bg-brand text-white text-xs font-semibold disabled:opacity-50"
+                      labels={{
+                        build: tx('Create'), building: '…', share: t('common.pdf.share'),
+                        open: t('common.pdf.open'), error: t('common.pdf.error'),
+                      }}
+                    />
+                  </div>
+                  <Link href={`/admin/reports/payroll-receipt?period=${period}${rangeQuery}`} onClick={() => setExportOpen(false)} className="flex items-center gap-3 px-4 py-3 active:bg-surface-elevated">
+                    <span className="w-9 h-9 rounded-xl bg-blue/15 text-blue flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4"><path d="M6 3h9l3 3v15H6z" /><path d="M9 10h6M9 14h6M9 18h4" /></svg></span>
+                    <span className="flex-1"><span className="block text-[15px] text-primary">{tx('Payment receipts (PDF)')}</span><span className="block text-xs text-secondary">{tx('One receipt per employee')}</span></span>
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-tertiary"><path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" /></svg>
+                  </Link>
+                  <Link href="/admin/reports/task-report" onClick={() => setExportOpen(false)} className="flex items-center gap-3 px-4 py-3 active:bg-surface-elevated">
+                    <span className="w-9 h-9 rounded-xl bg-amber/15 text-amber flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8 12 3 3 5-6" /></svg></span>
+                    <span className="flex-1"><span className="block text-[15px] text-primary">{tx('Task report with photos (PDF)')}</span><span className="block text-xs text-secondary">{tx('Per project, for the client')}</span></span>
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-tertiary"><path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" /></svg>
+                  </Link>
+                  <PrintPageButton
+                    label={t('admin.reports.print')}
+                    className="hidden md:flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] text-primary active:bg-surface-elevated"
+                  />
+                </div>
+                <button type="button" onClick={() => setExportOpen(false)} className="w-full h-11 mt-3 text-[15px] text-secondary">{tx('Cancel')}</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

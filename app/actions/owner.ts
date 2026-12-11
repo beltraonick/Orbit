@@ -1,4 +1,5 @@
 'use server'
+import { logSecurityEvent } from '@/lib/security-log'
 
 // Every function here is gated by requireOwner() before touching Supabase,
 // and is legitimately cross-company by design (the platform owner manages
@@ -81,6 +82,8 @@ export async function ownerResetPassword(profileId: string, password: string): P
   if (!password || password.length < 8) return { error: 'Password must be at least 8 characters.' }
 
   const supabase = createClient()
+  const { data: target } = await supabase.from('profiles').select('role').eq('id', profileId).maybeSingle()
+  if (target?.role === 'owner') return { error: 'Not authorized.' }
   const { error, count } = await supabase
     .from('profiles')
     .update({ password_hash: hashPassword(password), auth_status: 'approved' }, { count: 'exact' })
@@ -88,7 +91,30 @@ export async function ownerResetPassword(profileId: string, password: string): P
 
   if (error) return { error: error.message }
   if (!count) return { error: 'User not found.' }
+  await logSecurityEvent('owner_temp_password', { profileId, detail: { by: 'manual' } })
   return {}
+}
+
+// "Generate temporary password": a strong random one, shown once to the owner
+// to pass on. Never for another platform-owner login.
+export async function ownerGenerateTempPassword(profileId: string): Promise<{ error?: string; password?: string }> {
+  const owner = requireOwner()
+  if (!owner) return { error: 'Not authorized.' }
+  const supabase = createClient()
+  const { data: target } = await supabase.from('profiles').select('id, role, email').eq('id', profileId).maybeSingle()
+  if (!target) return { error: 'User not found.' }
+  if (target.role === 'owner') return { error: 'Not authorized.' }
+  const { randomInt } = await import('crypto')
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+  const part = (n: number) => Array.from({ length: n }, () => A[randomInt(A.length)]).join('')
+  const password = `Orbit-${part(4)}-${part(4)}-${part(4)}`
+  const { error } = await supabase
+    .from('profiles')
+    .update({ password_hash: hashPassword(password), auth_status: 'approved' })
+    .eq('id', profileId)
+  if (error) return { error: error.message }
+  await logSecurityEvent('owner_temp_password', { profileId, email: target.email, detail: { by: owner.email } })
+  return { password }
 }
 
 // Swaps the session cookie to the target account so the owner can see
@@ -132,6 +158,7 @@ export async function startImpersonation(
     company_id: profile.company_id,
   }
   setSessionCookie(targetUser)
+  await logSecurityEvent('impersonation_start', { profileId: profile.id, email: profile.email, detail: { by: owner.email } })
 
   return { role: targetUser.role, status: targetUser.status }
 }
@@ -145,5 +172,18 @@ export async function stopImpersonation(): Promise<{ error?: string }> {
   if (!owner) return { error: 'Owner session expired — please log in again.' }
 
   setSessionCookie(owner)
+  return {}
+}
+
+// Reopen a company that closed its own account: logins work again (except
+// people who deleted their own account, which stay closed).
+export async function ownerReopenCompany(companyId: string): Promise<{ error?: string }> {
+  const owner = requireOwner()
+  if (!owner) return { error: 'Not authorized.' }
+  const supabase = createClient()
+  const { error } = await supabase.from('companies').update({ closed_at: null, closed_by: null }).eq('id', companyId)
+  if (error) return { error: error.message }
+  await supabase.from('profiles').update({ auth_status: 'approved' }).eq('company_id', companyId).neq('status', 'archived').eq('auth_status', 'suspended')
+  await logSecurityEvent('company_reopened', { detail: { company_id: companyId, by: owner.email } })
   return {}
 }

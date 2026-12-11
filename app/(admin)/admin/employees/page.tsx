@@ -1,4 +1,5 @@
 'use client'
+import { PROFILE_PUBLIC_COLUMNS } from '@/lib/profile-columns'
 import { copyText } from '@/lib/copy-text'
 
 import { writeFailed } from '@/lib/write-feedback'
@@ -95,7 +96,7 @@ export default function EmployeesPage() {
   const load = useCallback(async () => {
     const supabase = createClient()
     const [{ data: emps }, { data: open }, { data: projs }, { data: settings }] = await Promise.all([
-      supabase.from('profiles').select('*').eq('company_id', companyId).order('full_name'),
+      supabase.from('profiles').select(PROFILE_PUBLIC_COLUMNS).eq('company_id', companyId).order('full_name'),
       supabase.from('time_entries').select('employee_id').eq('company_id', companyId).is('clock_out', null),
       supabase.from('projects').select('id, name').eq('company_id', companyId).order('name'),
       supabase.from('company_document_settings').select('pay_system').eq('company_id', companyId).maybeSingle(),

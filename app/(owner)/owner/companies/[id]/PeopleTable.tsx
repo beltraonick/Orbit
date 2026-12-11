@@ -1,8 +1,9 @@
 'use client'
+import { T } from '@/lib/i18n/literal'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ownerResetPassword, ownerSetAccountStatus, startImpersonation } from '@/app/actions/owner'
+import { ownerResetPassword, ownerSetAccountStatus, startImpersonation, ownerGenerateTempPassword } from '@/app/actions/owner'
 import { roleRedirectPath } from '@/lib/auth/remember'
 import { Badge } from '@/components/ui/Badge'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -60,6 +61,15 @@ function PersonRow({
   const [impersonating, setImpersonating] = useState(false)
   const [togglingStatus, setTogglingStatus] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+  const [tempPw, setTempPw] = useState('')
+
+  async function handleGenerate() {
+    setSaving(true); setError(''); setTempPw('')
+    const r = await ownerGenerateTempPassword(person.id)
+    setSaving(false)
+    if (r.error || !r.password) { setError(r.error ?? 'Error'); return }
+    setTempPw(r.password)
+  }
 
   async function handleReset() {
     if (password.length < 8) {
@@ -194,6 +204,22 @@ function PersonRow({
             {t('owner.companyDetail.resetPasswordSave')}
           </button>
           {saved && <span className="text-xs text-green">✓ {t('owner.companyDetail.resetPasswordSuccess')}</span>}
+        </div>
+      )}
+      {resetting && (
+        <div className="flex flex-wrap items-center gap-2 pl-0 sm:pl-[calc(160px+0.75rem)]">
+          <button
+            onClick={handleGenerate}
+            disabled={saving}
+            className="px-3 py-1.5 rounded-button border border-[var(--border)] text-xs font-medium text-primary hover:bg-surface-elevated transition-colors disabled:opacity-60"
+          >
+            <T s="Generate temporary password" />
+          </button>
+          {tempPw && (
+            <span className="text-xs text-secondary">
+              <T s="New password (shown once):" /> <span className="font-mono text-primary select-all">{tempPw}</span>
+            </span>
+          )}
         </div>
       )}
       {error && <p className="text-xs text-danger pl-0 sm:pl-[calc(160px+0.75rem)]">{error}</p>}

@@ -18,7 +18,7 @@ const MAX_PER_IP = 30
 export const LOGIN_RATE_LIMITED_MESSAGE =
   'Too many failed attempts. Please wait 15 minutes and try again, or reset your password.'
 
-function clientIp(): string | null {
+export function clientIp(): string | null {
   try {
     const h = headers()
     return h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || null

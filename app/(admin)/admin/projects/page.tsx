@@ -67,46 +67,64 @@ function ProjectCard({
   project,
   leader,
   onEdit,
+  onAddCover,
   t,
 }: {
   project: Project
   leader: Profile | undefined
   onEdit: (p: Project) => void
+  onAddCover: (p: Project, file: File) => Promise<void>
   t: (key: string) => string
 }) {
+  const [uploadingCover, setUploadingCover] = useState(false)
   const colors = STATUS_COLORS[project.status] ?? STATUS_COLORS.on_hold
   const location = [project.city, project.state].filter(Boolean).join(', ')
   const hasCover = !!project.cover_image_path
 
   return (
     <div className="group relative bg-surface border border-[var(--border)] rounded-card overflow-hidden hover:border-[var(--border-strong)] transition-all duration-200 hover:shadow-md flex flex-col">
-      {/* Cover image or color bar */}
+      {/* Status colour bar — always, also above a cover photo */}
+      <div className={`h-1 w-full ${colors.bar} opacity-70`} />
       {hasCover ? (
         <div className="relative h-28 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={coverUrl(project.cover_image_path!)}
             alt={project.name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-          <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
-            <h3 className="text-sm font-bold text-white leading-snug line-clamp-1 drop-shadow">
-              {project.name}
-            </h3>
-            {statusBadge(project.status, t)}
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <h3 className="absolute bottom-2 left-3 right-3 text-sm font-bold text-white leading-snug line-clamp-1 drop-shadow">
+            {project.name}
+          </h3>
         </div>
       ) : (
-        <>
-          <div className={`h-1 w-full ${colors.bar} opacity-70`} />
-          <div className="px-4 pt-3 pb-1 flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-primary leading-snug line-clamp-2 flex-1">
-              {project.name}
-            </h3>
-            {statusBadge(project.status, t)}
-          </div>
-        </>
+        <div className="px-4 pt-3 pb-1 flex items-start justify-between gap-2">
+          <h3 className="text-sm font-semibold text-primary leading-snug line-clamp-2 flex-1">
+            {project.name}
+          </h3>
+          {/* Small glass "+" to add a cover photo (gallery or camera) */}
+          <label
+            className="relative z-10 -mt-0.5 w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center cursor-pointer text-primary bg-white/60 dark:bg-white/10 backdrop-blur-md border border-[var(--border)] shadow-sm active:scale-95 transition"
+            title={t('admin.projects.addCover')}
+            aria-label={t('admin.projects.addCover')}
+            onClick={e => e.stopPropagation()}
+          >
+            {uploadingCover ? (
+              <span className="w-3.5 h-3.5 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="w-4 h-4"><path d="M12 5v14M5 12h14" /></svg>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setUploadingCover(true); await onAddCover(project, f); setUploadingCover(false) }}
+            />
+          </label>
+        </div>
       )}
 
       {/* Card body */}
@@ -157,8 +175,11 @@ function ProjectCard({
 
       {/* Footer */}
       <div className="px-4 py-3 flex items-center justify-between border-t border-[var(--border)] mt-2">
-        <span className="text-[11px] text-tertiary">
-          {new Date(project.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        <span className="flex items-center gap-2 min-w-0">
+          {statusBadge(project.status, t)}
+          <span className="text-[11px] text-tertiary truncate">
+            {new Date(project.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </span>
         </span>
         {/* relative z-10 keeps the pencil and arrow above the whole-card link below */}
         <div className="relative z-10 flex items-center gap-1">
@@ -273,6 +294,19 @@ export default function ProjectsPage() {
     setCoverFile(file)
     setCoverPreview(URL.createObjectURL(file))
     e.target.value = ''
+  }
+
+  // "+" on a card: upload a cover photo straight away (gallery or camera).
+  async function addCover(p: Project, file: File) {
+    const supabase = createClient()
+    const cover = await shrinkImageFile(file)
+    const ext = cover.name.split('.').pop() ?? 'jpg'
+    const path = `covers/${p.id}.${ext}`
+    const { error: upErr } = await supabase.storage.from('project-photos').upload(path, cover, { upsert: true })
+    if (upErr) { writeFailed(upErr, 'upload the cover photo'); return }
+    const { error } = await supabase.from('projects').update({ cover_image_path: path }).eq('id', p.id)
+    if (error) { writeFailed(error, 'save the cover photo'); return }
+    load()
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -395,6 +429,7 @@ export default function ProjectsPage() {
               project={p}
               leader={employees.find(e => e.id === p.leader_id)}
               onEdit={openEdit}
+              onAddCover={addCover}
               t={t}
             />
           ))}

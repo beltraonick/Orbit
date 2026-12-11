@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { supervisorClockIn, supervisorClockOut, getProjectTeamStatus } from '@/app/actions/workerActions'
 import { setDayOff } from '@/app/actions/scheduleActions'
@@ -191,6 +192,7 @@ function ClockInSheet({
 
 export function TeamClockIn({ projectId }: { projectId?: string }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -232,6 +234,8 @@ export function TeamClockIn({ projectId }: { projectId?: string }) {
   async function handleDone() {
     closeSheet()
     await load()
+    // Update the "didn't clock in" numbers on the menu/bottom bar too.
+    router.refresh()
   }
 
   // Someone on a day off who clocks in anyway shows up as clocked in.

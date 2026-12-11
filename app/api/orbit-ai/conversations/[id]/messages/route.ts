@@ -57,10 +57,25 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     )
   }
 
-  const { content }: { content: string } = await req.json()
-  if (!content?.trim()) return new Response('Message is required.', { status: 400 })
+  const body: { content?: string } = await req.json().catch(() => ({}))
+  const content = (body.content ?? '').slice(0, 4000)
+  if (!content.trim()) return new Response('Message is required.', { status: 400 })
 
   const supabase = createClient()
+
+  // Abuse/cost guard: at most 80 questions per company per hour.
+  try {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    const { count } = await supabase
+      .from('ai_messages')
+      .select('id, ai_conversations!inner(company_id)', { count: 'exact', head: true })
+      .eq('role', 'user')
+      .eq('ai_conversations.company_id', companyId)
+      .gte('created_at', since)
+    if ((count ?? 0) >= 80) {
+      return Response.json({ error: 'Too many questions in the last hour. Please wait a bit and try again.' }, { status: 429 })
+    }
+  } catch { /* never block on the counter itself */ }
 
   const { data: history } = await supabase
     .from('ai_messages')

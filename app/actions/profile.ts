@@ -44,7 +44,7 @@ export async function updateProfile(data: {
       email_notifications: data.email_notifications,
     })
     .eq('id', user.id)
-    .select('id, email, full_name, phone, role, auth_status, language, password_hash, company_id, created_at')
+    .select('id, email, full_name, phone, role, auth_status, language, company_id, created_at')
     .single()
 
   if (error || !updated) return { error: 'Could not save changes.' }
@@ -58,7 +58,7 @@ export async function updateProfile(data: {
     role: updated.role,
     status: updated.auth_status,
     language: updated.language ?? data.language,
-    password_hash: updated.password_hash ?? '',
+    password_hash: '',
     company_id: updated.company_id,
     created_at: updated.created_at,
   }
@@ -112,6 +112,19 @@ export async function deleteMyAccount(password: string): Promise<{ error?: strin
     return { error: 'wrongPassword' }
   }
 
+  // Keep a copy for the company records and the owner panel (migration 063)
+  // before the login is closed. Work records (hours, pay, tasks) never move.
+  try {
+    const { data: full } = await supabase
+      .from('profiles').select('full_name, email, phone, role, company_id').eq('id', user.id).maybeSingle()
+    if (full) {
+      await supabase.from('account_deletions').insert({
+        profile_id: user.id, company_id: full.company_id, full_name: full.full_name,
+        email: full.email, phone: full.phone, role: full.role, reason: 'self',
+      })
+    }
+  } catch { /* table missing — the account is still closed below */ }
+
   const { error } = await supabase
     .from('profiles')
     .update({
@@ -145,7 +158,14 @@ export async function changeMyPassword(data: {
     return { error: 'New password must be at least 8 characters.' }
   }
 
-  const supabase = createClient()
+  // The password hash is only readable by the server's own key (migration
+  // 061), never by a signed-in user's database token.
+  let supabase
+  try {
+    supabase = createServiceRoleClient()
+  } catch {
+    return { error: 'Could not change password.' }
+  }
   const { data: profile } = await supabase
     .from('profiles')
     .select('password_hash')
@@ -163,4 +183,30 @@ export async function changeMyPassword(data: {
 
   if (error) return { error: 'Could not change password.' }
   return {}
+}
+
+// Change the login email. Asks for the current password; the new email must
+// not belong to another account. Updates the session at once.
+export async function changeMyEmail(newEmail: string, password: string): Promise<{ error?: string; token?: string }> {
+  const user = getCurrentUser()
+  if (!user) return { error: 'Not authorized.' }
+  if (getImpersonatorToken()) return { error: 'Not authorized.' }
+  const email = (newEmail ?? '').trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { error: 'invalidEmail' }
+  let supabase
+  try { supabase = createServiceRoleClient() } catch { return { error: 'failed' } }
+  const { data: me } = await supabase.from('profiles').select('id, email, password_hash').eq('id', user.id).maybeSingle()
+  if (!me?.password_hash || !verifyPassword(password ?? '', me.password_hash)) return { error: 'wrongPassword' }
+  if (me.email === email) return {}
+  const { data: taken } = await supabase.from('profiles').select('id').eq('email', email).maybeSingle()
+  if (taken) return { error: 'emailTaken' }
+  const { error } = await supabase.from('profiles').update({ email }).eq('id', user.id)
+  if (error) return { error: 'failed' }
+  try {
+    const { logSecurityEvent } = await import('@/lib/security-log')
+    await logSecurityEvent('email_changed', { profileId: user.id, email, detail: { from: me.email } })
+  } catch { /* ignore */ }
+  const fresh = { ...user, email }
+  setSessionCookie(fresh)
+  return { token: createToken(fresh) }
 }

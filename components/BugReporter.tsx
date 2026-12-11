@@ -29,6 +29,8 @@ export function BugReporter() {
   const start = useCallback(async () => {
     if (busy.current || open) return
     busy.current = true
+    // Close the keyboard first, so the report and its picture show the screen.
+    try { (document.activeElement as HTMLElement | null)?.blur?.() } catch { /* ignore */ }
     let img: string | null = null
     try {
       const html2canvas = (await import('html2canvas')).default
@@ -165,7 +167,7 @@ export function BugReporter() {
       </button>
 
       {open && (
-        <div data-html2canvas-ignore className="fixed inset-0 z-[60] flex items-end md:items-center justify-center p-4 bg-black/50">
+        <div data-html2canvas-ignore className="fixed inset-0 z-[130] flex items-end md:items-center justify-center p-4 bg-black/50" style={{ paddingTop: 'calc(16px + var(--sat))', paddingBottom: 'calc(16px + var(--sab))' }}>
           <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
             {state === 'sent' ? (
               <>
@@ -189,7 +191,6 @@ export function BugReporter() {
                   placeholder={t('common.report.placeholder')}
                   rows={4}
                   maxLength={4000}
-                  autoFocus
                   className="w-full px-3 py-2 text-sm rounded-button border border-[var(--border)] bg-[var(--surface)] text-primary focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
                 {state === 'error' && <p className="text-xs text-danger">{t('common.report.error')}</p>}

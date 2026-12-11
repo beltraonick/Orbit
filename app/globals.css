@@ -147,7 +147,19 @@ html.cap-inset {
 }
 /* Company panel in the app: pinned to exactly the visible screen. */
 html.cap-inset .admin-shell { position: fixed; inset: 0; height: auto; }
-html.cap-inset, html.cap-inset body { min-height: var(--app-h); }
+/* iPhone app: the page itself never scrolls — <body> is the scroll area.
+   When the page scrolled, the iPhone moved the fixed top bar under the clock
+   (and it stayed there after going to another screen). */
+html.cap-inset { height: var(--app-h); overflow: hidden; }
+html.cap-inset body {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+  min-height: 0;
+}
 /* The strips behind the clock/Wi-Fi and under the bottom bar are drawn by the
    iPhone in the page's root colour. Paint the root the same grey as the top
    bar and bottom bar so they read as one piece; the page itself keeps its
@@ -185,8 +197,7 @@ html.cap-inset body { background: var(--background); }
 html.cap-inset .min-h-screen { min-height: var(--app-h); }
 html.cap-inset .h-screen { height: var(--app-h); }
 /* Company panel scrolls inside <main>, so the page itself never moves. */
-html.cap-inset:has(.admin-shell),
-html.cap-inset:has(.admin-shell) body { height: var(--app-h); overflow: hidden; }
+html.cap-inset:has(.admin-shell) body { overflow: hidden; }
 
 .safe-bottom { padding-bottom: var(--sab); }
 .safe-top    { padding-top: var(--sat); }
@@ -373,3 +384,6 @@ html.dark .name-gradient {
 @media (max-width: 767px) {
   .nav-hidden { transform: translateY(calc(100% + 40px)); }
 }
+
+/* While the opening animation shows, the iPhone strips take its colour. */
+html:has(#orbit-splash) { background: #0A0A0C !important; }

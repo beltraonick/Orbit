@@ -67,7 +67,7 @@ export default async function TaskReportPage({
     .eq('id', user.company_id)
     .single()
 
-  const companyName = company?.name ?? 'Upper Construction'
+  const companyName = company?.name ?? 'Orbit Constructions'
 
   if (!projectId) {
     // Project picker screen

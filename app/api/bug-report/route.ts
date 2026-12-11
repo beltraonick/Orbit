@@ -24,6 +24,10 @@ export async function POST(req: Request) {
   const ua = (req.headers.get('user-agent') ?? '').slice(0, 400)
 
   const supabase = createServiceRoleClient()
+  // Abuse guard: at most 15 reports per person per hour.
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const { count: recent } = await supabase.from('bug_reports').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).gte('created_at', since)
+  if ((recent ?? 0) >= 15) return Response.json({ error: 'Too many reports. Try again later.' }, { status: 429 })
   const { error } = await supabase.from('bug_reports').insert({
     company_id: user.company_id ?? null,
     profile_id: user.id,

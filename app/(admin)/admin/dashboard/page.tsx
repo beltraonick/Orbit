@@ -47,7 +47,7 @@ async function fetchStats(companyId: string) {
       { data: pendingPayroll },
       { count: pendingRequestsCount },
     ] = await Promise.all([
-      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', companyId).eq('role', 'employee').eq('status', 'active'),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('role', 'employee').eq('status', 'active'),
       supabase.from('projects').select('*', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'active'),
       supabase.from('time_entries').select('id, employee_id, profiles:employee_id(full_name, avatar_url, position)').eq('company_id', companyId).is('clock_out', null),
       supabase.from('projects').select('id, name, client_name, progress, status').eq('company_id', companyId).eq('status', 'active').order('updated_at', { ascending: false }).limit(5),
@@ -87,7 +87,8 @@ export default async function AdminDashboardPage() {
       {/* Header */}
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">{t(locale, 'admin.dashboard.title')}</h1>
-        <p className="text-sm text-secondary mt-1">
+        {/* Phones already show the date in the greeting at the top. */}
+        <p className="hidden md:block text-sm text-secondary mt-1">
           {today.toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </div>

@@ -16,8 +16,10 @@ import {
   REQUEST_UNAVAILABLE_MESSAGE,
   logAuthInfraFailure,
 } from '@/lib/auth/infra-error'
-import type { Language, SessionUser, UserRole, UserStatus } from '@/lib/auth/types'
+import type { AuthUser, Language, SessionUser, UserRole, UserStatus } from '@/lib/auth/types'
 import { hasAcceptedCurrentTerms, recordConsentForProfile } from './consent'
+import { makeTicket, readTicket, verifyCode, decryptSecret } from '@/lib/auth/totp'
+import { logSecurityEvent } from '@/lib/security-log'
 
 // Best-effort — lets the owner panel show when each account last got in,
 // and how many times, without ever blocking a login over it. Counts as
@@ -40,7 +42,7 @@ export async function login(
   email: string,
   password: string,
   locale?: Language
-): Promise<{ error?: string; role?: UserRole; status?: UserStatus; token?: string; needs_consent?: boolean; name?: string }> {
+): Promise<LoginResult> {
 
   if (!email?.trim() || !password) {
     return { error: 'Email and password are required.' }
@@ -120,10 +122,78 @@ export async function login(
     }
   }
 
+  // Platform owner: two-step verification (authenticator-app code) when
+  // turned on in Owner › Security. The password alone never opens the panel.
+  if (user.role === 'owner') {
+    const mfa = await ownerMfaState(user.id)
+    if (mfa?.enabled) {
+      await logSecurityEvent('owner_password_ok_code_asked', { profileId: user.id, email: user.email })
+      return { mfa: true, ticket: makeTicket(user.id) }
+    }
+  }
+
+  return completeLogin(user)
+}
+
+async function ownerMfaState(profileId: string): Promise<{ enabled: boolean; secret_enc: string; last_used_step: number | null } | null> {
+  try {
+    const { data } = await createServiceRoleClient()
+      .from('owner_mfa').select('enabled, secret_enc, last_used_step').eq('profile_id', profileId).maybeSingle()
+    return data ?? null
+  } catch {
+    return null
+  }
+}
+
+type LoginResult = { error?: string; role?: UserRole; status?: UserStatus; token?: string; needs_consent?: boolean; name?: string; mfa?: boolean; ticket?: string }
+
+// Second step of the owner login: the 6-digit code from the authenticator app.
+export async function verifyOwnerCode(ticket: string, code: string): Promise<LoginResult> {
+  const profileId = readTicket(ticket)
+  if (!profileId) return { error: 'Session expired.' }
+  let row
+  try {
+    const { data } = await createServiceRoleClient()
+      .from('profiles').select('id, email, full_name, phone, role, auth_status, language, password_hash, company_id, created_at')
+      .eq('id', profileId).maybeSingle()
+    row = data
+  } catch {
+    return { error: LOGIN_UNAVAILABLE_MESSAGE }
+  }
+  if (!row || row.role !== 'owner') return { error: 'Session expired.' }
+  if (await isLoginRateLimited(row.email)) return { error: LOGIN_RATE_LIMITED_MESSAGE }
+  const mfa = await ownerMfaState(row.id)
+  if (!mfa?.enabled) return { error: 'Session expired.' }
+  let step: number | null = null
+  try { step = verifyCode(decryptSecret(mfa.secret_enc), code, mfa.last_used_step) } catch { step = null }
+  if (step == null) {
+    await recordFailedLogin(row.email)
+    await logSecurityEvent('owner_code_wrong', { profileId: row.id, email: row.email })
+    return { error: 'Invalid code.' }
+  }
+  await createServiceRoleClient().from('owner_mfa').update({ last_used_step: step }).eq('profile_id', row.id)
+  await clearFailedLogins(row.email)
+  const user: AuthUser = {
+    id: row.id, email: row.email, full_name: row.full_name, phone: row.phone, role: row.role,
+    status: row.auth_status, language: row.language ?? 'en', password_hash: '', company_id: row.company_id, created_at: row.created_at,
+  }
+  return completeLogin(user)
+}
+
+async function completeLogin(user: AuthUser): Promise<LoginResult> {
   await recordAccess(user.id, user.company_id)
 
   const sessionUser = toSessionUser(user)
   setSessionCookie(sessionUser)
+
+  if (user.role === 'owner') {
+    await logSecurityEvent('owner_login', { profileId: user.id, email: user.email })
+    // Phone alert to the owners on every owner sign-in.
+    try {
+      const { notifyOwners } = await import('@/lib/push')
+      await notifyOwners({ title: 'Admin master: login', body: `${user.email} entrou no painel do dono.`, url: '/owner/security' })
+    } catch { /* push not set up */ }
+  }
 
   // Also handed back to the client to keep in localStorage as a fallback —
   // iOS can wipe cookies for home-screen-installed apps when they're fully
