@@ -387,3 +387,16 @@ html.dark .name-gradient {
 
 /* While the opening animation shows, the iPhone strips take its colour. */
 html:has(#orbit-splash) { background: #0A0A0C !important; }
+
+/* Glass strip under a project's status bar ("+ Add cover photo"):
+   a see-through tint of the status colour with a glossy top highlight. */
+.glass-strip {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.15) 55%, rgba(255,255,255,0) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.04);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+html.dark .glass-strip {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.25);
+}

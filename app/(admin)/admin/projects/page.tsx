@@ -51,11 +51,13 @@ const STATUS_COLORS: Record<string, { bar: string; tint?: string }> = {
   active:    { bar: 'bg-green', tint: 'bg-green/10 text-green' },
   completed: { bar: 'bg-blue', tint: 'bg-blue/10 text-blue' },
   on_hold:   { bar: 'bg-amber', tint: 'bg-amber/10 text-amber' },
+  cancelled: { bar: 'bg-[var(--text-tertiary)]', tint: 'bg-black/[0.04] text-tertiary' },
 }
 
 function statusBadge(s: string, t: (key: string) => string) {
   if (s === 'active') return <Badge variant="green">{t('common.active')}</Badge>
   if (s === 'completed') return <Badge variant="blue">{t('common.completed')}</Badge>
+  if (s === 'cancelled') return <Badge variant="gray">{t('admin.projectDetail.statusCancelled')}</Badge>
   return <Badge variant="amber">{t('admin.projects.statusOnHold')}</Badge>
 }
 
@@ -112,7 +114,7 @@ function ProjectCard({
             onClick={e => e.stopPropagation()}
           >
             <div className={`h-1 w-full ${colors.bar} opacity-70`} />
-            <div className={`h-6 w-full flex items-center justify-center gap-1 ${colors.tint ?? 'bg-surface-elevated text-secondary'} backdrop-blur-sm text-[11px] font-medium group-active/cover:opacity-70 transition`}>
+            <div className={`h-6 w-full flex items-center justify-center gap-1 glass-strip ${colors.tint ?? 'bg-surface-elevated text-secondary'} text-[11px] font-medium group-active/cover:opacity-70 transition`}>
               {uploadingCover ? (
                 <span className="w-3 h-3 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
               ) : (
