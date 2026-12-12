@@ -168,8 +168,6 @@ html.cap-inset body {
    is detected in app/layout.tsx and then uses the normal full-screen rules,
    with the bars reaching the very edges. */
 html.cap-inset { background: var(--background); }
-/* Light mode in the app: the page's first colour is the top bar's white. */
-html.cap-inset:not(.dark) { background: var(--surface); }
 /* The page stops just above the home-bar strip. Fade the content out softly
    into the page colour there instead of a hard cut line (it read as a bar in
    dark mode). */

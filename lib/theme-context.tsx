@@ -41,13 +41,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const next: Theme = theme === 'light' ? 'dark' : 'light'
     setTheme(next)
     localStorage.setItem('orbit-theme', next)
-    // Current iPhone app: it picks the colour of the clock/home-bar strips
-    // when the page first paints. Switching to light reloads quickly so the
-    // page starts light and the strips can follow.
-    if (next === 'light' && document.documentElement.classList.contains('cap-inset')) {
-      window.location.reload()
-      return
-    }
     document.documentElement.classList.toggle('dark', next === 'dark')
     syncStatusBar(next)
   }
