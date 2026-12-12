@@ -152,6 +152,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
   const load = useCallback(async () => {
     if (period === 'custom' && (!customStart || !customEnd)) return
     setLoading(true)
+    try {
     const supabase = createClient()
     const start = getPeriodStart(period, customStart)
     const end = getPeriodEnd(period, customEnd)
@@ -357,7 +358,9 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
     }
 
     setRows(Array.from(empMap.values()).sort((a, b) => b.totalPay - a.totalPay))
-    setLoading(false)
+    } finally {
+      setLoading(false)
+    }
   }, [period, customStart, customEnd, companyId])
 
   useEffect(() => { load() }, [load])
@@ -561,6 +564,7 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
   const load = useCallback(async () => {
     if (period === 'custom' && (!customStart || !customEnd)) return
     setLoading(true)
+    try {
     const supabase = createClient()
     const start = getPeriodStart(period, customStart)
     const end = getPeriodEnd(period, customEnd)
@@ -577,7 +581,9 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
 
     const { data } = await query
     setExpenses((data ?? []) as unknown as ExpenseRow[])
-    setLoading(false)
+    } finally {
+      setLoading(false)
+    }
   }, [period, customStart, customEnd, companyId])
 
   useEffect(() => { load() }, [load])
@@ -693,6 +699,7 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
   const load = useCallback(async () => {
     if (period === 'custom' && (!customStart || !customEnd)) return
     setLoading(true)
+    try {
     const supabase = createClient()
     const start = getPeriodStart(period, customStart)
     const end = getPeriodEnd(period, customEnd)
@@ -709,7 +716,9 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
 
     const { data } = await query
     setTrips((data ?? []) as unknown as MileageRow[])
-    setLoading(false)
+    } finally {
+      setLoading(false)
+    }
   }, [period, customStart, customEnd, companyId])
 
   useEffect(() => { load() }, [load])

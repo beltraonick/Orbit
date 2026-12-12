@@ -333,6 +333,8 @@ const M: Record<string, Tr> = {
   "Per project, for the client": { en: "Per project, for the client", pt: "Por projeto, para o cliente", es: "Por proyecto, para el cliente" },
   "Delete entry": { en: "Delete entry", pt: "Excluir ponto", es: "Eliminar registro" },
   "Edit Manual Compensation": { en: "Edit Manual Compensation", pt: "Editar pagamento manual", es: "Editar pago manual" },
+  "New project": { en: "New project", pt: "Novo projeto", es: "Nuevo proyecto" },
+  "Start": { en: "Start", pt: "Começar", es: "Empezar" },
   "Delete this job site?": { en: "Delete this job site?", pt: "Apagar este local de obra?", es: "¿Eliminar este sitio de obra?" },
   "Toggle conversations": { en: "Toggle conversations", pt: "Mostrar conversas", es: "Mostrar conversaciones" },
   "até": { en: "to", pt: "até", es: "hasta" },

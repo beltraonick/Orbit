@@ -7,6 +7,7 @@ import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
 import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useAIConsent } from '@/components/AIConsent'
+import { ProjectBuilder } from '@/components/processes/ProjectBuilder'
 
 interface ActionInfo {
   tool: string
@@ -73,6 +74,7 @@ function ActionCard({ message, onDecide, t }: {
   t: (key: string) => string
 }) {
   const action = message.action!
+  if (action.tool === 'build_project') return <BuildProjectCard message={message} onDecide={onDecide} t={t} />
   return (
     <div className="max-w-[85%] md:max-w-[65%] rounded-card border border-brand/25 bg-brand/5 px-3.5 py-3 space-y-2">
       <p className="text-sm text-primary">{action.summary}</p>
@@ -101,6 +103,45 @@ function ActionCard({ message, onDecide, t }: {
       {action.status === 'cancelled' && (
         <p className="text-xs text-tertiary">{t('admin.aiChat.actionCancelled')}</p>
       )}
+    </div>
+  )
+}
+
+// "Build a whole project" card: opens the tap-to-answer project builder with
+// what the admin already said filled in. Nothing is created until they tap
+// Create at the end; the card then shows as done.
+function BuildProjectCard({ message, onDecide, t }: {
+  message: Message
+  onDecide: (messageId: string, decision: 'confirm' | 'cancel') => void
+  t: (key: string) => string
+}) {
+  const action = message.action!
+  const [open, setOpen] = useState(false)
+  const tx = useTx()
+  const args = action.args ?? {}
+  return (
+    <div className="max-w-[88%] md:max-w-[65%] rounded-2xl bg-surface border border-[var(--border)] px-4 py-3.5 space-y-3 shadow-sm">
+      <div className="flex items-center gap-2.5">
+        <span className="w-8 h-8 rounded-[9px] bg-brand flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="#fff" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.2" /><rect x="4" y="14" width="6" height="6" rx="1.2" /><path d="M14 6h6M14 9h4M14 16h6M14 19h4" /></svg>
+        </span>
+        <p className="text-[15px] font-semibold text-primary leading-snug">{args.project_name || tx('New project')}</p>
+      </div>
+      <p className="text-sm text-secondary leading-snug">{action.summary}</p>
+      {action.status === 'proposed' && (
+        <div className="flex gap-2">
+          <button onClick={() => setOpen(true)} className="flex-1 h-10 rounded-xl bg-brand text-white text-sm font-semibold active:opacity-80">{tx('Start')}</button>
+          <button onClick={() => onDecide(message.id!, 'cancel')} className="h-10 px-4 rounded-xl bg-surface-elevated text-sm text-secondary">{t('common.cancel')}</button>
+        </div>
+      )}
+      {action.status === 'confirmed' && <p className="text-xs text-green">✓ {t('admin.aiChat.actionDone')}</p>}
+      {action.status === 'cancelled' && <p className="text-xs text-tertiary">{t('admin.aiChat.actionCancelled')}</p>}
+      <ProjectBuilder
+        open={open}
+        onClose={() => setOpen(false)}
+        prefill={{ projectName: args.project_name, unitCount: Number(args.unit_count) || undefined, processHint: args.process_hint }}
+        onCreated={() => onDecide(message.id!, 'confirm')}
+      />
     </div>
   )
 }

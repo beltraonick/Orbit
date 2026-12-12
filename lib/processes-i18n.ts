@@ -1,0 +1,130 @@
+// Texts for the Processes screen and the project builder (three languages).
+import type { Lang } from '@/lib/processes'
+
+const en = {
+  title: 'Processes',
+  subtitle: 'Your ways of building a job. Turn one into a project with all its tasks in one tap.',
+  tabStandard: 'Orbit Standard',
+  tabCompany: 'My company',
+  search: 'Search',
+  catHotel: 'Hospitality', catResidential: 'Residential', catFinishing: 'Finishing', catOther: 'Other',
+  stepsPer: '{n} steps per {unit}', steps: '{n} steps', areas: '{n} areas', area1: '1 area', usedTimes: 'used {n}×',
+  emptyCompany: 'No processes yet. Copy one from Orbit Standard or create your own.',
+  newProcess: 'New process', edit: 'Edit', done: 'Done', cancel: 'Cancel', save: 'Save', back: 'Back', delete: 'Delete process',
+  standardBadge: 'ORBIT STANDARD',
+  copyToCompany: 'Copy to my company', useProcess: 'Create a project with it',
+  name: 'Name', category: 'Category', repeatFor: 'Repeat for each', noUnit: 'Nothing (whole job)',
+  unitPlaceholder: 'e.g. Room, Apartment, Floor',
+  stepsOf: 'Steps of each {unit}', stepsWhole: 'Steps', fixedAreas: 'Fixed areas',
+  addStep: 'Add step', addArea: 'Add area', newItem: 'Type and press Add',
+  fixedHint: 'Done once for the whole job (lobby, corridors…).',
+  standardHint: 'Orbit Standard processes are kept by Orbit. Copy one to your company to change it.',
+  saved: 'Saved', deleteConfirm: 'Delete this process? Projects already created stay as they are.',
+  conflictTitle: 'You already have a process with this name.', conflictUpdate: 'Update it', conflictNew: 'Save as new',
+  // builder
+  newProject: 'New project', step1: 'Which process?', step1Hint: 'You can change everything next.',
+  scratch: 'Start from scratch', scratchHint: 'Type your own steps',
+  continue: 'Continue', projectName: 'Project name', projectNamePh: 'e.g. Hampton Inn — Beckley',
+  units: '{unit}s', howNumbered: 'How are they numbered?',
+  modeSequence: 'Sequence', modeFloors: 'By floor', modeList: 'Type a list',
+  from: 'From', to: 'To', floorsCount: 'Floors', perFloor: 'Per floor', firstFloor: 'First floor',
+  listPh: '101-120, 201-220, Suite A…',
+  unitsPreview: '{n} {unit}s: {range}',
+  summary: 'Summary', tasksTotal: '{n} tasks', perUnitLine: '{units} {unit}s · {steps} steps each (checklist)',
+  wholeLine: '{steps} tasks', fixedLine: '+ {n} areas',
+  saveAsCompany: 'Save as my company’s process', saveAsHint: 'Use it next time',
+  create: 'Create project', creating: 'Creating…',
+  created: 'Project created with {n} tasks.', openProject: 'Open project',
+  tooMany: 'That is too many tasks at once.',
+  needTable: 'Processes are not set up yet. Ask the account owner to finish the setup.',
+  icon: 'Symbol', iconHint: 'Tap a symbol to choose it.',
+}
+type Dict = typeof en
+
+const pt: Dict = {
+  title: 'Processos',
+  subtitle: 'Os jeitos de fazer uma obra. Transforme um em projeto com todas as tarefas em um toque.',
+  tabStandard: 'Padrão Orbit',
+  tabCompany: 'Minha empresa',
+  search: 'Buscar',
+  catHotel: 'Hotelaria', catResidential: 'Residencial', catFinishing: 'Acabamento', catOther: 'Outros',
+  stepsPer: '{n} etapas por {unit}', steps: '{n} etapas', areas: '{n} áreas', area1: '1 área', usedTimes: 'usado {n}×',
+  emptyCompany: 'Nenhum processo ainda. Copie um do Padrão Orbit ou crie o seu.',
+  newProcess: 'Novo processo', edit: 'Editar', done: 'OK', cancel: 'Cancelar', save: 'Salvar', back: 'Voltar', delete: 'Apagar processo',
+  standardBadge: 'PADRÃO ORBIT',
+  copyToCompany: 'Copiar para minha empresa', useProcess: 'Criar um projeto com ele',
+  name: 'Nome', category: 'Categoria', repeatFor: 'Repetir para cada', noUnit: 'Nada (obra inteira)',
+  unitPlaceholder: 'ex.: Quarto, Apartamento, Andar',
+  stepsOf: 'Etapas de cada {unit}', stepsWhole: 'Etapas', fixedAreas: 'Áreas fixas',
+  addStep: 'Adicionar etapa', addArea: 'Adicionar área', newItem: 'Digite e toque em Adicionar',
+  fixedHint: 'Feitas uma vez para a obra toda (lobby, corredores…).',
+  standardHint: 'Os processos Padrão Orbit são mantidos pela Orbit. Copie um para sua empresa para mudar.',
+  saved: 'Salvo', deleteConfirm: 'Apagar este processo? Os projetos já criados continuam iguais.',
+  conflictTitle: 'Você já tem um processo com esse nome.', conflictUpdate: 'Atualizar ele', conflictNew: 'Salvar como novo',
+  newProject: 'Novo projeto', step1: 'Qual processo usar?', step1Hint: 'Você pode mudar tudo depois.',
+  scratch: 'Começar do zero', scratchHint: 'Digite suas etapas',
+  continue: 'Continuar', projectName: 'Nome do projeto', projectNamePh: 'ex.: Hampton Inn — Beckley',
+  units: '{unit}s', howNumbered: 'Como são numerados?',
+  modeSequence: 'Sequência', modeFloors: 'Por andar', modeList: 'Digitar lista',
+  from: 'De', to: 'Até', floorsCount: 'Andares', perFloor: 'Por andar', firstFloor: 'Primeiro andar',
+  listPh: '101-120, 201-220, Suíte A…',
+  unitsPreview: '{n} {unit}s: {range}',
+  summary: 'Resumo', tasksTotal: '{n} tarefas', perUnitLine: '{units} {unit}s · {steps} etapas cada (checklist)',
+  wholeLine: '{steps} tarefas', fixedLine: '+ {n} áreas',
+  saveAsCompany: 'Salvar como processo da empresa', saveAsHint: 'Para usar da próxima vez',
+  create: 'Criar projeto', creating: 'Criando…',
+  created: 'Projeto criado com {n} tarefas.', openProject: 'Abrir projeto',
+  tooMany: 'São tarefas demais de uma vez.',
+  needTable: 'Os processos ainda não foram configurados. Peça ao dono da conta para terminar a configuração.',
+  icon: 'Símbolo', iconHint: 'Toque em um símbolo para escolher.',
+}
+
+const es: Dict = {
+  title: 'Procesos',
+  subtitle: 'Tus formas de hacer una obra. Conviértela en proyecto con todas sus tareas en un toque.',
+  tabStandard: 'Estándar Orbit',
+  tabCompany: 'Mi empresa',
+  search: 'Buscar',
+  catHotel: 'Hotelería', catResidential: 'Residencial', catFinishing: 'Acabados', catOther: 'Otros',
+  stepsPer: '{n} pasos por {unit}', steps: '{n} pasos', areas: '{n} áreas', area1: '1 área', usedTimes: 'usado {n}×',
+  emptyCompany: 'Aún no hay procesos. Copia uno del Estándar Orbit o crea el tuyo.',
+  newProcess: 'Nuevo proceso', edit: 'Editar', done: 'Listo', cancel: 'Cancelar', save: 'Guardar', back: 'Volver', delete: 'Eliminar proceso',
+  standardBadge: 'ESTÁNDAR ORBIT',
+  copyToCompany: 'Copiar a mi empresa', useProcess: 'Crear un proyecto con él',
+  name: 'Nombre', category: 'Categoría', repeatFor: 'Repetir para cada', noUnit: 'Nada (obra completa)',
+  unitPlaceholder: 'ej.: Habitación, Apartamento, Piso',
+  stepsOf: 'Pasos de cada {unit}', stepsWhole: 'Pasos', fixedAreas: 'Áreas fijas',
+  addStep: 'Agregar paso', addArea: 'Agregar área', newItem: 'Escribe y toca Agregar',
+  fixedHint: 'Se hacen una vez para toda la obra (lobby, pasillos…).',
+  standardHint: 'Los procesos Estándar Orbit los mantiene Orbit. Copia uno a tu empresa para cambiarlo.',
+  saved: 'Guardado', deleteConfirm: '¿Eliminar este proceso? Los proyectos ya creados no cambian.',
+  conflictTitle: 'Ya tienes un proceso con este nombre.', conflictUpdate: 'Actualizarlo', conflictNew: 'Guardar como nuevo',
+  newProject: 'Nuevo proyecto', step1: '¿Qué proceso usar?', step1Hint: 'Puedes cambiar todo después.',
+  scratch: 'Empezar de cero', scratchHint: 'Escribe tus pasos',
+  continue: 'Continuar', projectName: 'Nombre del proyecto', projectNamePh: 'ej.: Hampton Inn — Beckley',
+  units: '{unit}s', howNumbered: '¿Cómo se numeran?',
+  modeSequence: 'Secuencia', modeFloors: 'Por piso', modeList: 'Escribir lista',
+  from: 'Desde', to: 'Hasta', floorsCount: 'Pisos', perFloor: 'Por piso', firstFloor: 'Primer piso',
+  listPh: '101-120, 201-220, Suite A…',
+  unitsPreview: '{n} {unit}s: {range}',
+  summary: 'Resumen', tasksTotal: '{n} tareas', perUnitLine: '{units} {unit}s · {steps} pasos cada una (checklist)',
+  wholeLine: '{steps} tareas', fixedLine: '+ {n} áreas',
+  saveAsCompany: 'Guardar como proceso de la empresa', saveAsHint: 'Para usarlo la próxima vez',
+  create: 'Crear proyecto', creating: 'Creando…',
+  created: 'Proyecto creado con {n} tareas.', openProject: 'Abrir proyecto',
+  tooMany: 'Son demasiadas tareas a la vez.',
+  needTable: 'Los procesos aún no están configurados. Pide al dueño de la cuenta que termine la configuración.',
+  icon: 'Símbolo', iconHint: 'Toca un símbolo para elegirlo.',
+}
+
+const DICTS: Record<Lang, Dict> = { en, pt, es }
+
+export function procText(lang: string | null | undefined) {
+  const d = DICTS[(lang as Lang)] ?? en
+  return (key: keyof Dict, vars?: Record<string, string | number>) => {
+    let s = d[key] ?? en[key]
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v))
+    return s
+  }
+}
+export type ProcText = ReturnType<typeof procText>

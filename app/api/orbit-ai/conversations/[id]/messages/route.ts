@@ -2,6 +2,7 @@ import { getCurrentUser } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 import { buildCompanyContext, buildSystemPrompt, chatWithTools, AI_UNAVAILABLE_MESSAGE } from '@/lib/orbit-ai'
 import { ORBIT_AI_TOOLS, READ_TOOL_NAMES, executeReadTool, buildActionSummary } from '@/lib/orbit-ai-tools'
+import { wantsProjectBuilder } from '@/lib/ai-intent'
 import { featureLockedResponse } from '@/lib/billing'
 
 async function loadConversation(companyId: string, conversationId: string) {
@@ -115,7 +116,24 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     // Tool call(s) — any write tools take priority and pause for confirmation.
     // The model may propose several (e.g. 2-3 distinct create_task ideas in
     // one turn) — each becomes its own message with its own confirm/cancel.
-    const writeCalls = result.calls.filter(c => !READ_TOOL_NAMES.includes(c.name as (typeof READ_TOOL_NAMES)[number]))
+    let writeCalls = result.calls.filter(c => !READ_TOOL_NAMES.includes(c.name as (typeof READ_TOOL_NAMES)[number]))
+    // The project builder only opens when the admin's own words ask to create
+    // a whole project / many tasks (lib/ai-intent.ts) — never for a single
+    // word, a question or one task.
+    const blockedBuild = writeCalls.filter(c => c.name === 'build_project' && !wantsProjectBuilder(content))
+    if (blockedBuild.length > 0) {
+      writeCalls = writeCalls.filter(c => !blockedBuild.includes(c))
+      if (writeCalls.length === 0) {
+        loopMessages.push(result.assistantMessage)
+        for (const call of result.calls) {
+          const toolResult = call.name === 'build_project'
+            ? 'Not opened: the admin did not ask to create a whole project. Answer their message normally (or ask one short question), without opening the builder.'
+            : await executeReadTool(call.name, call.args, companyId)
+          loopMessages.push({ role: 'tool', tool_call_id: call.id, name: call.name, content: toolResult })
+        }
+        continue
+      }
+    }
     if (writeCalls.length > 0) {
       const saved = []
       for (const call of writeCalls) {

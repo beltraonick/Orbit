@@ -56,11 +56,45 @@ export function refreshSupabaseAccessToken(): Promise<string | null> {
 // `anon`, which migration 044 no longer lets read anything — so e.g. opening
 // a project detail page returned no row and showed "Project not found".
 // Waiting for the first token here closes that race for every page.
+// On the iPhone app, coming back after switching to another app can leave the
+// old network connection dead: a request sent on it never answers and the
+// screen stays on its loading skeleton forever. Reads (GET/HEAD) therefore
+// give up after a while and are tried once more on a fresh connection.
+// Writes are never retried or cut short, so nothing can be saved twice.
+const READ_TIMEOUTS_MS = [8_000, 20_000]
+
+function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit | undefined, ms: number): Promise<Response> {
+  const controller = new AbortController()
+  const outer = init?.signal
+  if (outer) {
+    if (outer.aborted) controller.abort()
+    else outer.addEventListener('abort', () => controller.abort(), { once: true })
+  }
+  const timer = setTimeout(() => controller.abort(), ms)
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer))
+}
+
+async function resilientFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') return fetch(input, init)
+  let lastError: unknown
+  for (const ms of READ_TIMEOUTS_MS) {
+    try {
+      return await fetchWithTimeout(input, init, ms)
+    } catch (e) {
+      lastError = e
+      if (init?.signal?.aborted) break // the caller cancelled it on purpose
+    }
+  }
+  throw lastError
+}
+
 export function createClient() {
   return createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { fetch: resilientFetch },
       accessToken: async () => {
         if (!tokenResolved) await refreshSupabaseAccessToken()
         return currentAccessToken

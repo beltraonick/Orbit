@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // WRITE tools never execute automatically — the model proposing one just
 // pauses the turn for the admin to explicitly confirm or cancel.
 export const READ_TOOL_NAMES = ['list_change_orders', 'list_tasks', 'get_project_detail', 'get_payroll_summary'] as const
-export const WRITE_TOOL_NAMES = ['create_task', 'create_change_order', 'mark_task_complete'] as const
+export const WRITE_TOOL_NAMES = ['create_task', 'create_change_order', 'mark_task_complete', 'build_project'] as const
 
 export const ORBIT_AI_TOOLS = [
   {
@@ -88,6 +88,21 @@ export const ORBIT_AI_TOOLS = [
           description: { type: 'string' },
         },
         required: ['title', 'project_name', 'amount'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'build_project',
+      description: 'Open the project builder when the admin wants to create a WHOLE new project or job with MANY tasks at once (e.g. "create the hotel renovation with 100 rooms plus the public areas", "set up a 40-apartment building", "make all the tasks for this job"). The builder asks a few tap-to-answer questions (which process/steps, how units are numbered) and creates the project and every task in one go. Do NOT use it for one single task (use create_task) or for questions. Fill in only what the admin actually said.',
+      parameters: {
+        type: 'object',
+        properties: {
+          project_name: { type: 'string', description: 'Name of the new project, if the admin said one.' },
+          unit_count: { type: 'number', description: 'How many repeated units (rooms, apartments, houses…), if said.' },
+          process_hint: { type: 'string', description: 'Kind of job, e.g. "hotel renovation", "apartment building", "interior paint".' },
+        },
       },
     },
   },
@@ -209,6 +224,11 @@ export async function buildActionSummary(name: string, args: any, companyId: str
     }
   }
 
+  if (name === 'build_project') {
+    const parts = [args?.project_name ? `"${args.project_name}"` : null, args?.unit_count ? `${args.unit_count} units` : null, args?.process_hint ?? null].filter(Boolean)
+    return { summary: `Build a new project${parts.length ? ` — ${parts.join(' · ')}` : ''}. Answer a few quick questions and every task is created at once.`, valid: true }
+  }
+
   if (name === 'mark_task_complete') {
     const task = await findTaskByTitle(supabase, companyId, args?.task_title ?? '')
     if (!task) return { summary: `Mark "${args?.task_title}" as complete — but no matching open task was found.`, valid: false }
@@ -266,6 +286,12 @@ export async function executeWriteTool(
     const { error } = await supabase.from('tasks').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', task.id)
     if (error) return { ok: false, message: error.message }
     return { ok: true, message: `"${task.title}" marked as completed.` }
+  }
+
+  if (name === 'build_project') {
+    // The project and tasks are created by the builder in the app (it calls
+    // createProjectFromProcess); confirming only closes the card.
+    return { ok: true, message: args?._result ? String(args._result) : 'Project created.' }
   }
 
   return { ok: false, message: 'Unknown action.' }

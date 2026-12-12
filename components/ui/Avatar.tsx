@@ -27,7 +27,7 @@ function getColor(name: string) {
     'bg-blue/20 text-blue',
     'bg-green/20 text-green',
     'bg-amber/20 text-amber',
-    'bg-purple-500/20 text-purple-400',
+    'bg-purple/20 text-purple',
   ]
   const idx = name.charCodeAt(0) % colors.length
   return colors[idx]

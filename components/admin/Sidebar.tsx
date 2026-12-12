@@ -190,6 +190,16 @@ function useNav() {
     ),
   },
   {
+    label: t('common.nav.processes'),
+    mobileLabel: t('common.nav.processes'),
+    href: '/admin/processes',
+    icon: (
+      <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]">
+        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM12 4.5a1 1 0 011-1h3a1 1 0 110 2h-3a1 1 0 01-1-1zM12 8a1 1 0 011-1h3a1 1 0 110 2h-3a1 1 0 01-1-1zM12 12.5a1 1 0 011-1h3a1 1 0 110 2h-3a1 1 0 01-1-1zM12 16a1 1 0 011-1h3a1 1 0 110 2h-3a1 1 0 01-1-1z" />
+      </svg>
+    ),
+  },
+  {
     label: t('common.nav.approvals'),
     mobileLabel: t('common.nav.approvals'),
     href: '/admin/approvals',
@@ -219,6 +229,7 @@ const PRIMARY_HREFS = ['/admin/dashboard', '/admin/projects', '/admin/reports']
 const OPERATIONS_HREFS = [
   '/admin/employees',
   '/admin/tasks',
+  '/admin/processes',
   '/admin/members',
   '/admin/team-clock',
   '/admin/schedule',
