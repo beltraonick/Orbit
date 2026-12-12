@@ -160,39 +160,35 @@ html.cap-inset body {
   overscroll-behavior-y: none;
   min-height: 0;
 }
-/* The strips behind the clock/Wi-Fi and under the bottom bar are drawn by the
-   iPhone in the page's root colour. Paint the root the same grey as the top
-   bar and bottom bar so they read as one piece; the page itself keeps its
-   normal background on <body>. */
+/* iPhone app (current App Store build, contentInset 'always'): the clock strip
+   and the home-bar strip are drawn by the app itself in a fixed dark colour
+   and the page cannot paint there. So nothing is pushed into them: on a real
+   iPhone that only left an empty band inside the top bar. The next app build
+   draws the page full-screen (capacitor.config.ts: contentInset 'never'); it
+   is detected in app/layout.tsx and then uses the normal full-screen rules,
+   with the bars reaching the very edges. */
 html.cap-inset { background: var(--background); }
-html.cap-inset:has(.bleed-top) { background: var(--surface); }
-/* Company panel: the page runs behind the clock strip and the home-bar strip
-   too, so content scrolls under the glass bottom bar to the very edge. */
-html.cap-inset .admin-shell {
-  top: calc(-1 * env(safe-area-inset-top, 0px));
-  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+/* The page stops just above the home-bar strip. Fade the content out softly
+   into the page colour there instead of a hard cut line (it read as a bar in
+   dark mode). */
+html.cap-inset body::after {
+  content: '';
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
+  z-index: 35;
 }
-html.cap-inset .admin-shell > main {
-  padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+/* Dark mode in the current iPhone app: the strips the app paints behind the
+   clock and under the home bar are #111113 — the same as the dark page
+   background. Give the top bar that exact colour too so bar and strip read as
+   one piece, like a normal iPhone app. (Light mode needs the 1.1 app build.) */
+@media (max-width: 767px), (max-height: 499px) {
+  html.dark.cap-inset .glass-bar { background: #111113 !important; }
 }
-/* iPhone app: top bar and bottom bars reach the very edge of the screen
-   (behind the clock and the home bar), like a normal iPhone app. The iPhone
-   keeps those two strips outside the page, so the bars are pushed into them
-   and padded back by the same amount. */
-html.cap-inset .safe-bottom.fixed,
-html.cap-inset .bleed-bottom {
-  bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) !important;
-  /* Icons sit just above the home bar, not a full strip higher. */
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important;
-}
-/* Closed bottom sheets park just below the screen; push them well past the
-   home-bar strip too so no edge of them peeks out there. */
-html.cap-inset .translate-y-full { --tw-translate-y: calc(100% + 120px); }
-html.cap-inset .bleed-top {
-  top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
-  padding-top: env(safe-area-inset-top, 0px) !important;
-}
+/* Closed bottom sheets park just below the screen. */
+html.cap-inset .translate-y-full { --tw-translate-y: calc(100% + 40px); }
 html.cap-inset body { background: var(--background); }
 html.cap-inset .min-h-screen { min-height: var(--app-h); }
 html.cap-inset .h-screen { height: var(--app-h); }
@@ -203,11 +199,11 @@ html.cap-inset:has(.admin-shell) body { overflow: hidden; }
 .safe-top    { padding-top: var(--sat); }
 /* admin mobile main: below fixed header (3.5rem) + status bar; resets on md */
 .pt-safe-header { padding-top: calc(3.5rem + var(--sat)); }
-@media (min-width: 768px) { .pt-safe-header { padding-top: 0; } }
+@media (min-width: 768px) and (min-height: 500px) { .pt-safe-header { padding-top: 0; } }
 /* admin mobile main: room for the fixed bottom tab bar + home indicator, so
    the last rows of long pages (Reports, Employees) are never hidden. */
 .pb-admin-nav { padding-bottom: calc(5.5rem + var(--sab)); }
-@media (min-width: 768px) { .pb-admin-nav { padding-bottom: 0; } }
+@media (min-width: 768px) and (min-height: 500px) { .pb-admin-nav { padding-bottom: 0; } }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -330,7 +326,7 @@ input:-webkit-autofill:focus {
 @keyframes hub-spin-ccw { to { transform: rotate(-360deg); } }
 
 /* Floating glass bottom bar (iPhone style). Phones only; desktop has the sidebar. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 499px) {
   .glass-nav {
     left: 12px !important;
     right: 12px !important;
@@ -348,9 +344,9 @@ input:-webkit-autofill:focus {
     border-color: rgba(255, 255, 255, 0.13) !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
-  /* iPhone app: the bottom of the page already stops above the home bar, so
-     sit the capsule just above the home bar instead. */
-  html.cap-inset .glass-nav { bottom: calc(20px - env(safe-area-inset-bottom, 0px)) !important; }
+  /* iPhone app (strips drawn by the app): the page already stops above the
+     home bar, so the capsule sits right at the bottom edge of the page. */
+  html.cap-inset .glass-nav { bottom: 6px !important; }
 }
 
 /* Person's name in the greeting: soft gradient from the text colour into the
@@ -367,7 +363,7 @@ html.dark .name-gradient {
 }
 
 /* Glass top bar (phones). */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 499px) {
   .glass-bar {
     background: rgba(255, 255, 255, 0.78) !important;
     -webkit-backdrop-filter: blur(22px) saturate(180%);
@@ -381,7 +377,7 @@ html.dark .name-gradient {
 }
 
 /* Bottom bar hidden while scrolling down (see lib/use-hide-on-scroll). */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 499px) {
   .nav-hidden { transform: translateY(calc(100% + 40px)); }
 }
 
