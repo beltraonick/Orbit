@@ -17,7 +17,7 @@ import {
   toDateStr,
   type CompanyPeriodSettings,
 } from '@/lib/employee-period'
-import { createManualCompensation, deleteManualCompensation, listManualCompensations, type CompensationCategory } from '@/app/actions/manualCompensationActions'
+import { createManualCompensation, updateManualCompensation, deleteManualCompensation, listManualCompensations, type CompensationCategory } from '@/app/actions/manualCompensationActions'
 import { getPayApprovals, type PayApproval } from '@/app/actions/payApprovalActions'
 import { PayApprovalsPanel, approvalStatus, type ApprovalPerson } from './PayApprovalsPanel'
 
@@ -99,6 +99,7 @@ interface ManualCompRow {
   category: CompensationCategory
   description: string
   projectName: string | null
+  projectId?: string | null
   locked: boolean
 }
 
@@ -167,6 +168,7 @@ export function PayrollManager() {
   const [reimbRows, setReimbRows] = useState<ReimbRow[]>([])
   const [people, setPeople] = useState<Person[]>([])
   const [showAddManual, setShowAddManual] = useState(false)
+  const [editingManualId, setEditingManualId] = useState<string | null>(null)
   const [manualForm, setManualForm] = useState({
     personKey: '', amount: '', date: '', category: 'extra_work' as CompensationCategory, description: '', projectId: '',
   })
@@ -348,6 +350,7 @@ export function PayrollManager() {
         category: m.category as CompensationCategory,
         description: m.description as string,
         projectName: (m.project as unknown as { name: string } | null)?.name ?? null,
+        projectId: (m as { project_id?: string | null }).project_id ?? null,
         locked: m.payroll_period_id != null,
       })))
     }
@@ -491,6 +494,21 @@ export function PayrollManager() {
   function openAddManual() {
     setManualForm({ personKey: '', amount: '', date: periodEnd || new Date().toISOString().slice(0, 10), category: 'extra_work', description: '', projectId: '' })
     setManualError('')
+    setEditingManualId(null)
+    setShowAddManual(true)
+  }
+
+  function openEditManual(row: ManualCompRow) {
+    setManualForm({
+      personKey: `${row.personType}:${row.personId}`,
+      amount: String(Math.abs(row.amount)),
+      date: row.date,
+      category: row.category,
+      description: row.description,
+      projectId: row.projectId ?? '',
+    })
+    setManualError('')
+    setEditingManualId(row.id)
     setShowAddManual(true)
   }
 
@@ -505,7 +523,7 @@ export function PayrollManager() {
 
     setManualSaving(true)
     setManualError('')
-    const result = await createManualCompensation({
+    const payload = {
       person_type: person.type,
       person_id: person.id,
       person_name: person.name,
@@ -514,7 +532,10 @@ export function PayrollManager() {
       category: manualForm.category,
       description: manualForm.description.trim(),
       project_id: manualForm.projectId || null,
-    })
+    }
+    const result = editingManualId
+      ? await updateManualCompensation(editingManualId, payload)
+      : await createManualCompensation(payload)
     setManualSaving(false)
     if (result.error) { setManualError(result.error); return }
     setShowAddManual(false)
@@ -1355,12 +1376,24 @@ ${manualOnlySections}
                         </td>
                         <td className="px-3 py-2.5 text-right print:hidden">
                           {!row.locked && (
-                            <button
-                              onClick={() => handleDeleteManual(row.id)}
-                              className="text-tertiary hover:text-danger transition-colors text-xs"
-                            >
-                              <T s={"Delete"} />
-                            </button>
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                onClick={() => openEditManual(row)}
+                                aria-label={tx("Edit")}
+                                title={tx("Edit")}
+                                className="p-1.5 rounded-button text-tertiary hover:text-primary hover:bg-surface-elevated transition-colors"
+                              >
+                                <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteManual(row.id)}
+                                aria-label={tx("Delete")}
+                                title={tx("Delete")}
+                                className="p-1.5 rounded-button text-tertiary hover:text-danger hover:bg-danger/10 transition-colors"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -1438,7 +1471,7 @@ ${manualOnlySections}
       {showAddManual && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setShowAddManual(false)}>
           <div className="bg-surface rounded-card max-w-md w-full p-5" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-primary mb-4"><T s={"Add Manual Compensation"} /></h2>
+            <h2 className="text-base font-semibold text-primary mb-4">{editingManualId ? <T s={"Edit Manual Compensation"} /> : <T s={"Add Manual Compensation"} />}</h2>
             <form onSubmit={handleAddManual} className="space-y-3">
               <div>
                 <label className="text-xs font-medium text-secondary mb-1 block"><T s={"Person"} /></label>
@@ -1534,7 +1567,7 @@ ${manualOnlySections}
                   disabled={manualSaving}
                   className="flex-1 px-3 py-2 rounded-button bg-brand text-white text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
-                  {manualSaving ? tx("Saving…") : tx("Add")}
+                  {manualSaving ? tx("Saving…") : editingManualId ? tx("Save") : tx("Add")}
                 </button>
               </div>
             </form>
