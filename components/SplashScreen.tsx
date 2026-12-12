@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-// Opening animation (once per session, same total time as before ~1.9 s):
+// Opening animation (once per session, ~2.5 s; the logo stays a bit longer):
 // 1. the icon comes in (scale + glow),
 // 2. the icon leaves (shrinks up and fades) and "ORBIT CONSTRUCTIONS" comes
 //    in letter-spaced,
@@ -18,9 +18,9 @@ export function SplashScreen() {
     sessionStorage.setItem('orbit-splash-shown', '1')
     const t = [
       setTimeout(() => setPhase('icon'), 60),
-      setTimeout(() => setPhase('swap'), 820),
-      setTimeout(() => setPhase('out'), 1450),
-      setTimeout(() => setPhase('done'), 1950),
+      setTimeout(() => setPhase('swap'), 1350),
+      setTimeout(() => setPhase('out'), 2000),
+      setTimeout(() => setPhase('done'), 2500),
     ]
     return () => t.forEach(clearTimeout)
   }, [])
@@ -75,11 +75,11 @@ export function SplashScreen() {
         style={{
           position: 'absolute', margin: 0,
           fontFamily: "-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif",
-          fontSize: 17, fontWeight: 400, color: 'rgba(245,245,247,0.9)', textTransform: 'uppercase',
+          fontSize: 13, fontWeight: 400, color: 'rgba(245,245,247,0.9)', textTransform: 'uppercase',
           whiteSpace: 'nowrap', userSelect: 'none',
           transition: 'opacity 0.5s ease, letter-spacing 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1), filter 0.5s ease',
           opacity: wordVisible ? 1 : 0,
-          letterSpacing: wordVisible ? '0.32em' : '0.9em',
+          letterSpacing: wordVisible ? '0.3em' : '0.8em',
           transform: wordVisible ? 'translateY(0)' : 'translateY(10px)',
           filter: wordVisible ? 'blur(0px)' : 'blur(4px)',
         }}
