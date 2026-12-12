@@ -14,15 +14,13 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 })
 
-// iPhone app: keep the clock/Wi-Fi text readable on whatever is behind it.
+// iPhone app: the clock/Wi-Fi strip takes the top bar colour, so switch the
+// status bar text to dark/light to stay readable.
 function syncStatusBar(theme: Theme) {
   try {
     const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: { setStyle?: (o: { style: string }) => Promise<void> } } } })
       .Capacitor?.Plugins?.StatusBar
-    // Current app build: the strips are drawn by the app in a fixed dark
-    // colour, so the clock text must stay light whatever the theme.
-    const nativeStrips = document.documentElement.classList.contains('cap-inset')
-    void sb?.setStyle?.({ style: nativeStrips || theme === 'dark' ? 'DARK' : 'LIGHT' })?.catch?.(() => {})
+    void sb?.setStyle?.({ style: theme === 'dark' ? 'DARK' : 'LIGHT' })?.catch?.(() => {})
   } catch { /* not the app */ }
 }
 
