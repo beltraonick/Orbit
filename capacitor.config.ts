@@ -18,6 +18,9 @@ const config: CapacitorConfig = {
     // (viewport-fit=cover). With 'always' the app painted those two strips in
     // a fixed dark colour that did not match the screens.
     contentInset: 'never',
+    // Tells the page this app build draws full-screen (app/layout.tsx); older
+    // installed builds keep the inset layout.
+    appendUserAgent: 'OrbitFullScreen/1.1',
     backgroundColor: '#111113',
     // Prevent long-press link preview popups inside the app.
     allowsLinkPreview: false,

@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* iOS app: the native shell already insets the page — see globals.css */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var C=window.Capacitor,W=window.webkit;if((C&&(C.isNativePlatform&&C.isNativePlatform()||C.getPlatform&&C.getPlatform()==='ios'))||(W&&W.messageHandlers&&W.messageHandlers.bridge)){var d=document.documentElement,sh=Math.max(screen.width,screen.height),sw=Math.min(screen.width,screen.height),full=(window.innerWidth<=window.innerHeight?sh:sw);if(full-window.innerHeight<12){d.classList.add('cap-full')}else{d.classList.add('cap-inset')};var h=function(){d.style.setProperty('--app-h',window.innerHeight+'px')};h();window.addEventListener('resize',h)}}catch(e){}`,
+            __html: `try{var C=window.Capacitor,W=window.webkit;if((C&&(C.isNativePlatform&&C.isNativePlatform()||C.getPlatform&&C.getPlatform()==='ios'))||(W&&W.messageHandlers&&W.messageHandlers.bridge)){var d=document.documentElement;if(/OrbitFullScreen/.test(navigator.userAgent)){d.classList.add('cap-full')}else{d.classList.add('cap-inset')};var h=function(){d.style.setProperty('--app-h',window.innerHeight+'px')};h();window.addEventListener('resize',h)}}catch(e){}`,
           }}
         />
         <meta name="apple-mobile-web-app-title" content="Orbit Constructions" />
