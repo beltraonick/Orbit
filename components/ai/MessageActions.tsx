@@ -5,10 +5,10 @@ import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 
 // Listen / copy / share under each Orbit AI answer.
-// Speeds shown to the person: 1.0 – 2x. "1.0" already plays a bit faster than
-// a normal reading voice (real rate 1.5), and the others scale from there.
+// Speeds shown to the person: 1.0 – 2x. "1.0" plays a little faster than a
+// normal reading voice (real rate 1.25), and the others scale from there.
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2]
-const REAL_RATE = (label: number) => label * 1.5
+const REAL_RATE = (label: number) => label * 1.25
 const SPEED_KEY = 'orbit_ai_speed'
 const VOICE_LANG: Record<string, string> = { en: 'en-US', pt: 'pt-BR', es: 'es-ES' }
 
