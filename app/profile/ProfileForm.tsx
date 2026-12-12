@@ -157,7 +157,6 @@ export function ProfileForm({ initialProfile }: { initialProfile: Profile }) {
 
       <Group title={tx('Personal information')}>
         <button type="button" onClick={() => setSheet('info')} className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-surface-elevated transition-colors">
-          <Avatar src={avatarUrl} name={form.full_name} size="lg" />
           <span className="flex-1 min-w-0">
             <span className="block text-[15px] font-medium text-primary truncate">{form.full_name}</span>
             <span className="block text-[13px] text-secondary truncate">{form.phone || tx('Add phone')}</span>
@@ -213,12 +212,6 @@ export function ProfileForm({ initialProfile }: { initialProfile: Profile }) {
 
       {sheet === 'info' && (
         <Sheet title={tx('Edit profile')} onClose={() => setSheet(null)}>
-          <div className="flex flex-col items-center gap-2">
-            <button type="button" onClick={() => fileRef.current?.click()} className="relative active:scale-95 transition">
-              <div className={uploadingAvatar ? 'opacity-50' : ''}><Avatar src={avatarUrl} name={form.full_name} size="xl" className="!w-20 !h-20 !text-xl" /></div>
-            </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="text-[15px] text-brand font-medium">{avatarUrl ? t('profile.changePhoto') : t('profile.uploadPhoto')}</button>
-          </div>
           <input className={inputCls} value={form.full_name} onChange={e => setForm(f => ({ ...f, full_name: e.target.value }))} placeholder={t('profile.fullName')} autoComplete="name" />
           <input className={inputCls} type="tel" inputMode="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder={t('profile.phone')} autoComplete="tel" />
           {error && <p className="text-sm text-danger">{error}</p>}

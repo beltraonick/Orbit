@@ -47,10 +47,10 @@ const BLANK = {
   address: '', description: '', start_date: '', end_date: '',
 }
 
-const STATUS_COLORS: Record<string, { bar: string }> = {
-  active:    { bar: 'bg-green' },
-  completed: { bar: 'bg-blue' },
-  on_hold:   { bar: 'bg-amber' },
+const STATUS_COLORS: Record<string, { bar: string; tint?: string }> = {
+  active:    { bar: 'bg-green', tint: 'bg-green/10 text-green' },
+  completed: { bar: 'bg-blue', tint: 'bg-blue/10 text-blue' },
+  on_hold:   { bar: 'bg-amber', tint: 'bg-amber/10 text-amber' },
 }
 
 function statusBadge(s: string, t: (key: string) => string) {
@@ -83,40 +83,45 @@ function ProjectCard({
 
   return (
     <div className="group relative bg-surface border border-[var(--border)] rounded-card overflow-hidden hover:border-[var(--border-strong)] transition-all duration-200 hover:shadow-md flex flex-col">
-      {/* Status colour bar — always, also above a cover photo */}
-      <div className={`h-1 w-full ${colors.bar} opacity-70`} />
       {hasCover ? (
-        <div className="relative h-28 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={coverUrl(project.cover_image_path!)}
-            alt={project.name}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-          <h3 className="absolute bottom-2 left-3 right-3 text-sm font-bold text-white leading-snug line-clamp-1 drop-shadow">
-            {project.name}
-          </h3>
-        </div>
+        <>
+          {/* Status colour bar — always, also above a cover photo */}
+          <div className={`h-1 w-full ${colors.bar} opacity-70`} />
+          <div className="relative h-28 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverUrl(project.cover_image_path!)}
+              alt={project.name}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+            <h3 className="absolute bottom-2 left-3 right-3 text-sm font-bold text-white leading-snug line-clamp-1 drop-shadow">
+              {project.name}
+            </h3>
+          </div>
+        </>
       ) : (
-        <div className="px-4 pt-3 pb-1 flex items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold text-primary leading-snug line-clamp-2 flex-1">
-            {project.name}
-          </h3>
-          {/* Small glass "+" to add a cover photo (gallery or camera) */}
+        <>
+          {/* The status bar doubles as a thin glass "+" strip to add a cover. */}
           <label
-            className="relative z-10 -mt-0.5 w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center cursor-pointer text-primary bg-white/60 dark:bg-white/10 backdrop-blur-md border border-[var(--border)] shadow-sm active:scale-95 transition"
+            className="relative z-10 block cursor-pointer group/cover"
             title={t('admin.projects.addCover')}
             aria-label={t('admin.projects.addCover')}
             onClick={e => e.stopPropagation()}
           >
-            {uploadingCover ? (
-              <span className="w-3.5 h-3.5 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="w-4 h-4"><path d="M12 5v14M5 12h14" /></svg>
-            )}
+            <div className={`h-1 w-full ${colors.bar} opacity-70`} />
+            <div className={`h-6 w-full flex items-center justify-center gap-1 ${colors.tint ?? 'bg-surface-elevated text-secondary'} backdrop-blur-sm text-[11px] font-medium group-active/cover:opacity-70 transition`}>
+              {uploadingCover ? (
+                <span className="w-3 h-3 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
+              ) : (
+                <>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="w-3 h-3"><path d="M12 5v14M5 12h14" /></svg>
+                  <span>{t('admin.projects.addCover')}</span>
+                </>
+              )}
+            </div>
             <input
               type="file"
               accept="image/*"
@@ -124,7 +129,12 @@ function ProjectCard({
               onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setUploadingCover(true); await onAddCover(project, f); setUploadingCover(false) }}
             />
           </label>
-        </div>
+          <div className="px-4 pt-3 pb-1">
+            <h3 className="text-sm font-semibold text-primary leading-snug line-clamp-2">
+              {project.name}
+            </h3>
+          </div>
+        </>
       )}
 
       {/* Card body */}
