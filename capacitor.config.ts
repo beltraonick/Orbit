@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
     // (viewport-fit=cover). With 'always' the app painted those two strips in
     // a fixed dark colour that did not match the screens.
     contentInset: 'never',
-    backgroundColor: '#0A0A0C',
+    backgroundColor: '#111113',
     // Prevent long-press link preview popups inside the app.
     allowsLinkPreview: false,
     // Lock the WebView to only your domain — prevents any injected script

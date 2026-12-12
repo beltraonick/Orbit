@@ -168,6 +168,18 @@ html.cap-inset body {
    is detected in app/layout.tsx and then uses the normal full-screen rules,
    with the bars reaching the very edges. */
 html.cap-inset { background: var(--background); }
+/* The page stops just above the home-bar strip. Fade the content out softly
+   into the page colour there instead of a hard cut line (it read as a bar in
+   dark mode). */
+html.cap-inset body::after {
+  content: '';
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
+  z-index: 35;
+}
 /* Closed bottom sheets park just below the screen. */
 html.cap-inset .translate-y-full { --tw-translate-y: calc(100% + 40px); }
 html.cap-inset body { background: var(--background); }
@@ -363,7 +375,7 @@ html.dark .name-gradient {
 }
 
 /* While the opening animation shows, the iPhone strips take its colour. */
-html:has(#orbit-splash) { background: #0A0A0C !important; }
+html:has(#orbit-splash) { background: #111113 !important; }
 
 /* Glass strip under a project's status bar ("+ Add cover photo"):
    a see-through tint of the status colour with a glossy top highlight. */

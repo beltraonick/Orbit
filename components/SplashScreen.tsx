@@ -34,7 +34,7 @@ export function SplashScreen() {
     <div
       id="orbit-splash"
       style={{
-        position: 'fixed', inset: 0, zIndex: 9999, background: '#0A0A0C',
+        position: 'fixed', inset: 0, zIndex: 9999, background: '#111113',
         // iPhone app: also cover the clock strip and the home-bar strip.
         top: 'calc(-1 * env(safe-area-inset-top, 0px))', bottom: 'calc(-1 * env(safe-area-inset-bottom, 0px))',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
