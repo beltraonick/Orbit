@@ -257,14 +257,6 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
   const [moreOpen, setMoreOpen] = useState(false)
   const barHidden = useHideOnScroll()
 
-  // Test-only switch: the owner's test company account gets the iPhone
-  // light-mode strip experiment (lib/theme-context.tsx); nobody else does.
-  useEffect(() => {
-    try {
-      if (user.full_name === 'Orbit Test Admin') localStorage.setItem('orbit-lab', '1')
-      else localStorage.removeItem('orbit-lab')
-    } catch { /* ignore */ }
-  }, [user.full_name])
 
   // Close sheet on navigation
   useEffect(() => {
