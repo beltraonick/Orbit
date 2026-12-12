@@ -257,6 +257,15 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
   const [moreOpen, setMoreOpen] = useState(false)
   const barHidden = useHideOnScroll()
 
+  // Test-only switch: the owner's test company account gets the iPhone
+  // light-mode strip experiment (lib/theme-context.tsx); nobody else does.
+  useEffect(() => {
+    try {
+      if (user.full_name === 'Orbit Test Admin') localStorage.setItem('orbit-lab', '1')
+      else localStorage.removeItem('orbit-lab')
+    } catch { /* ignore */ }
+  }, [user.full_name])
+
   // Close sheet on navigation
   useEffect(() => {
     setMoreOpen(false)
@@ -431,6 +440,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
       </header>
 
       {/* ── Mobile Bottom Nav (< md) — 3 primary tabs + More ── */}
+      <div className="cap-fade" aria-hidden />
       <nav className={['glass-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-[var(--border)] transition-transform duration-300 ease-out', barHidden && !moreOpen ? 'nav-hidden' : ''].join(' ')}>
         <div className="flex">
           {MOBILE_PRIMARY.map(item => {

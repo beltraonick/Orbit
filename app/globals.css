@@ -187,12 +187,19 @@ html.cap-inset:not(:has(.admin-shell)) body::after {
 @media (max-width: 767px), (max-height: 499px) {
   html.dark.cap-inset .glass-bar { background: #111113 !important; }
 }
-/* Company panel: <main> is the scroll area and the bottom bar sits outside
-   it, so fade <main> itself (the bar stays fully visible on top). */
+/* Company panel: soft fade where the page meets the home-bar strip, drawn
+   under the bottom bar (see .cap-fade in components/admin/Sidebar.tsx). A
+   mask on <main> would trap full-screen views like Orbit AI inside it. */
+.cap-fade { display: none; }
 @media (max-width: 767px), (max-height: 499px) {
-  html.cap-inset .admin-shell > main {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  html.cap-inset .cap-fade {
+    display: block;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 44px;
+    background: linear-gradient(to bottom, transparent, var(--background) 65%);
+    pointer-events: none;
+    z-index: 35;
   }
 }
 /* Closed bottom sheets park just below the screen. */

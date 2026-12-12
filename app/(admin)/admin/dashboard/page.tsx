@@ -9,19 +9,25 @@ import { getCurrentUser } from '@/lib/auth/session'
 import { t } from '@/lib/i18n/translate'
 import { getAttendanceStatus } from '@/app/actions/scheduleActions'
 
-function StatCard({ label, value, sub, color = 'default' }: {
+function StatCard({ label, value, sub, color = 'default', href }: {
   label: string
   value: string | number
   sub?: string
   color?: 'default' | 'green' | 'amber' | 'red'
+  href: string
 }) {
   const subColors = { default: 'text-secondary', green: 'text-green', amber: 'text-amber', red: 'text-danger' }
   return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-xs font-medium text-secondary uppercase tracking-wide">{label}</p>
-      <p className="text-2xl md:text-3xl font-bold text-primary tracking-tight">{value}</p>
-      {sub && <p className={['text-xs font-medium', subColors[color]].join(' ')}>{sub}</p>}
-    </Card>
+    <Link href={href} className="block rounded-card active:scale-[0.98] transition-transform">
+      <Card className="flex flex-col gap-1 h-full hover:border-[var(--border-strong)] transition-colors">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-xs font-medium text-secondary uppercase tracking-wide">{label}</p>
+          <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-tertiary flex-shrink-0 -mr-1"><path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" /></svg>
+        </div>
+        <p className="text-2xl md:text-3xl font-bold text-primary tracking-tight">{value}</p>
+        {sub && <p className={['text-xs font-medium', subColors[color]].join(' ')}>{sub}</p>}
+      </Card>
+    </Link>
   )
 }
 
@@ -182,10 +188,10 @@ export default async function AdminDashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
-        <StatCard label={t(locale, 'admin.dashboard.clockedInToday')} value={stats?.todayClockedIn?.length ?? '—'} sub={stats ? t(locale, 'admin.dashboard.ofEmployees').replace('{n}', String(stats.totalEmployees ?? 0)) : t(locale, 'admin.dashboard.connectSupabase')} color="green" />
-        <StatCard label={t(locale, 'admin.dashboard.activeProjects')} value={stats?.activeProjects ?? '—'} sub={stats ? t(locale, 'admin.dashboard.inProgress') : t(locale, 'admin.dashboard.connectSupabase')} />
-        <StatCard label={t(locale, 'admin.dashboard.pendingPayroll')} value={stats ? `$${weeklyPayroll.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'} sub={stats ? t(locale, 'admin.dashboard.awaitingPayment') : t(locale, 'admin.dashboard.connectSupabase')} color="amber" />
-        <StatCard label={t(locale, 'admin.dashboard.totalEmployees')} value={stats?.totalEmployees ?? '—'} sub={stats ? t(locale, 'admin.dashboard.activeWorkers') : t(locale, 'admin.dashboard.connectSupabase')} />
+        <StatCard label={t(locale, 'admin.dashboard.clockedInToday')} value={stats?.todayClockedIn?.length ?? '—'} sub={stats ? t(locale, 'admin.dashboard.ofEmployees').replace('{n}', String(stats.totalEmployees ?? 0)) : t(locale, 'admin.dashboard.connectSupabase')} color="green" href="/admin/team-clock" />
+        <StatCard label={t(locale, 'admin.dashboard.activeProjects')} value={stats?.activeProjects ?? '—'} sub={stats ? t(locale, 'admin.dashboard.inProgress') : t(locale, 'admin.dashboard.connectSupabase')} href="/admin/projects" />
+        <StatCard label={t(locale, 'admin.dashboard.pendingPayroll')} value={stats ? `$${weeklyPayroll.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'} sub={stats ? t(locale, 'admin.dashboard.awaitingPayment') : t(locale, 'admin.dashboard.connectSupabase')} color="amber" href="/admin/payroll" />
+        <StatCard label={t(locale, 'admin.dashboard.totalEmployees')} value={stats?.totalEmployees ?? '—'} sub={stats ? t(locale, 'admin.dashboard.activeWorkers') : t(locale, 'admin.dashboard.connectSupabase')} href="/admin/employees" />
       </div>
 
       {/* Quick Actions — customizable client widget */}
