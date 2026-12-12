@@ -202,6 +202,10 @@ html.cap-inset:not(:has(.admin-shell)) body::after {
     z-index: 35;
   }
 }
+/* Test (owner's test account only, html.orbit-lab): in light mode the page
+   reaches below its visible end by the home-bar height, so the iPhone shows
+   page colour in the strip under the bottom bar instead of black. */
+html.orbit-lab.cap-inset:not(.dark) { height: calc(var(--app-h) + var(--strip-extra, 0px)); background: var(--background); }
 /* Closed bottom sheets park just below the screen. */
 html.cap-inset .translate-y-full { --tw-translate-y: calc(100% + 40px); }
 html.cap-inset body { background: var(--background); }
