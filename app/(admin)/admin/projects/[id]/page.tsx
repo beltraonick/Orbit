@@ -1,5 +1,6 @@
 'use client'
 
+import { askConfirm } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { useTx } from '@/lib/i18n/literal'
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -435,8 +436,8 @@ export default function ProjectDetailPage() {
     if (writeFailed(error, 'delete this photo')) fetchPhotos()
   }
 
-  function deletePhoto(photo: Photo) {
-    if (!window.confirm(t('admin.photos.deleteConfirm'))) return
+  async function deletePhoto(photo: Photo) {
+    if (!(await askConfirm(t('admin.photos.deleteConfirm'), { danger: true }))) return
 
     // Flush any existing pending delete first
     if (pendingPhotoDeleteRef.current) {

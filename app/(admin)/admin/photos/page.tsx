@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, useCallback, useEffect } from 'react'
@@ -97,7 +98,7 @@ export default function PhotosPage() {
   }
 
   async function deletePhoto(photo: PhotoRecord) {
-    if (!window.confirm(t('admin.photos.deleteConfirm'))) return
+    if (!(await confirmDelete(t('admin.photos.deleteConfirm')))) return
     const supabase = createClient()
     const [, { error }] = await Promise.all([
       supabase.storage.from(BUCKET).remove([photo.storage_path]),

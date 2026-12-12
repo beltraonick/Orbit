@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete as askDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { T, translateLiteral, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -183,7 +184,6 @@ export default function TimePage() {
   const [addError, setAddError] = useState('')
 
   // Delete confirm
-  const [deleteId, setDeleteId] = useState<string | null>(null)
   // "Don't pay": entry stays in history, marked rejected, with a saved reason
   const [unpaidId, setUnpaidId] = useState<string | null>(null)
   const [unpaidReason, setUnpaidReason] = useState('')
@@ -418,13 +418,13 @@ export default function TimePage() {
     load()
   }
 
-  async function confirmDelete() {
-    if (!deleteId) return
+  async function confirmDelete(id: string) {
+    if (!(await askDelete(tx("Delete entry?")))) return
+    const deleteId = id
     setDeleting(true)
     const supabase = createClient()
     const { error } = await supabase.from('time_entries').delete().eq('id', deleteId).eq('company_id', companyId)
     writeFailed(error, 'delete this entry')
-    setDeleteId(null)
     setDeleting(false)
     load()
   }
@@ -707,9 +707,11 @@ export default function TimePage() {
                           <div className="flex gap-1.5 flex-wrap justify-end">
                             <button
                               onClick={() => openEdit(e)}
+                              aria-label={tx("Edit")}
+                              title={tx("Edit")}
                               className="text-xs px-2 py-1 rounded-button bg-surface-elevated text-secondary hover:text-primary hover:bg-[var(--border)] transition-colors"
                             >
-                              <T s={"Edit"} />
+                              <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg>
                             </button>
                             {status === 'rejected' ? (
                               <button
@@ -727,12 +729,6 @@ export default function TimePage() {
                                 {t('admin.time.dontPay')}
                               </button>
                             )}
-                            <button
-                              onClick={() => setDeleteId(e.id)}
-                              className="text-xs px-2 py-1 rounded-button text-tertiary hover:text-danger hover:bg-danger/10 transition-colors"
-                            >
-                              ✕
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -869,6 +865,14 @@ export default function TimePage() {
               />
             </div>
             {editError && <p className="text-xs text-danger">{editError}</p>}
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={() => { const id = editEntry.id; setEditEntry(null); void confirmDelete(id) }}
+              className="w-full text-sm text-danger font-medium py-1 disabled:opacity-60"
+            >
+              <T s={"Delete entry"} />
+            </button>
             <div className="flex gap-3 pt-1">
               <button
                 onClick={() => setEditEntry(null)}
@@ -1012,30 +1016,6 @@ export default function TimePage() {
         </div>
       )}
 
-      {/* ── Delete Confirm ── */}
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-          <div className="bg-[var(--surface)] rounded-card w-full max-w-xs shadow-xl p-5 space-y-4">
-            <h2 className="text-base font-semibold text-primary"><T s={"Delete entry?"} /></h2>
-            <p className="text-sm text-secondary"><T s={"This clock-in record will be permanently removed."} /></p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteId(null)}
-                className="flex-1 px-4 py-2 text-sm rounded-button border border-[var(--border)] text-secondary hover:text-primary transition-colors"
-              >
-                {t('common.cancel')}
-              </button>
-              <button
-                onClick={confirmDelete}
-                disabled={deleting}
-                className="flex-1 px-4 py-2 text-sm rounded-button bg-danger text-white font-medium hover:bg-danger/90 transition-colors disabled:opacity-60"
-              >
-                {deleting ? t('common.saving') : t('common.delete')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

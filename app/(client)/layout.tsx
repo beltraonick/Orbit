@@ -13,6 +13,7 @@ import { t } from '@/lib/i18n/translate'
 import { ClientNav } from './ClientNav'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { BugReporter } from '@/components/BugReporter'
+import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
@@ -73,6 +74,7 @@ export default async function ClientLayout({ children }: { children: React.React
     </div>
     <ImpersonationBanner />
     <BugReporter />
+    <ConfirmHost />
     <PageTracker />
     </LocaleProvider>
   )

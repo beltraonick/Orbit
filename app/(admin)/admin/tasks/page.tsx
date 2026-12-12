@@ -1,4 +1,5 @@
 'use client'
+import { confirmDelete } from '@/lib/confirm'
 import Link from 'next/link'
 
 import { writeFailed } from '@/lib/write-feedback'
@@ -415,7 +416,7 @@ export default function TasksPage() {
   }
 
   async function deleteTask(id: string) {
-    if (!confirm(t('admin.tasks.confirmDelete'))) return
+    if (!(await confirmDelete(t('admin.tasks.confirmDelete')))) return
     const projectId = tasks.find(t => t.id === id)?.project_id ?? null
     const supabase = createClient()
     writeFailed((await supabase.from('tasks').delete().eq('id', id)).error, 'delete this item')
@@ -435,7 +436,7 @@ export default function TasksPage() {
   async function handleBulkDelete() {
     const ids = Array.from(selectedIds)
     if (!ids.length) return
-    if (!confirm(t('admin.tasks.bulkDeleteConfirm').replace('{n}', String(ids.length)))) return
+    if (!(await confirmDelete(t('admin.tasks.bulkDeleteConfirm').replace('{n}', String(ids.length))))) return
     setBulkOperating(true)
     const supabase = createClient()
     const affectedPids = Array.from(new Set(ids.map(id => tasks.find(t => t.id === id)?.project_id).filter(Boolean) as string[]))

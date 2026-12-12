@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete } from '@/lib/confirm'
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { T, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -234,7 +235,7 @@ export default function ExpensesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm(tx("Delete this expense? This cannot be undone."))) return
+    if (!(await confirmDelete(tx("Delete this expense?")))) return
     const res = await adminDeleteExpense(id)
     if (res && 'error' in res && res.error) { alert(res.error); return }
     load()

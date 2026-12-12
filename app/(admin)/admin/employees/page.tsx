@@ -1,4 +1,5 @@
 'use client'
+import { confirmDelete } from '@/lib/confirm'
 import { PROFILE_PUBLIC_COLUMNS } from '@/lib/profile-columns'
 import { copyText } from '@/lib/copy-text'
 
@@ -296,7 +297,7 @@ export default function EmployeesPage() {
   }
 
   async function deleteEmp(emp: Employee) {
-    if (!window.confirm(t('admin.employees.deleteConfirm').replace('{name}', emp.full_name))) return
+    if (!(await confirmDelete(t('admin.employees.deleteConfirm').replace('{name}', emp.full_name), { undo: false }))) return
     const res = await deletePerson(emp.id)
     if (res.error) { window.alert(res.error); return }
     window.alert(res.result === 'deleted' ? t('admin.employees.deletedForGood') : t('admin.employees.deletedHidden'))

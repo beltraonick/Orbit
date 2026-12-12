@@ -1,5 +1,6 @@
 'use client'
 
+import { askConfirm, confirmDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
@@ -108,7 +109,7 @@ export default function ChangeOrdersPage() {
     if (!form.project_id) return
     const amount = form.amount ? Number(form.amount) : 0
     // A $0 extra is almost always a forgotten amount — ask before it goes out.
-    if (!(amount > 0) && !window.confirm(t('admin.changeOrders.confirmZeroAmount'))) return
+    if (!(amount > 0) && !(await askConfirm(t('admin.changeOrders.confirmZeroAmount')))) return
     setSaving(true)
     const supabase = createClient()
     const fields = {
@@ -130,7 +131,7 @@ export default function ChangeOrdersPage() {
   }
 
   async function deleteOrder(id: string) {
-    if (!window.confirm(t('admin.changeOrders.confirmDeleteOrder'))) return
+    if (!(await confirmDelete(t('admin.changeOrders.confirmDeleteOrder')))) return
     const supabase = createClient()
     const { error } = await supabase.from('change_orders').delete().eq('id', id).eq('company_id', companyId)
     writeFailed(error, 'delete this change order')

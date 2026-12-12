@@ -1,5 +1,6 @@
 'use client'
 
+import { askConfirm } from '@/lib/confirm'
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { T, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -162,7 +163,7 @@ export default function ApprovalsPage() {
   async function batchAction(action: 'approve' | 'reject') {
     if (!selected.size) return
     const count = selected.size
-    if (!confirm(`${action === 'approve' ? a('confirmBatchApprove') : a('confirmBatchReject')}`.replace('{n}', String(count)))) return
+    if (!(await askConfirm(`${action === 'approve' ? a('confirmBatchApprove') : a('confirmBatchReject')}`.replace('{n}', String(count)), { danger: action === 'reject' }))) return
 
     setBatchSaving(true)
     const promises = displayed

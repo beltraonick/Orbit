@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect } from 'react'
@@ -283,6 +284,7 @@ function TaskDrawer({
   }
 
   async function deletePhoto(photo: TaskPhoto) {
+    if (!(await confirmDelete(t('admin.photos.deleteConfirm')))) return
     const supabase = createClient()
     const [, { error }] = await Promise.all([
       supabase.storage.from('task-photos').remove([photo.storage_path]),
@@ -294,7 +296,7 @@ function TaskDrawer({
 
   async function handleDeleteTask() {
     if (!task?.id) return
-    if (!window.confirm(t('admin.projectDetail.kanbanDeleteTaskConfirm'))) return
+    if (!(await confirmDelete(t('admin.projectDetail.kanbanDeleteTaskConfirm')))) return
     const supabase = createClient()
     writeFailed((await supabase.from('tasks').delete().eq('id', task.id)).error, 'delete this item')
     onDeleted(task.id)
@@ -1024,7 +1026,7 @@ export function KanbanBoard({
   }
 
   async function deleteColumn(col: KanbanColumn) {
-    if (!window.confirm(t('admin.projectDetail.kanbanDeleteColumnConfirm'))) return
+    if (!(await confirmDelete(t('admin.projectDetail.kanbanDeleteColumnConfirm')))) return
     const supabase = createClient()
     writeFailed((await supabase.from('task_columns').delete().eq('id', col.id)).error, 'delete this item')
     setColumns(prev => prev.filter(c => c.id !== col.id))

@@ -16,6 +16,7 @@ import { countUnseenPayApprovals } from '@/app/actions/payApprovalActions'
 import { getCompanyAccess, type CompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
 import { BugReporter } from '@/components/BugReporter'
+import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
 import { getPlanState } from '@/lib/plan-state'
 import { PlanProvider, OverPlanBanner, type PlanState } from '@/components/plans/PlanUpgrade'
@@ -97,6 +98,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </main>
             <ImpersonationBanner />
             <BugReporter />
+            <ConfirmHost />
             <PageTracker />
           </div>
         </UserProvider>

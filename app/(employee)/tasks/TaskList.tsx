@@ -1,5 +1,6 @@
 'use client'
 
+import { askConfirm } from '@/lib/confirm'
 import { writeFailed, actionFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
@@ -269,11 +270,11 @@ export function TaskList({
   }, [])
 
   // Delete with confirmation → undo toast (5s window before actual DB delete)
-  const handleDelete = useCallback((photo: PhotoRow, category: 'before' | 'after') => {
+  const handleDelete = useCallback(async (photo: PhotoRow, category: 'before' | 'after') => {
     const task = selectedRef.current
     if (!task || !supabaseReady) return
     if (!canDeleteTeamPhotos && photo.employee_id !== profileId) return
-    if (!window.confirm(tx("Apagar esta foto?"))) return
+    if (!(await askConfirm(tx("Apagar esta foto?"), { danger: true }))) return
 
     // Flush any existing pending delete immediately
     if (pendingDeleteRef.current) {
@@ -402,7 +403,7 @@ export function TaskList({
       alert(t('employee.tasks.afterPhotoRequired'))
       return
     }
-    if (!confirm(t('employee.tasks.confirmComplete'))) return
+    if (!(await askConfirm(t('employee.tasks.confirmComplete')))) return
     setSaving(true)
     const projectId = selected?.project_id ?? null
     if (supabaseReady) {

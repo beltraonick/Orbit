@@ -331,6 +331,8 @@ const M: Record<string, Tr> = {
   "One receipt per employee": { en: "One receipt per employee", pt: "Um recibo por funcion\u00e1rio", es: "Un recibo por empleado" },
   "Task report with photos (PDF)": { en: "Task report with photos (PDF)", pt: "Relat\u00f3rio de tarefas com fotos (PDF)", es: "Informe de tareas con fotos (PDF)" },
   "Per project, for the client": { en: "Per project, for the client", pt: "Por projeto, para o cliente", es: "Por proyecto, para el cliente" },
+  "Delete entry": { en: "Delete entry", pt: "Excluir ponto", es: "Eliminar registro" },
+  "Delete this job site?": { en: "Delete this job site?", pt: "Apagar este local de obra?", es: "¿Eliminar este sitio de obra?" },
   "Toggle conversations": { en: "Toggle conversations", pt: "Mostrar conversas", es: "Mostrar conversaciones" },
   "até": { en: "to", pt: "até", es: "hasta" },
   "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.": { en: "Disconnect QuickBooks? Entries already synced stay in QBO.", pt: "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.", es: "¿Desconectar QuickBooks? Los registros ya sincronizados quedan en QBO." },

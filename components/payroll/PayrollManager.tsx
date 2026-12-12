@@ -1,4 +1,5 @@
 'use client'
+import { askConfirm, confirmDelete } from '@/lib/confirm'
 import { saveFile } from '@/lib/save-file'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
@@ -521,7 +522,7 @@ export function PayrollManager() {
   }
 
   async function handleDeleteManual(id: string) {
-    if (!window.confirm(tx("Delete this manual compensation entry?"))) return
+    if (!(await confirmDelete(tx("Delete this manual compensation entry?")))) return
     const result = await deleteManualCompensation(id)
     if (result.error) { window.alert(result.error); return }
     await load()
@@ -533,7 +534,7 @@ export function PayrollManager() {
     const approvalWarning = notApproved.length > 0
       ? `⚠️ ${t('schedule.payroll.confirmUnapproved').replace('{n}', String(notApproved.length)).replace('{names}', notApproved.map(p => p.name).join(', '))}\n\n`
       : ''
-    const confirmed = window.confirm(
+    const confirmed = await askConfirm(
       `${approvalWarning}Mark ${label} as PAID?\n\n• Locks this period's numbers forever (later rate or Pay System changes won't affect it). This cannot be undone.\n• Employees will see it under Payroll History as Paid.\n• Home, Hours and Pay move on to the next pay period.\n\nOnly do this once you've actually paid this period.`
     )
     if (!confirmed) return

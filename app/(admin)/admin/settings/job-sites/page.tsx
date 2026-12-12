@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete } from '@/lib/confirm'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
@@ -173,7 +174,7 @@ export default function JobSitesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm(tx("Delete this job site? This cannot be undone."))) return
+    if (!(await confirmDelete(tx("Delete this job site?")))) return
     const supabase = createClient()
     await supabase.from('job_sites').delete().eq('id', id)
     setSites(prev => prev.filter(s => s.id !== id))

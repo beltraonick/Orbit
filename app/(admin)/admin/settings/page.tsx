@@ -1,4 +1,5 @@
 'use client'
+import { askConfirm } from '@/lib/confirm'
 import { copyText } from '@/lib/copy-text'
 import Link from 'next/link'
 
@@ -79,7 +80,7 @@ function QBOIntegrationSection() {
   }, [fetchStatus])
 
   async function handleDisconnect() {
-    if (!window.confirm(tx('Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.'))) return
+    if (!(await askConfirm(tx('Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.'), { danger: true }))) return
     setDisconnecting(true)
     try {
       await fetch('/api/qbo/disconnect', { method: 'POST' })
@@ -592,7 +593,7 @@ export default function SettingsPage() {
       ? `Set this company's Pay System to ${next === 'daily' ? 'Daily' : 'Hourly'}? New employees and workers you add will default to this. Existing employee/worker rates are not changed, and past payroll is never recalculated.`
       : `Change this company's Pay System from ${paySystem === 'daily' ? 'Daily' : 'Hourly'} to ${next === 'daily' ? 'Daily' : 'Hourly'}?\n\nThis does NOT change any existing employee/worker rate, and it never recalculates past payroll. It only changes the default for new people you add and the terminology shown across the app going forward.\n\nIf you have employees paid the old way, make sure their individual rate still matches — otherwise their pay may show as $0 on future entries.`
 
-    if (!window.confirm(message)) return
+    if (!(await askConfirm(message))) return
 
     setPaySystemSaving(true)
     const ok = await saveDocSettings('paySystem', { pay_system: next })

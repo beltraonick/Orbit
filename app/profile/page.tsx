@@ -8,6 +8,7 @@ import { LocaleProvider } from '@/lib/i18n/LocaleContext'
 import { t } from '@/lib/i18n/translate'
 import { ProfileForm } from './ProfileForm'
 import { BugReporter } from '@/components/BugReporter'
+import { ConfirmHost } from '@/components/ConfirmHost'
 
 const BACK_BY_ROLE: Record<string, string> = {
   admin: '/admin/dashboard',
@@ -66,6 +67,7 @@ export default async function ProfilePage() {
         </main>
       </div>
       <BugReporter />
+      <ConfirmHost />
     </LocaleProvider>
   )
 }

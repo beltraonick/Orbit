@@ -13,9 +13,12 @@ const config: CapacitorConfig = {
     cleartext: false, // HTTPS only — no plain HTTP allowed
   },
   ios: {
-    // Respect iOS safe-area insets (notch, home indicator).
-    contentInset: 'always',
-    backgroundColor: '#111113',
+    // The page draws the whole screen, behind the clock and the home bar; it
+    // keeps its own content clear of them with CSS safe-area insets
+    // (viewport-fit=cover). With 'always' the app painted those two strips in
+    // a fixed dark colour that did not match the screens.
+    contentInset: 'never',
+    backgroundColor: '#0A0A0C',
     // Prevent long-press link preview popups inside the app.
     allowsLinkPreview: false,
     // Lock the WebView to only your domain — prevents any injected script

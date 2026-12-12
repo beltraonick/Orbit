@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmDelete } from '@/lib/confirm'
 import { useState, useEffect, useCallback } from 'react'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -312,9 +313,9 @@ export default function EmployeeMileagePage() {
                       <div className="text-green font-bold">{fmt$(trip.reimbursement_amount)}</div>
                       {trip.approval_status === 'draft' && (
                         <div className="flex gap-1 mt-2">
-                          {canManual && <Button size="sm" variant="ghost" onClick={() => openEdit(trip)}>{m('editTrip')}</Button>}
+                          {canManual && <Button size="sm" variant="ghost" onClick={() => openEdit(trip)} aria-label={m('editTrip')} title={m('editTrip')}><svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></Button>}
                           <Button size="sm" variant="ghost" onClick={async () => { actionFailed(await submitMileageTrip(trip.id)); load() }}>{m('submitForReview')}</Button>
-                          <Button size="sm" variant="ghost" onClick={async () => { if (!confirm(tx("Delete this trip?"))) return; actionFailed(await deleteMileageTrip(trip.id)); load() }}>✕</Button>
+                          <Button size="sm" variant="ghost" onClick={async () => { if (!(await confirmDelete(tx("Delete this trip?")))) return; actionFailed(await deleteMileageTrip(trip.id)); load() }} aria-label={tx("Delete")} title={tx("Delete")} className="hover:text-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg></Button>
                         </div>
                       )}
                     </div>

@@ -14,6 +14,7 @@ import type { EmployeePermissions } from '@/lib/permissions'
 import { getCompanyAccess } from '@/lib/billing'
 import { AccountBanner } from '@/components/billing/AccountBanner'
 import { BugReporter } from '@/components/BugReporter'
+import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
 import { getPlanState } from '@/lib/plan-state'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
@@ -93,6 +94,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
             <EmployeeNav />
             <ImpersonationBanner />
             <BugReporter />
+            <ConfirmHost />
             <PageTracker />
           </div>
          </PlanProvider>
