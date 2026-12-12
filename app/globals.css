@@ -361,7 +361,7 @@ input:-webkit-autofill:focus {
   }
   /* iPhone app (strips drawn by the app): the page already stops above the
      home bar, so the capsule sits right at the bottom edge of the page. */
-  html.cap-inset .glass-nav { bottom: 6px !important; }
+  html.cap-inset .glass-nav { bottom: calc(6px + var(--sab)) !important; }
 }
 
 /* Person's name in the greeting: soft gradient from the text colour into the

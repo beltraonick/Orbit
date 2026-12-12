@@ -50,10 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{if(localStorage.getItem('orbit-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
           }}
         />
-        {/* iOS app: the native shell already insets the page — see globals.css */}
+        {/* iOS app: the native shell usually insets the page, but after some screen
+            changes the iPhone moves the page behind the clock or the home bar
+            (the page then measures 59 or 34pt taller). --sat/--sab follow
+            what is really behind the page, so the bars always clear them. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var C=window.Capacitor,W=window.webkit;if((C&&(C.isNativePlatform&&C.isNativePlatform()||C.getPlatform&&C.getPlatform()==='ios'))||(W&&W.messageHandlers&&W.messageHandlers.bridge)){var d=document.documentElement;if(/OrbitFullScreen/.test(navigator.userAgent)){d.classList.add('cap-full')}else{d.classList.add('cap-inset')};var h=function(){d.style.setProperty('--app-h',window.innerHeight+'px')};h();window.addEventListener('resize',h)}}catch(e){}`,
+            __html: `try{var C=window.Capacitor,W=window.webkit;if((C&&(C.isNativePlatform&&C.isNativePlatform()||C.getPlatform&&C.getPlatform()==='ios'))||(W&&W.messageHandlers&&W.messageHandlers.bridge)){var d=document.documentElement;if(/OrbitFullScreen/.test(navigator.userAgent)){d.classList.add('cap-full')}else{d.classList.add('cap-inset')};var pr=null,env=function(){if(!document.body)return null;if(!pr){pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(pr)}var c=getComputedStyle(pr);return[parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0]};var near=function(a,b){return Math.abs(a-b)<4};var h=function(){var ih=window.innerHeight;d.style.setProperty('--app-h',ih+'px');if(!d.classList.contains('cap-inset'))return;var e=env();if(!e)return;var t=e[0],b=e[1];var full=window.innerWidth<=ih?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var inside=t+b-(full-ih),st=null,sb=null;if(near(inside,0)){st=0;sb=0}else if(near(inside,t+b)){st=t;sb=b}else if(near(inside,t)){st=t;sb=0}else if(near(inside,b)){st=0;sb=b}if(st!==null){d.style.setProperty('--sat',st+'px');d.style.setProperty('--sab',sb+'px')}};h();window.addEventListener('resize',h);document.addEventListener('DOMContentLoaded',h);window.addEventListener('load',h)}}catch(e){}`,
           }}
         />
         <meta name="apple-mobile-web-app-title" content="Orbit Constructions" />
