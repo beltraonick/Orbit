@@ -419,6 +419,13 @@ html.dark .name-gradient {
    (pointer-events-none) don't count. Phones only. */
 @media (max-width: 767px), (max-height: 499px) {
   main:has(.fixed.inset-0:not(.pointer-events-none)) { position: relative; z-index: 45; }
+  /* Second guard, for every panel (company and employee): while any window,
+     sheet or camera is open, the bottom menu and the top bar are hidden, so
+     nothing can be drawn behind them. They come back when it closes. The
+     "More" sheet of the menu itself (data-keep-bars) keeps them. */
+  body:has(.fixed.inset-0:not(.pointer-events-none):not([data-keep-bars])) :is(nav.glass-nav, header.glass-bar) {
+    visibility: hidden;
+  }
 }
 
 /* Bottom bar hidden while scrolling down (see lib/use-hide-on-scroll). */

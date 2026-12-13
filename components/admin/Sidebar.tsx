@@ -508,6 +508,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
           moreOpen ? 'opacity-100' : 'opacity-0 pointer-events-none',
         ].join(' ')}
         onClick={() => setMoreOpen(false)}
+        data-keep-bars
       />
 
       {/* ── More Sheet Panel ── */}

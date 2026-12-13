@@ -275,7 +275,7 @@ export default function ExpensesPage() {
   return (
     <div className="p-4 md:p-6 space-y-4 pb-24">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{e('title')}</h1>
           <p className="text-sm text-gray-500 mt-0.5">{e('subtitle')}</p>
@@ -285,7 +285,7 @@ export default function ExpensesPage() {
             type="button"
             disabled={uploading}
             onClick={() => setShowScanner(true)}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-sm font-semibold transition-all border active:scale-[.98]"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-sm font-semibold transition-all border active:scale-[.98] whitespace-nowrap"
             style={uploading
               ? { backgroundColor: '#f3f4f6', color: '#9ca3af', borderColor: '#e5e7eb', cursor: 'not-allowed' }
               : { backgroundColor: '#3b82f6', color: '#ffffff', borderColor: '#3b82f6', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.12)' }
@@ -297,7 +297,7 @@ export default function ExpensesPage() {
             </svg>
             {uploading ? tx("Uploading…") : tx("Scan")}
           </button>
-          <Button onClick={openAdd}>{e('addExpense')}</Button>
+          <Button onClick={openAdd} className="whitespace-nowrap">{e('addExpense')}</Button>
         </div>
       </div>
 

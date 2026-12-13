@@ -854,7 +854,7 @@ export default function TasksPage() {
 
       {/* Floating multi-select action bar */}
       {selectMode && selectedIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-surface border border-[var(--border)] rounded-card shadow-2xl px-4 py-3 flex items-center gap-3 min-w-[300px] max-w-[90vw]">
+        <div className="fixed bottom-[calc(6.5rem+var(--sab))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-surface border border-[var(--border)] rounded-card shadow-2xl px-4 py-3 flex items-center gap-3 min-w-[300px] max-w-[90vw]">
           <span className="text-sm font-semibold text-primary whitespace-nowrap">
             {t('admin.tasks.selected').replace('{n}', String(selectedIds.size))}
           </span>

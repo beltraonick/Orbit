@@ -235,20 +235,19 @@ function ScannerView({ onCapture, onClose }: Props) {
         {/* Scanner overlay */}
         {ready && (
           <div className="absolute inset-0 flex items-center justify-center" style={{ paddingBottom: '8%' }}>
-            {/* The scan frame — box-shadow creates the dark vignette outside */}
+            {/* Where the receipt goes: only thin white corners, no closed box or darkening */}
             <div
               className="relative rounded-2xl"
               style={{
                 width: 'min(76vw, 290px)',
                 aspectRatio: '3/4',
-                boxShadow: '0 0 0 9999px rgba(0,0,0,0.55)',
               }}
             >
               {/* Corner brackets */}
-              <span className="absolute top-0 left-0 w-8 h-8" style={{ borderTop: '3px solid #fff', borderLeft: '3px solid #fff', borderRadius: '10px 0 0 0' }} />
-              <span className="absolute top-0 right-0 w-8 h-8" style={{ borderTop: '3px solid #fff', borderRight: '3px solid #fff', borderRadius: '0 10px 0 0' }} />
-              <span className="absolute bottom-0 left-0 w-8 h-8" style={{ borderBottom: '3px solid #fff', borderLeft: '3px solid #fff', borderRadius: '0 0 0 10px' }} />
-              <span className="absolute bottom-0 right-0 w-8 h-8" style={{ borderBottom: '3px solid #fff', borderRight: '3px solid #fff', borderRadius: '0 0 10px 0' }} />
+              <span className="absolute top-0 left-0 w-7 h-7" style={{ borderTop: '1.5px solid rgba(255,255,255,0.95)', borderLeft: '1.5px solid rgba(255,255,255,0.95)', borderRadius: '8px 0 0 0' }} />
+              <span className="absolute top-0 right-0 w-7 h-7" style={{ borderTop: '1.5px solid rgba(255,255,255,0.95)', borderRight: '1.5px solid rgba(255,255,255,0.95)', borderRadius: '0 8px 0 0' }} />
+              <span className="absolute bottom-0 left-0 w-7 h-7" style={{ borderBottom: '1.5px solid rgba(255,255,255,0.95)', borderLeft: '1.5px solid rgba(255,255,255,0.95)', borderRadius: '0 0 0 8px' }} />
+              <span className="absolute bottom-0 right-0 w-7 h-7" style={{ borderBottom: '1.5px solid rgba(255,255,255,0.95)', borderRight: '1.5px solid rgba(255,255,255,0.95)', borderRadius: '0 0 8px 0' }} />
 
               {/* Animated scan line */}
               <div
