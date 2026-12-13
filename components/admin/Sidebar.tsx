@@ -268,6 +268,12 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }:
   const [moreOpen, setMoreOpen] = useState(false)
   const barHidden = useHideOnScroll()
 
+  // Invisible screen recorder on the Orbit AI screen (components/ai/StripDiag):
+  // only for the owner's test account. Changes nothing on screen.
+  useEffect(() => {
+    (window as unknown as { __orbitDiag?: boolean }).__orbitDiag = user.full_name === 'Orbit Test Admin'
+  }, [user.full_name])
+
 
   // Close sheet on navigation
   useEffect(() => {

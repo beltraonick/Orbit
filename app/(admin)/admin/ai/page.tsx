@@ -8,6 +8,7 @@ import { useTx } from '@/lib/i18n/literal'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useAIConsent } from '@/components/AIConsent'
 import { ProjectBuilder } from '@/components/processes/ProjectBuilder'
+import { StripDiag, measure as diagMeasure } from '@/components/ai/StripDiag'
 
 interface ActionInfo {
   tool: string
@@ -210,6 +211,7 @@ function AdminAIChat() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    window.setTimeout(() => diagMeasure('scroll+600'), 600)
   }, [messages])
 
   async function newConversation() {
@@ -310,6 +312,7 @@ function AdminAIChat() {
       className="bleed-top bleed-bottom fixed inset-0 z-[55] bg-background md:static md:z-auto md:h-screen flex overflow-hidden"
       style={{ paddingTop: 'var(--sat)', paddingBottom: 'var(--sab)' }}
     >
+      <StripDiag />
       {consentDialog}
       {/* Mobile backdrop */}
       {sidebarOpen && (
