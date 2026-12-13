@@ -63,7 +63,7 @@ export function BugReporter() {
     return () => window.removeEventListener(REPORT_BUG_EVENT, h)
   }, [start])
 
-  // Shake the phone (two firm shakes within ~1.5 s): how much stronger than
+  // Shake the phone (two shakes within ~1.8 s): how much stronger than
   // gravity the phone is being moved.
   useEffect(() => {
     if (typeof window === 'undefined' || !('ontouchstart' in window)) return
@@ -84,9 +84,11 @@ export function BugReporter() {
       const force = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - G)
       if (force > maxForce) maxForce = force
       const now = Date.now()
-      if (force > 8 && now - lastPeak > 250) {
+      // Two normal shakes are enough: a bit lighter than before (normal
+      // handling stays under ~6) and a little more time between them.
+      if (force > 7 && now - lastPeak > 200) {
         lastPeak = now
-        peaks = [...peaks.filter(t => now - t < 1500), now]
+        peaks = [...peaks.filter(t => now - t < 1800), now]
         if (peaks.length >= 2) { peaks = []; diag('opened-' + Math.round(maxForce)); void start() }
       }
     }
