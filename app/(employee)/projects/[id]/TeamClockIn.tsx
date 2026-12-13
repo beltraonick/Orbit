@@ -6,6 +6,8 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { supervisorClockIn, supervisorClockOut, getProjectTeamStatus } from '@/app/actions/workerActions'
 import { setDayOff } from '@/app/actions/scheduleActions'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
+import { useTx } from '@/lib/i18n/literal'
+import { dateLocale } from '@/lib/date-locale'
 
 interface TeamMember {
   kind: 'profile' | 'worker'
@@ -16,7 +18,19 @@ interface TeamMember {
 }
 
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return new Date(iso).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
+}
+
+// An entry opened on an earlier day (nobody clocked the person out): show the
+// date too, so it is clear why they still count as clocked in.
+function isFromEarlierDay(iso: string) {
+  return new Date(iso).toDateString() !== new Date().toDateString()
+}
+function fmtSince(iso: string) {
+  const d = new Date(iso)
+  return isFromEarlierDay(iso)
+    ? `${d.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit' })} ${fmtTime(iso)}`
+    : fmtTime(iso)
 }
 
 function ClockOutSheet({
@@ -29,6 +43,7 @@ function ClockOutSheet({
   onDone: () => void
 }) {
   const { t } = useTranslation()
+  const tx = useTx()
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -39,7 +54,7 @@ function ClockOutSheet({
     setError('')
     const res = await supervisorClockOut({ entryId: member.entry.id, notes })
     setSaving(false)
-    if (res.error) { setError(res.error); return }
+    if (res.error) { setError(tx(res.error)); return }
     onDone()
   }
 
@@ -57,7 +72,7 @@ function ClockOutSheet({
           <h3 className="text-base font-semibold text-primary mb-1">{member.full_name}</h3>
           {member.entry && (
             <p className="text-xs text-secondary mb-4">
-              {t('supervisor.clockIn.clockedInAt')} {fmtTime(member.entry.clock_in)}
+              {t('supervisor.clockIn.clockedInAt')} {fmtSince(member.entry.clock_in)}
             </p>
           )}
           <p className="text-xs text-secondary mb-4">{t('supervisor.clockIn.autoFullDayNote')}</p>
@@ -107,6 +122,7 @@ function ClockInSheet({
   dayOff?: { today: string; isOff: boolean }
 }) {
   const { t } = useTranslation()
+  const tx = useTx()
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -131,7 +147,7 @@ function ClockInSheet({
       notes,
     })
     setSaving(false)
-    if (res.error) { setError(res.error); return }
+    if (res.error) { setError(tx(res.error)); return }
     onDone()
   }
 
@@ -192,6 +208,7 @@ function ClockInSheet({
 
 export function TeamClockIn({ projectId }: { projectId?: string }) {
   const { t } = useTranslation()
+  const tx = useTx()
   const router = useRouter()
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -206,7 +223,7 @@ export function TeamClockIn({ projectId }: { projectId?: string }) {
     setLoading(true)
     const res = await getProjectTeamStatus(projectId)
     setLoading(false)
-    if (res.error) { setError(res.error); return }
+    if (res.error) { setError(tx(res.error)); return }
     setTeam(res.team ?? [])
     if ('offTodayIds' in res) {
       setAttendance({
@@ -217,7 +234,7 @@ export function TeamClockIn({ projectId }: { projectId?: string }) {
         canGiveDayOff: !!res.canGiveDayOff,
       })
     }
-  }, [projectId])
+  }, [projectId, tx])
 
   useEffect(() => { load() }, [load])
 
@@ -298,9 +315,12 @@ export function TeamClockIn({ projectId }: { projectId?: string }) {
                   <div>
                     <p className="text-sm font-medium text-primary">{member.full_name}</p>
                     <p className="text-xs text-secondary mt-0.5">
-                      {t('supervisor.clockIn.since')} {fmtTime(member.entry!.clock_in)}
+                      {t('supervisor.clockIn.since')} {fmtSince(member.entry!.clock_in)}
                       {member.entry!.notes ? ` · ${member.entry!.notes}` : ''}
                     </p>
+                    {isFromEarlierDay(member.entry!.clock_in) && (
+                      <p className="text-xs text-amber font-medium mt-0.5">{tx('No clock-out on that day')}</p>
+                    )}
                   </div>
                   <span className="text-xs font-medium text-green bg-green/15 px-2.5 py-1 rounded-full">
                     {t('supervisor.clockIn.tapToClockOut')}

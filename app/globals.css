@@ -395,6 +395,21 @@ html.dark .name-gradient {
   }
 }
 
+/* iPhone (Safari/WebKit): a pop-up window whose dark backdrop is blurred
+   (backdrop-blur) was drawn UNDER the glass top bar and bottom bar, which
+   blur too — title and Save were hidden. Windows without the blur (Report a
+   problem, Orbit AI) showed correctly. On phones the backdrop is just dimmed,
+   no blur. Applies to every window at once. */
+@media (max-width: 767px), (max-height: 499px) {
+  .fixed.inset-0.backdrop-blur-sm,
+  .fixed.inset-0.backdrop-blur,
+  .fixed.inset-0.backdrop-blur-md,
+  .fixed.inset-0 > .absolute.inset-0.backdrop-blur-sm {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 /* Bottom bar hidden while scrolling down (see lib/use-hide-on-scroll). */
 @media (max-width: 767px), (max-height: 499px) {
   .nav-hidden { transform: translateY(calc(100% + 40px)); }

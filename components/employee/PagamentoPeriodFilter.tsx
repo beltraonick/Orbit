@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -15,7 +16,7 @@ const fmt = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 const fmtDate = (iso: string) =>
-  new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {
+  new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), {
     weekday: 'short', month: 'short', day: 'numeric',
   })
 

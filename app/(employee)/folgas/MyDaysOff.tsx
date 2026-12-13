@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { Card } from '@/components/ui/Card'
@@ -8,7 +9,7 @@ import { cancelDayOffRequest, getMyDaysOff, requestDayOff } from '@/app/actions/
 type Data = Extract<Awaited<ReturnType<typeof getMyDaysOff>>, { ok: true }>
 
 const fmtLong = (d: string) =>
-  new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  new Date(d + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
 
 // Employee: see fixed and upcoming days off, ask for a day off, and follow
 // the answer. The company approves or declines in Admin → Days Off.

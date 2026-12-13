@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { writeFailed } from '@/lib/write-feedback'
 import { T } from '@/lib/i18n/literal'
 import { SkeletonLine } from '@/components/ui/Skeleton'
@@ -190,7 +191,7 @@ function ProjectCard({
         <span className="flex items-center gap-2 min-w-0">
           {statusBadge(project.status, t)}
           <span className="text-[11px] text-tertiary truncate">
-            {new Date(project.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            {new Date(project.created_at).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
           </span>
         </span>
         {/* relative z-10 keeps the pencil and arrow above the whole-card link below */}
@@ -362,6 +363,8 @@ export default function ProjectsPage() {
       payload.end_date = form.end_date || null
     }
     if (coverImagePath !== undefined) payload.cover_image_path = coverImagePath
+    // The cover was removed with the × (and no new one chosen): save that too.
+    else if (editing?.cover_image_path && !coverPreview && !coverFile) payload.cover_image_path = null
 
     if (editing) {
       const { error: saveErr } = await supabase.from('projects').update(payload).eq('id', editing.id)

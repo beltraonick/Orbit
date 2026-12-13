@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { T, useTx } from '@/lib/i18n/literal'
 import { createPortal } from 'react-dom'
@@ -114,8 +115,8 @@ export function PhotoLightbox({ photos, initialIndex = 0, onClose, onDelete }: P
   function fmtDate(dt: string | null | undefined) {
     if (!dt) return null
     const d = new Date(dt)
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      + ' · ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+    return d.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
+      + ' · ' + d.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
   }
 
   async function share() {

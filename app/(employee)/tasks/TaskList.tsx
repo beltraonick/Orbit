@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { askConfirm } from '@/lib/confirm'
 import { writeFailed, actionFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
@@ -619,7 +620,7 @@ export function TaskList({
                             )}
                             {task.due_date && (
                               <span className={`text-[11px] ${new Date(task.due_date) < new Date() ? 'text-danger' : 'text-tertiary'}`}>
-                                {t('employee.tasks.dueDatePrefix')} {new Date(task.due_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                {t('employee.tasks.dueDatePrefix')} {new Date(task.due_date + 'T00:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}
                               </span>
                             )}
                           </div>

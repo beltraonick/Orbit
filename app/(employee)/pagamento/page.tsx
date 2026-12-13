@@ -19,6 +19,8 @@ export default async function PagamentoPage() {
   if (user.status === 'pending') redirect('/pending')
 
   const locale = user.language
+  // Dates on screen in the user's language (display only).
+  const dateFmtLocale = locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US'
 
   let profileId = ''
   let hourlyRate = 0
@@ -115,14 +117,14 @@ export default async function PagamentoPage() {
               <div key={`${p.periodStart}_${p.periodEnd}`} className="px-5 py-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium text-primary">
-                    {new Date(p.periodStart + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {new Date(p.periodStart + 'T00:00:00').toLocaleDateString(dateFmtLocale, { month: 'short', day: 'numeric' })}
                     {' – '}
-                    {new Date(p.periodEnd + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {new Date(p.periodEnd + 'T00:00:00').toLocaleDateString(dateFmtLocale, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </p>
                   <p className="text-xs text-secondary mt-0.5">
                     {t(locale, 'employee.pagamento.paidOn').replace(
                       '{date}',
-                      new Date(p.finalizedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                      new Date(p.finalizedAt).toLocaleDateString(dateFmtLocale, { month: 'short', day: 'numeric', year: 'numeric' })
                     )}
                   </p>
                 </div>

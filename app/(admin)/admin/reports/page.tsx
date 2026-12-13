@@ -1,4 +1,6 @@
 'use client'
+
+import { dateLocale } from '@/lib/date-locale'
 import Link from 'next/link'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
@@ -523,7 +525,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
                           {e.profile?.full_name ?? e.worker?.full_name ?? '—'}
                         </td>
                         <td className="px-4 py-3 text-secondary whitespace-nowrap">
-                          {new Date(e.clock_in).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                          {new Date(e.clock_in).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}
                         </td>
                         <td className="px-4 py-3 text-secondary text-xs">
                           {[e.city, e.state].filter(Boolean).join(', ') || '—'}

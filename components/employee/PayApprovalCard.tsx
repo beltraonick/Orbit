@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useState, useEffect } from 'react'
 import { usePlan } from '@/components/plans/PlanUpgrade'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -9,7 +10,7 @@ const fmt = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 const fmtDate = (iso: string) =>
-  new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('en-US', {
+  new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString(dateLocale(), {
     month: 'short', day: 'numeric', year: 'numeric',
   })
 

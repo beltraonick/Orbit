@@ -365,16 +365,15 @@ export async function getProjectTeamStatus(projectId?: string) {
   }
 
   // Active (open) entries — for one project's team, or company-wide when
-  // no project was given.
-  const todayStart = new Date()
-  todayStart.setHours(0, 0, 0, 0)
-
+  // no project was given. Any day: someone clocked in on an earlier day and
+  // never clocked out is still on the clock (supervisorClockIn refuses a new
+  // clock-in for them), so they show as clocked in, with that date.
   let openEntriesQuery = supabase
     .from('time_entries')
     .select('id, employee_id, worker_id, clock_in, notes')
     .eq('company_id', user.company_id)
     .is('clock_out', null)
-    .gte('clock_in', todayStart.toISOString())
+    .order('clock_in', { ascending: false })
   if (projectId) openEntriesQuery = openEntriesQuery.eq('project_id', projectId)
 
   const { data: openEntries } = await openEntriesQuery

@@ -147,15 +147,15 @@ export default async function PontoPage() {
                   }).fullDay
                 : null
               const status = e.approval_status ?? 'approved'
-              const inTime = new Date(e.clock_in).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+              const inTime = new Date(e.clock_in).toLocaleTimeString(dateFmtLocale, { hour: '2-digit', minute: '2-digit' })
               const outTime = e.clock_out
-                ? new Date(e.clock_out).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                ? new Date(e.clock_out).toLocaleTimeString(dateFmtLocale, { hour: '2-digit', minute: '2-digit' })
                 : null
               return (
                 <div key={e.id} className="px-5 py-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-primary">
-                      {new Date(e.clock_in).toLocaleDateString('en-US', {
+                      {new Date(e.clock_in).toLocaleDateString(dateFmtLocale, {
                         weekday: 'short', month: 'short', day: 'numeric',
                       })}
                     </p>

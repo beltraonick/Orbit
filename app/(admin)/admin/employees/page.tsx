@@ -1,5 +1,5 @@
 'use client'
-import { confirmDelete } from '@/lib/confirm'
+import { confirmDelete, askConfirm } from '@/lib/confirm'
 import { PROFILE_PUBLIC_COLUMNS } from '@/lib/profile-columns'
 import { copyText } from '@/lib/copy-text'
 
@@ -307,6 +307,8 @@ export default function EmployeesPage() {
   async function toggleStatus(emp: Employee) {
     const supabase = createClient()
     const next = emp.status === 'active' ? 'archived' : 'active'
+    // Archiving asks first, like deleting. (Reactivating doesn't need to.)
+    if (next === 'archived' && !(await askConfirm(tx('Archive {name}? They stop showing in the team and can’t sign in. You can reactivate them any time.').replace('{name}', emp.full_name), { danger: true, confirmLabel: tx('Archive') }))) return
     const { error } = await supabase.from('profiles').update({ status: next }).eq('id', emp.id).eq('company_id', companyId)
     writeFailed(error, next === 'archived' ? 'archive this person' : 'reactivate this person')
     load()

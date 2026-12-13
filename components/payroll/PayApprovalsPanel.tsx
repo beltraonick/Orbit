@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import type { PayApproval } from '@/app/actions/payApprovalActions'
 
@@ -7,7 +8,7 @@ const fmt$ = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 const fmtShort = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  new Date(iso).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })
 
 export interface ApprovalPerson {
   id: string

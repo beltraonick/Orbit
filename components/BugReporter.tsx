@@ -89,7 +89,7 @@ export function BugReporter() {
     return () => window.removeEventListener(REPORT_BUG_EVENT, h)
   }, [start])
 
-  // Shake the phone (two shakes within ~1.8 s): how much stronger than
+  // Shake the phone (two shakes within ~2 s): how much stronger than
   // gravity the phone is being moved.
   useEffect(() => {
     if (typeof window === 'undefined' || !('ontouchstart' in window)) return
@@ -110,11 +110,12 @@ export function BugReporter() {
       const force = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - G)
       if (force > maxForce) maxForce = force
       const now = Date.now()
-      // Two normal shakes are enough: a bit lighter than before (normal
-      // handling stays under ~6) and a little more time between them.
-      if (force > 7 && now - lastPeak > 200) {
+      // Two real shakes ("1, 2"): one shake's back-and-forth happens within
+      // ~0.4 s and counts once, so a single shake or a normal move never opens
+      // it. Normal handling stays under ~6; a shake reaches 20+.
+      if (force > 9 && now - lastPeak > 400) {
         lastPeak = now
-        peaks = [...peaks.filter(t => now - t < 1800), now]
+        peaks = [...peaks.filter(t => now - t < 2000), now]
         if (peaks.length >= 2) { peaks = []; diag('opened-' + Math.round(maxForce)); void start() }
       }
     }
@@ -202,8 +203,10 @@ export function BugReporter() {
             // Keyboard open: sit right above it, inside what is visible.
             ? { top: kb.top, height: kb.height, paddingTop: 12, paddingBottom: 12 }
             : { top: 0, bottom: 0, paddingTop: 'calc(16px + var(--sat))', paddingBottom: 'calc(16px + var(--sab))' }}
+          // Tap outside the window closes it (Cancel still works too).
+          onClick={() => { if (state !== 'sending') setOpen(false) }}
         >
-          <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-full overflow-y-auto">
+          <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-full overflow-y-auto" onClick={e => e.stopPropagation()}>
             {state === 'sent' ? (
               <>
                 <h2 className="text-base font-semibold text-primary">{t('common.report.thanksTitle')}</h2>
@@ -236,7 +239,10 @@ export function BugReporter() {
                   <button
                     onClick={send}
                     disabled={!message.trim() || state === 'sending'}
-                    className="flex-1 px-4 py-2.5 text-sm rounded-button bg-brand text-white font-medium disabled:opacity-60"
+                    className={['flex-1 px-4 py-2.5 text-sm rounded-button font-medium', message.trim()
+                      ? 'bg-brand text-white disabled:opacity-60'
+                      // Nothing written yet: neutral grey, not a faded red.
+                      : 'bg-surface-elevated text-tertiary border border-[var(--border)]'].join(' ')}
                   >
                     {state === 'sending' ? t('common.report.sending') : t('common.report.send')}
                   </button>

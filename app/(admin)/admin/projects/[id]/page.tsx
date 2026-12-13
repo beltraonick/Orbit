@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { askConfirm } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { useTx } from '@/lib/i18n/literal'
@@ -587,18 +588,18 @@ export default function ProjectDetailPage() {
                 {project.start_date && (
                   <div>
                     <p className="text-xs text-tertiary">{t('admin.projectDetail.startDate')}</p>
-                    <p className="text-sm text-primary">{new Date(project.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                    <p className="text-sm text-primary">{new Date(project.start_date).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                   </div>
                 )}
                 {project.end_date && (
                   <div>
                     <p className="text-xs text-tertiary">{t('admin.projectDetail.endDate')}</p>
-                    <p className="text-sm text-primary">{new Date(project.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                    <p className="text-sm text-primary">{new Date(project.end_date).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                   </div>
                 )}
                 <div>
                   <p className="text-xs text-tertiary">{t('admin.projectDetail.created')}</p>
-                  <p className="text-sm text-primary">{new Date(project.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                  <p className="text-sm text-primary">{new Date(project.created_at).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                 </div>
               </div>
             </Card>

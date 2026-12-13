@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useState, useEffect, useRef } from 'react'
 import { Tr } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
@@ -460,7 +461,7 @@ export function ClockButtons({
         </div>
         {localClockInTime && (
           <p className="text-sm text-secondary">
-            {t('employee.clockButtons.sinceLabel')} {new Date(localClockInTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+            {t('employee.clockButtons.sinceLabel')} {new Date(localClockInTime).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
           </p>
         )}
         <p className="text-lg font-semibold text-tertiary tracking-wide font-mono tabular-nums">{elapsed}</p>

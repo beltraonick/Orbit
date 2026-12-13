@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useEffect, useState } from 'react'
 import { T } from '@/lib/i18n/literal'
 import { createClient } from '@/lib/supabase/client'
@@ -50,7 +51,7 @@ export function OvertimeConfirmationsCard({ companyId }: { companyId: string }) 
           <div key={c.id} className="flex items-center justify-between text-sm">
             <span className="text-primary">{name}</span>
             <span className="text-secondary text-xs">
-              {new Date(c.confirmed_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+              {new Date(c.confirmed_at).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
               {c.within_job_site === true && ' · at job site'}
               {c.within_job_site === false && ` · away from ${c.job_site_name ?? 'job site'}`}
             </span>

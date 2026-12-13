@@ -1,4 +1,6 @@
 'use client'
+
+import { dateLocale } from '@/lib/date-locale'
 import { askConfirm, confirmDelete } from '@/lib/confirm'
 import { saveFile } from '@/lib/save-file'
 
@@ -33,6 +35,13 @@ const fmtDateLong = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric',
   })
+
+// On-screen versions (follow the user's language); the ones above stay
+// English for the CSV / invoice.
+const fmtDateUi = (iso: string) =>
+  new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'numeric', day: 'numeric', year: '2-digit' })
+const fmtDateLongUi = (iso: string) =>
+  new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 
 function downloadCSV(filename: string, csvContent: string) {
   const BOM = '﻿'
@@ -907,7 +916,7 @@ ${manualOnlySections}
           {periodStart && periodEnd && (
             <div className="flex items-center gap-2 mt-0.5">
               <p className="text-sm text-secondary">
-                {fmtDateLong(periodStart)} – {fmtDateLong(periodEnd)}
+                {fmtDateLongUi(periodStart)} – {fmtDateLongUi(periodEnd)}
               </p>
               <button
                 onClick={() => {
@@ -1163,7 +1172,7 @@ ${manualOnlySections}
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
+                    <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDateUi(row.date)}</td>
                     <td className="px-3 py-2.5 text-right text-secondary tabular-nums">
                       {row.payMode === 'daily' ? fmt$(row.dailyRate) : `${fmt$(row.hourlyRate)}/h`}
                     </td>
@@ -1289,7 +1298,7 @@ ${manualOnlySections}
                   {overtimeRows.map(row => (
                     <tr key={row.entryId} className="hover:bg-[var(--color-surface-elevated)] transition-colors">
                       <td className="px-3 py-2.5 font-medium text-primary whitespace-nowrap">{row.personName}</td>
-                      <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
+                      <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDateUi(row.date)}</td>
                       <td className="px-3 py-2.5 text-right text-secondary tabular-nums">{fmt$(row.dailyRate)}</td>
                       <td className="px-3 py-2.5 text-right text-secondary tabular-nums">
                         {fmt$(row.dailyRate / STANDARD_DAY_HOURS)}
@@ -1363,7 +1372,7 @@ ${manualOnlySections}
                             <span className="ml-1.5 text-[10px] text-tertiary" title={tx("Part of a finalized payroll period")}>🔒</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
+                        <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDateUi(row.date)}</td>
                         <td className="px-3 py-2.5">
                           <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${row.category === 'deduction' ? 'bg-danger/10 text-danger' : 'bg-brand/10 text-brand'}`}>
                             {CATEGORY_LABELS[row.category]}
@@ -1445,7 +1454,7 @@ ${manualOnlySections}
                             <span className="ml-1.5 text-[10px] text-tertiary" title={tx("Part of a finalized payroll period")}>🔒</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDate(row.date)}</td>
+                        <td className="px-3 py-2.5 text-secondary whitespace-nowrap">{fmtDateUi(row.date)}</td>
                         <td className="px-3 py-2.5 text-secondary max-w-[240px] truncate text-xs">{row.description}</td>
                         <td className="px-3 py-2.5 text-secondary whitespace-nowrap text-xs">{row.projectName ?? '—'}</td>
                         <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">{fmt$(row.amount)}</td>

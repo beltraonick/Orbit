@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { usePlan, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
+import { useTx } from '@/lib/i18n/literal'
 
 // Dashboard shortcut to Orbit AI. It never chats here: tapping the sphere, a
 // suggestion or sending a question opens the full chat page (/admin/ai),
@@ -33,6 +34,7 @@ function HubSphere() {
 export function OrbitAIHub() {
   const router = useRouter()
   const { t } = useTranslation()
+  const tx = useTx()
   const [input, setInput] = useState('')
   const { can } = usePlan()
 
@@ -47,7 +49,7 @@ export function OrbitAIHub() {
       <div style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(193,18,31,0.09) 0%, transparent 65%)' }} className="rounded-t-card pt-7 pb-5 flex flex-col items-center">
         <button
           onClick={() => open()}
-          aria-label="Open Orbit AI"
+          aria-label={tx('Open Orbit AI')}
           className="mb-4 transition-transform hover:scale-105 active:scale-95 duration-200"
         >
           <HubSphere />

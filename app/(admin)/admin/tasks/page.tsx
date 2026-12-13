@@ -1,4 +1,6 @@
 'use client'
+
+import { dateLocale } from '@/lib/date-locale'
 import { confirmDelete } from '@/lib/confirm'
 import Link from 'next/link'
 
@@ -607,7 +609,7 @@ export default function TasksPage() {
             )}
             {task.due_date && (
               <span className={`text-[11px] ${isOverdue ? 'text-danger font-medium' : 'text-tertiary'}`}>
-                {new Date(task.due_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                {new Date(task.due_date + 'T00:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}
               </span>
             )}
           </div>

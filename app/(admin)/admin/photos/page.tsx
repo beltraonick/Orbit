@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { confirmDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { SkeletonLine, SkeletonRows } from '@/components/ui/Skeleton'
@@ -229,7 +230,7 @@ export default function PhotosPage() {
                     <p className="text-[11px] text-secondary truncate">{uploaderName}</p>
                   )}
                   <p className="text-[10px] text-tertiary">
-                    {new Date(photo.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {new Date(photo.created_at).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
                   </p>
                 </div>
               </div>

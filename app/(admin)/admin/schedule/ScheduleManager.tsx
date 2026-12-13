@@ -1,5 +1,6 @@
 'use client'
 
+import { dateLocale } from '@/lib/date-locale'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -13,10 +14,10 @@ type Employee = WeekData['employees'][number]
 const fmtDay = (d: string) => Number(d.slice(8, 10))
 const fmtRange = (start: string, end: string) => {
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
-  return `${new Date(start + 'T12:00:00').toLocaleDateString('en-US', opts)} – ${new Date(end + 'T12:00:00').toLocaleDateString('en-US', opts)}`
+  return `${new Date(start + 'T12:00:00').toLocaleDateString(dateLocale(), opts)} – ${new Date(end + 'T12:00:00').toLocaleDateString(dateLocale(), opts)}`
 }
 const fmtLong = (d: string) =>
-  new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  new Date(d + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
 
 const WEEK = [0, 1, 2, 3, 4, 5, 6]
 
