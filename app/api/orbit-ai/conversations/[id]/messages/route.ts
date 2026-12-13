@@ -101,6 +101,15 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   // an answer to Orbit AI's question) ask to create a whole project.
   const prevUser = [...(history ?? [])].reverse().find(m => m.role === 'user')?.content ?? ''
   const asksForBuilder = wantsProjectBuilder(content) || wantsNewProject(content) || wantsProjectBuilder(prevUser) || wantsNewProject(prevUser)
+  // The admin's previous message asked for a new project and Orbit AI replied
+  // with a question (no card): this message is the answer.
+  const lastTwo = (history ?? []).slice(-2) as { role: string; content: string; action?: unknown }[]
+  const answersNewProjectQuestion = lastTwo.length === 2 && lastTwo[0].role === 'user' && wantsNewProject(lastTwo[0].content)
+    && lastTwo[1].role === 'assistant' && /\?/.test(lastTwo[1].content) && !wantsNewProject(content)
+    // A question back ("por que?") is not an answer.
+    && !/\?\s*$/.test(content.trim())
+    // "deixa pra lá", "cancel", "não"… is not an answer.
+    && !/^\s*(nao|não|no|nope|cancel|cancela|cancelar|deixa|esquece|forget|never ?mind|olvida|dejalo|déjalo)\b/i.test(content)
 
   // Opens the tap-to-answer project builder card (no further AI needed).
   async function saveBuilderCard(args: Record<string, unknown>) {
@@ -125,6 +134,19 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     // answered with questions in text — open the builder, which asks them.
     if (result.type === 'text' && wantsNewProject(content)) {
       return saveBuilderCard({})
+    }
+    // Same when this message answers Orbit AI's question about a new project
+    // ("North Fork"): open the builder with that as the project name.
+    if (result.type === 'text' && answersNewProjectQuestion) {
+      // "Hotel Hampton, 100 quartos" → name "Hotel Hampton", 100 units.
+      const text = content.trim()
+      const name = text.split(/[,;\n]| - | – /)[0].trim()
+      const looksLikeName = name.length > 0 && name.length <= 60 && name.split(/\s+/).length <= 8
+      const units = Number(text.match(/\b(\d{1,4})\b/)?.[1] ?? 0)
+      return saveBuilderCard({
+        ...(looksLikeName ? { project_name: name } : {}),
+        ...(units >= 2 && units <= 1000 ? { unit_count: units } : {}),
+      })
     }
 
     if (result.type === 'text') {
