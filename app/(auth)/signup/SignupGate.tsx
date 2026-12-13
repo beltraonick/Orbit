@@ -12,7 +12,9 @@ export function SignupGate() {
 
   if (channel === null) return null
 
-  if (channel === 'none') {
+  // Company sign-up shows in the app too: every new company starts on the
+  // free plan. (Kept below, switched off, in case it has to be hidden again.)
+  if (channel === 'none' && process.env.NEXT_PUBLIC_IOS_HIDE_SIGNUP === 'on') {
     return (
       <div className="flex flex-col gap-4 text-center">
         <p className="text-sm text-secondary">

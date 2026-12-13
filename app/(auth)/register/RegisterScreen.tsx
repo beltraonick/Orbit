@@ -10,7 +10,7 @@ import { getStoredLocale, storeLocale, t, type Locale } from '@/lib/i18n/login'
 export function RegisterScreen() {
   const [locale, setLocale] = useState<Locale>('en')
   const [initialCode, setInitialCode] = useState('')
-  // No company sign-up link in the iOS 1.0 build (no IAP) — App Store 3.1.1.
+  // Company sign-up link everywhere (new companies start on the free plan).
   const channel = useSalesChannel()
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export function RegisterScreen() {
         </div>
 
         {/* Company redirect callout (website only) */}
-        {(channel === 'web' || channel === 'apple') && <div className="mb-4 flex items-center justify-between gap-3 rounded-input border border-[var(--border)] bg-surface px-4 py-3">
+        {channel !== null && <div className="mb-4 flex items-center justify-between gap-3 rounded-input border border-[var(--border)] bg-surface px-4 py-3">
           <p className="text-xs text-secondary">{t(locale, 'registerCompanyHint')}</p>
           <Link
             href="/signup"

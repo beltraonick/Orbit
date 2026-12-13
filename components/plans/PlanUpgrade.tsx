@@ -177,6 +177,14 @@ function UpgradeDialog() {
   // Emails only on the website; inside the iPhone app plans are changed in
   // Settings (App Store) — no outside purchase links there.
   const canEmail = channel === 'web' && plan.isAdmin
+  // iPhone app: every option stays visible, but choosing one says "coming
+  // soon" until Apple approves in-app purchase (no email, no outside link).
+  const comingSoon = channel !== 'web' && plan.isAdmin
+  const soonButton = (outline = false) => (
+    <span aria-disabled="true" className={`mt-3 w-full inline-flex items-center justify-center h-10 rounded-button text-sm font-medium opacity-60 cursor-default ${outline ? 'border border-[var(--border)] text-secondary' : 'bg-surface text-secondary border border-[var(--border)]'}`}>
+      {p('comingSoon')}
+    </span>
+  )
   const subject = (name: string) => `Orbit Constructions — ${name} plan${plan.companyName ? ` — ${plan.companyName}` : ''}`
 
   return (
@@ -205,6 +213,7 @@ function UpgradeDialog() {
                     {fill(p('choose'), { plan: PLANS[k].name })}
                   </a>
                 )}
+                {comingSoon && soonButton()}
               </div>
             ))}
             <div className="rounded-input border border-[var(--border)] bg-surface-elevated px-4 py-3">
@@ -218,9 +227,10 @@ function UpgradeDialog() {
                   {p('customCta')}
                 </a>
               )}
+              {comingSoon && soonButton(true)}
             </div>
             <p className="text-[11px] text-tertiary">
-              {!plan.isAdmin ? p('askAdmin') : canEmail ? p('emailNote') : p('inApp')}
+              {!plan.isAdmin ? p('askAdmin') : canEmail ? p('emailNote') : comingSoon ? p('comingSoonNote') : p('inApp')}
             </p>
           </div>
         )}

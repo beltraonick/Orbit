@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 import { actionFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
-import { usePlan, PlanLockCard } from '@/components/plans/PlanUpgrade'
+import { usePlan, PlanLockCard, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -659,6 +659,20 @@ export default function SettingsPage() {
         <div id="plan">
           <Section title={t('admin.billing.title')}>
             {salesChannel === 'apple' ? <AppleBillingSection /> : <PlanBillingSection />}
+          </Section>
+        </div>
+      )}
+      {/* iPhone app until Apple approves in-app purchase: see the plans,
+          choosing one says "coming soon". */}
+      {salesChannel === 'none' && (
+        <div id="plan">
+          <Section title={t('admin.billing.title')}>
+            <Card>
+              <div className="space-y-3">
+                <p className="text-xs text-secondary">{t('common.plans.comingSoonNote')}</p>
+                <Button variant="secondary" onClick={() => openUpgrade('compare')}>{t('common.plans.compare')}</Button>
+              </div>
+            </Card>
           </Section>
         </div>
       )}

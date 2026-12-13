@@ -22,7 +22,7 @@ export function useIsNativeApp(): boolean | null {
  *   'web'   — a normal browser: company sign-up + Stripe.
  *   'apple' — an iOS build that includes Apple In-App Purchase (RevenueCat's
  *             native "Purchases" plugin, iOS 1.1+): company sign-up + IAP.
- *   'none'  — an older iOS build without it (1.0, as approved by Apple):
+ *   'none'  — an iOS build without it (1.0), or Apple sales not turned on yet:
  *             no company sign-up, no plans, no prices — exactly as reviewed.
  *   null    — not known yet (first render).
  * The iOS app loads the live website, so this keeps every installed version
@@ -42,7 +42,12 @@ export function useSalesChannel(): SalesChannel | null {
     }).Capacitor
     const native = !!cap && (cap.isNativePlatform?.() === true || (cap.getPlatform?.() ?? 'web') !== 'web')
     if (!native) { setChannel('web'); return }
-    setChannel(cap?.isPluginAvailable?.('Purchases') === true ? 'apple' : 'none')
+    // Apple sales (company sign-up + plans through In-App Purchase) only
+    // when turned on in Vercel (NEXT_PUBLIC_IOS_IN_APP_PURCHASE=on), after the
+    // App Store products are ready. Until then every app version — 1.1
+    // included — shows exactly what Apple approved: no sign-up, no plans.
+    const appleSalesOn = process.env.NEXT_PUBLIC_IOS_IN_APP_PURCHASE === 'on'
+    setChannel(appleSalesOn && cap?.isPluginAvailable?.('Purchases') === true ? 'apple' : 'none')
   }, [])
   return channel
 }

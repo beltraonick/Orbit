@@ -27,11 +27,11 @@ export function LoginForm({ locale, showOwnerRole = false }: { locale: Locale; s
   const [ticket, setTicket] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [pendingEmail, setPendingEmail] = useState('')
-  // Company sign-up: website, and iOS builds with Apple In-App Purchase.
-  // The iOS 1.0 build (no IAP) keeps it hidden, as approved (App Store 3.1.1).
-  // Employees can always join their company with an invite code.
+  // Company sign-up shows everywhere, the iPhone app included: every new
+  // company starts on the free plan (nothing is sold here). Changing plan in
+  // the app says "coming soon" until Apple's in-app purchase is approved.
   const channel = useSalesChannel()
-  const companySignupHidden = channel !== 'web' && channel !== 'apple'
+  const companySignupHidden = channel === null
 
   const ROLES: { id: RoleOption; label: string; sub: string; icon: React.ReactNode }[] = [
     {
