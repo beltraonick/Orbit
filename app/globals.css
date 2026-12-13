@@ -410,6 +410,17 @@ html.dark .name-gradient {
   }
 }
 
+/* iPhone (Safari): when the page area (<main>) scrolls, Safari draws it as its
+   own layer and a window opened from inside it (fixed, z-50/60) stays UNDER
+   the fixed top bar and bottom menu, whatever its z-index (Edit Project, Set
+   Rates, the receipt scanner…). Orbit AI worked because nothing scrolls behind
+   it. While such a window is open, lift the page area above both bars; it
+   drops back when the window closes. Invisible always-mounted backdrops
+   (pointer-events-none) don't count. Phones only. */
+@media (max-width: 767px), (max-height: 499px) {
+  main:has(.fixed.inset-0:not(.pointer-events-none)) { position: relative; z-index: 45; }
+}
+
 /* Bottom bar hidden while scrolling down (see lib/use-hide-on-scroll). */
 @media (max-width: 767px), (max-height: 499px) {
   .nav-hidden { transform: translateY(calc(100% + 40px)); }

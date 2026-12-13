@@ -99,6 +99,7 @@ const M: Record<string, Tr> = {
   'Archive': { en: 'Archive', pt: 'Arquivar', es: 'Archivar' },
   '1st – last day': { en: '1st – last day', pt: 'Dia 1 – último dia', es: 'Día 1 – último día' },
   '1–15 / 16–end': { en: '1–15 / 16–end', pt: '1–15 / 16–fim', es: '1–15 / 16–fin' },
+  'Align the receipt inside the frame and tap the white button': { en: 'Align the receipt inside the frame and tap the white button', pt: 'Encaixe o recibo no quadro e toque no botão branco', es: 'Encuadra el recibo y toca el botón blanco' },
   '/day': { en: '/day', pt: '/dia', es: '/día' },
   '/hr': { en: '/hr', pt: '/h', es: '/h' },
   'Open Orbit AI': { en: 'Open Orbit AI', pt: 'Abrir a Orbit AI', es: 'Abrir Orbit AI' },

@@ -55,7 +55,7 @@ export default function TermsPage() {
         <p className="mb-2">
           Orbit Constructions offers subscription plans (&ldquo;Plans&rdquo;) with different feature sets and
           team-size limits. Current Plan details, including pricing, are described at{' '}
-          <a href="https://orbitconstructions.com/pricing" className="underline text-blue-600">orbitconstructions.com/pricing</a>
+          <a href="https://orbitconstructions.com/pricing" className="underline text-blue">orbitconstructions.com/pricing</a>
           . Prices are in US dollars.
         </p>
         <p className="mb-2">
@@ -89,7 +89,7 @@ export default function TermsPage() {
         <h2 className="font-semibold text-base mb-2">5. Cancellation</h2>
         <p className="mb-2">
           You may cancel your subscription at any time from your account settings or by contacting us at{' '}
-          <a href="mailto:we@novarks.com" className="underline text-blue-600">we@novarks.com</a>.
+          <a href="mailto:we@novarks.com" className="underline text-blue">we@novarks.com</a>.
           Cancellation takes effect at the end of the current billing period. You will retain access to the
           Service until the end of that period.
         </p>
@@ -103,7 +103,7 @@ export default function TermsPage() {
         <p>
           Fees paid for a completed billing period are non-refundable, except where required by applicable law.
           If you believe a charge was made in error, contact us within 30 days of the charge at{' '}
-          <a href="mailto:we@novarks.com" className="underline text-blue-600">we@novarks.com</a>.
+          <a href="mailto:we@novarks.com" className="underline text-blue">we@novarks.com</a>.
         </p>
       </section>
 
@@ -119,7 +119,7 @@ export default function TermsPage() {
         <p>
           If your account is cancelled or suspended, your data is retained for 90 days to allow for export or
           reactivation. After 90 days, it may be permanently deleted. Please review our{' '}
-          <a href="/privacy" className="underline text-blue-600">Privacy Policy</a> for full details.
+          <a href="/privacy" className="underline text-blue">Privacy Policy</a> for full details.
         </p>
       </section>
 
@@ -191,7 +191,7 @@ export default function TermsPage() {
         <h2 className="font-semibold text-base mb-2">15. Contact</h2>
         <p>
           For questions about these Terms, please contact us at{' '}
-          <a href="mailto:we@novarks.com" className="underline text-blue-600">
+          <a href="mailto:we@novarks.com" className="underline text-blue">
             we@novarks.com
           </a>
           .

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { T, useTx } from '@/lib/i18n/literal'
 
 interface Props {
@@ -8,7 +9,16 @@ interface Props {
   onClose: () => void
 }
 
-export function ReceiptScanner({ onCapture, onClose }: Props) {
+export function ReceiptScanner(props: Props) {
+  // Shown on top of everything (outside the page): the app's bottom menu used
+  // to cover the shutter and "Use Photo" buttons, so nothing could be done.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return null
+  return createPortal(<ScannerView {...props} />, document.body)
+}
+
+function ScannerView({ onCapture, onClose }: Props) {
   const tx = useTx()
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -117,13 +127,14 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
       <div className="fixed inset-0 z-[60] bg-black flex flex-col select-none" style={{ touchAction: 'none' }}>
         {/* Header */}
         <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, var(--sat) + 16px)' }}>
+          <span className="text-white text-sm font-semibold tracking-wide"><T s={"Review Photo"} /></span>
           <button
             onClick={handleClose}
-            className="absolute left-5 text-white/70 text-sm font-medium active:opacity-50 transition-opacity"
+            aria-label={tx('Close')}
+            className="absolute right-4 w-9 h-9 rounded-full bg-white/15 flex items-center justify-center active:opacity-60"
           >
-            <T s={"Cancel"} />
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
-          <span className="text-white text-sm font-semibold tracking-wide"><T s={"Review Photo"} /></span>
         </div>
 
         {/* Image preview */}
@@ -178,7 +189,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
             <p className="font-semibold text-sm text-gray-900 dark:text-white"><T s={"Camera unavailable"} /></p>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><T s={"Choose a photo from your library instead."} /></p>
           </div>
-          <label className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-blue-500 text-white text-sm font-semibold cursor-pointer hover:bg-blue-600 transition-colors active:scale-[.98]">
+          <label className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-blue text-white text-sm font-semibold cursor-pointer hover:bg-blue/90 transition-colors active:scale-[.98]">
             <input type="file" accept="image/jpeg,image/png" className="hidden" onChange={handleFile} />
             <T s={"Choose Photo"} />
           </label>
@@ -194,13 +205,14 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
 
       {/* Header */}
       <div className="relative flex items-center justify-center px-5 pb-2" style={{ paddingTop: 'max(48px, var(--sat) + 16px)' }}>
+        <span className="text-white text-sm font-semibold tracking-wide"><T s={"Scan Receipt"} /></span>
         <button
           onClick={handleClose}
-          className="absolute left-5 text-white/80 text-sm font-medium active:opacity-50 transition-opacity"
+          aria-label={tx('Close')}
+          className="absolute right-4 w-9 h-9 rounded-full bg-white/15 flex items-center justify-center active:opacity-60"
         >
-          <T s={"Cancel"} />
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <span className="text-white text-sm font-semibold tracking-wide"><T s={"Scan Receipt"} /></span>
       </div>
 
       {/* Camera view */}
@@ -252,7 +264,7 @@ export function ReceiptScanner({ onCapture, onClose }: Props) {
       </div>
 
       {/* Hint */}
-      <p className="text-white/50 text-xs text-center py-2 px-8"><T s={"Align the receipt inside the frame"} /></p>
+      <p className="text-white/50 text-xs text-center py-2 px-8"><T s={"Align the receipt inside the frame and tap the white button"} /></p>
 
       {/* Bottom controls */}
       <div

@@ -176,7 +176,7 @@ export default function PrivacyPage() {
         <p className="mt-2">
           <strong>Beltrão LLC</strong>
           <br />
-          <a href="mailto:we@novarks.com" className="underline text-blue-600">
+          <a href="mailto:we@novarks.com" className="underline text-blue">
             we@novarks.com
           </a>
         </p>

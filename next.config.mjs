@@ -50,7 +50,7 @@ const nextConfig = {
           // Only send the origin in the Referer header, never the full URL.
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           // Restrict access to browser features.
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
           // Tell browsers to always use HTTPS for this domain.
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           // Legacy XSS filter for older browsers.
