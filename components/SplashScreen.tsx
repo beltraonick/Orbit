@@ -11,7 +11,15 @@ export function SplashScreen() {
   const [phase, setPhase] = useState<'icon-in' | 'icon' | 'swap' | 'out' | 'done'>('icon-in')
 
   useEffect(() => {
-    if (sessionStorage.getItem('orbit-splash-shown')) {
+    // iPhone app: app/layout.tsx says whether this is a real app launch (the
+    // browser knows; sessionStorage can survive closing the app). The page
+    // that is about to reload itself shows nothing — the next one does.
+    const w = window as unknown as { __orbitLaunch?: number; __orbitReloading?: number }
+    if (w.__orbitReloading) {
+      setPhase('done')
+      return
+    }
+    if (!w.__orbitLaunch && sessionStorage.getItem('orbit-splash-shown')) {
       setPhase('done')
       return
     }

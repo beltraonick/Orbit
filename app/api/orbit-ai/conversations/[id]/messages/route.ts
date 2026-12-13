@@ -2,7 +2,7 @@ import { getCurrentUser } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 import { buildCompanyContext, buildSystemPrompt, chatWithTools, AI_UNAVAILABLE_MESSAGE } from '@/lib/orbit-ai'
 import { ORBIT_AI_TOOLS, READ_TOOL_NAMES, executeReadTool, buildActionSummary } from '@/lib/orbit-ai-tools'
-import { wantsProjectBuilder } from '@/lib/ai-intent'
+import { wantsProjectBuilder, wantsNewProject } from '@/lib/ai-intent'
 import { featureLockedResponse } from '@/lib/billing'
 
 async function loadConversation(companyId: string, conversationId: string) {
@@ -97,11 +97,34 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const loopMessages: any[] = [...(history ?? []), { role: 'user', content: content.trim() }]
 
+  // Whether the admin's words (this message, or the one before it when this is
+  // an answer to Orbit AI's question) ask to create a whole project.
+  const prevUser = [...(history ?? [])].reverse().find(m => m.role === 'user')?.content ?? ''
+  const asksForBuilder = wantsProjectBuilder(content) || wantsNewProject(content) || wantsProjectBuilder(prevUser) || wantsNewProject(prevUser)
+
+  // Opens the tap-to-answer project builder card (no further AI needed).
+  async function saveBuilderCard(args: Record<string, unknown>) {
+    const { summary } = await buildActionSummary('build_project', args, companyId)
+    const action = { tool: 'build_project', args, summary, status: 'proposed' as const }
+    const { data: row } = await supabase
+      .from('ai_messages')
+      .insert({ conversation_id: params.id, role: 'assistant', content: summary, action })
+      .select('id, role, content, action, created_at')
+      .single()
+    return Response.json({ messages: row ? [row] : [] })
+  }
+
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const result = await chatWithTools(systemPrompt, loopMessages, ORBIT_AI_TOOLS)
 
     if (result.type === 'error') {
       return Response.json({ error: result.error }, { status: result.status })
+    }
+
+    // Safety net: the admin clearly asked to start a new project but the model
+    // answered with questions in text — open the builder, which asks them.
+    if (result.type === 'text' && wantsNewProject(content)) {
+      return saveBuilderCard({})
     }
 
     if (result.type === 'text') {
@@ -120,7 +143,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     // The project builder only opens when the admin's own words ask to create
     // a whole project / many tasks (lib/ai-intent.ts) — never for a single
     // word, a question or one task.
-    const blockedBuild = writeCalls.filter(c => c.name === 'build_project' && !wantsProjectBuilder(content))
+    const blockedBuild = writeCalls.filter(c => c.name === 'build_project' && !asksForBuilder)
     if (blockedBuild.length > 0) {
       writeCalls = writeCalls.filter(c => !blockedBuild.includes(c))
       if (writeCalls.length === 0) {

@@ -26,3 +26,20 @@ export function wantsProjectBuilder(message: string): boolean {
   if (/\b(uma|a|one|una|1)\s+(tarefa|task|tarea)\b/.test(t) && !NUMBER.test(t.replace(/\b1\b/, ''))) return false
   return true
 }
+
+// Stronger check: the admin clearly asks to START a NEW project / job, even
+// with no details yet ("vamos criar um projeto", "quero montar uma obra",
+// "let's set up a new job"). Then the builder opens straight away — it asks
+// the rest itself — instead of Orbit AI asking the same questions in text.
+const NEW_VERB = /\b(cri(a|ar|e|em|ando)|mont(a|ar|e|em)|comec(a|ar|e)|inici(a|ar|e)|cadastr(a|ar|e)|lanc(a|ar|e)|fazer um|faz um|quero um|quero uma|preciso de um|preciso de uma|novo|nova|create|set ?up|setup|build|start|new|make a|crea(r)?|armar|arma|empez(a|ar)|nuevo|nueva)\b/
+const PROJECT_WORD = /\b(projeto|obra|empreitada|project|job|proyecto)\b/
+
+export function wantsNewProject(message: string): boolean {
+  const t = strip(message)
+  if (t.split(/\s+/).filter(Boolean).length < 2) return false
+  if (/\?\s*$/.test(t) && !/\b(pode|consegue|da pra|can you|could you|puedes|podes|tem como|vamos)\b/.test(t)) return false
+  if (!NEW_VERB.test(t) || !PROJECT_WORD.test(t)) return false
+  // A task, change order or report inside an existing project is not a new project.
+  if (/\b(tarefa|task|tarea|pedido de mudanca|change order|relatorio|report|informe|fotos?|photos?)\b/.test(t)) return false
+  return true
+}

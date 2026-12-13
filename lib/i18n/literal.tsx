@@ -94,6 +94,8 @@ const M: Record<string, Tr> = {
   'Manual Comp': { en: 'Manual Comp', pt: 'Pagamento manual', es: 'Pago manual' },
   'Manual Comp Total': { en: 'Manual Comp Total', pt: 'Total de pagamentos manuais', es: 'Total de pagos manuales' },
   'Manual entries are saved as approved.': { en: 'Manual entries are saved as approved.', pt: 'Pontos lançados à mão já entram aprovados.', es: 'Los registros manuales se guardan aprobados.' },
+  'units': { en: 'units', pt: 'unidades', es: 'unidades' },
+  'A few quick taps and every task is created at once.': { en: 'A few quick taps and every task is created at once.', pt: 'Algumas perguntas rápidas de tocar e todas as tarefas são criadas de uma vez.', es: 'Unas preguntas rápidas y todas las tareas se crean de una vez.' },
   'Mark as Paid': { en: 'Mark as Paid', pt: 'Marcar como pago', es: 'Marcar como pagado' },
   'Menu': { en: 'Menu', pt: 'Menu', es: 'Menú' },
   'Merchant / Store': { en: 'Merchant / Store', pt: 'Loja / Fornecedor', es: 'Tienda / Comercio' },

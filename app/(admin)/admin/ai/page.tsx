@@ -127,7 +127,7 @@ function BuildProjectCard({ message, onDecide, t }: {
         </span>
         <p className="text-[15px] font-semibold text-primary leading-snug">{args.project_name || tx('New project')}</p>
       </div>
-      <p className="text-sm text-secondary leading-snug">{action.summary}</p>
+      <p className="text-sm text-secondary leading-snug">{[args.unit_count ? `${args.unit_count} ${tx('units')}` : null, args.process_hint || null].filter(Boolean).concat(tx('A few quick taps and every task is created at once.')).join(' · ')}</p>
       {action.status === 'proposed' && (
         <div className="flex gap-2">
           <button onClick={() => setOpen(true)} className="flex-1 h-10 rounded-xl bg-brand text-white text-sm font-semibold active:opacity-80">{tx('Start')}</button>
