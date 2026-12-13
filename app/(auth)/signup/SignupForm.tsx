@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useAuthTx } from '../AuthText'
+import { useEffect, useState } from 'react'
+import { getStoredLocale } from '@/lib/i18n/login'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { signupCompany } from '@/app/actions/company-signup'
@@ -8,6 +10,10 @@ import { Input } from '@/components/ui/Input'
 import type { Language } from '@/lib/auth/types'
 
 export function SignupForm() {
+  const tx = useAuthTx()
+  // Starts on the language picked with the flags on the login screen.
+  const [language, setLanguage] = useState('en')
+  useEffect(() => { setLanguage(getStoredLocale()) }, [])
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -18,7 +24,7 @@ export function SignupForm() {
     setError('')
 
     if (!termsAccepted) {
-      setError('You must accept the Terms of Use and Privacy Policy to continue.')
+      setError(tx('You must accept the Terms of Use and Privacy Policy to continue.'))
       return
     }
 
@@ -45,22 +51,23 @@ export function SignupForm() {
 
       router.push('/admin/dashboard')
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError(tx('Something went wrong. Please try again.'))
       setLoading(false)
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input label="Company Name" name="company_name" type="text" placeholder="Acme Construction" required />
-      <Input label="Your Full Name" name="full_name" type="text" placeholder="Jane Smith" required autoComplete="name" />
-      <Input label="Email" name="email" type="email" placeholder="you@company.com" required autoComplete="email" />
+      <Input label={tx('Company Name')} name="company_name" type="text" placeholder="Acme Construction" required />
+      <Input label={tx('Your Full Name')} name="full_name" type="text" placeholder="Jane Smith" required autoComplete="name" />
+      <Input label={tx('Email')} name="email" type="email" placeholder="you@company.com" required autoComplete="email" />
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-secondary">Preferred Language</label>
+        <label className="text-sm font-medium text-secondary">{tx('Preferred Language')}</label>
         <select
           name="language"
-          defaultValue="en"
+          value={language}
+          onChange={e => setLanguage(e.target.value)}
           className="h-11 w-full rounded-input bg-surface-elevated border border-[var(--border)] px-4 text-sm text-primary transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 hover:border-[var(--border-strong)]"
         >
           <option value="en" className="bg-surface-elevated">English</option>
@@ -69,12 +76,12 @@ export function SignupForm() {
         </select>
       </div>
 
-      <Input label="Password" name="password" type="password" placeholder="Min. 8 characters" required autoComplete="new-password" />
-      <Input label="Confirm Password" name="confirm_password" type="password" placeholder="••••••••" required autoComplete="new-password" />
+      <Input label={tx('Password')} name="password" type="password" placeholder={tx('Min. 8 characters')} required autoComplete="new-password" />
+      <Input label={tx('Confirm Password')} name="confirm_password" type="password" placeholder="••••••••" required autoComplete="new-password" />
 
       <div className="rounded-input border border-brand/30 bg-brand/5 px-4 py-3">
-        <p className="text-sm font-semibold text-primary">30 days free, with every feature</p>
-        <p className="text-xs text-secondary mt-0.5">No credit card needed. Choose a plan any time before the trial ends.</p>
+        <p className="text-sm font-semibold text-primary">{tx('30 days free, with every feature')}</p>
+        <p className="text-xs text-secondary mt-0.5">{tx('No credit card needed. Choose a plan any time before the trial ends.')}</p>
       </div>
 
       {/* Terms checkbox */}
@@ -86,15 +93,15 @@ export function SignupForm() {
           className="mt-0.5 w-4 h-4 rounded accent-[var(--brand)] shrink-0"
         />
         <span className="text-xs text-secondary leading-relaxed">
-          I agree to the{' '}
+          {tx('I agree to the')}{' '}
           <Link href="/terms" target="_blank" className="text-brand hover:text-brand-hover underline">
-            Terms of Use
+            {tx('Terms of Use')}
           </Link>{' '}
-          and{' '}
+          {tx('and')}{' '}
           <Link href="/privacy" target="_blank" className="text-brand hover:text-brand-hover underline">
-            Privacy Policy
+            {tx('Privacy Policy')}
           </Link>
-          , including the use of GPS location to verify clock-ins.
+          {tx(', including the use of GPS location to verify clock-ins.')}
         </span>
       </label>
 
@@ -115,10 +122,10 @@ export function SignupForm() {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
             </svg>
-            Creating your workspace…
+            {tx('Creating your workspace…')}
           </>
         ) : (
-          'Start Free Trial'
+          tx('Start Free Trial')
         )}
       </button>
     </form>

@@ -1168,7 +1168,7 @@ ${manualOnlySections}
                             ? 'bg-brand/10 text-brand'
                             : 'bg-surface-elevated text-secondary border border-[var(--border)]'
                         }`}>
-                          {row.payMode === 'daily' ? '/day' : '/hr'}
+                          {row.payMode === 'daily' ? tx('/day') : tx('/hr')}
                         </span>
                       </div>
                     </td>

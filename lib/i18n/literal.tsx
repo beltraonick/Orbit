@@ -97,6 +97,10 @@ const M: Record<string, Tr> = {
   'units': { en: 'units', pt: 'unidades', es: 'unidades' },
   'Archive {name}? They stop showing in the team and can’t sign in. You can reactivate them any time.': { en: 'Archive {name}? They stop showing in the team and can’t sign in. You can reactivate them any time.', pt: 'Arquivar {name}? A pessoa sai da lista da equipe e não consegue entrar. Você pode reativar quando quiser.', es: '¿Archivar a {name}? Deja de aparecer en el equipo y no puede entrar. Puedes reactivarla cuando quieras.' },
   'Archive': { en: 'Archive', pt: 'Arquivar', es: 'Archivar' },
+  '1st – last day': { en: '1st – last day', pt: 'Dia 1 – último dia', es: 'Día 1 – último día' },
+  '1–15 / 16–end': { en: '1–15 / 16–end', pt: '1–15 / 16–fim', es: '1–15 / 16–fin' },
+  '/day': { en: '/day', pt: '/dia', es: '/día' },
+  '/hr': { en: '/hr', pt: '/h', es: '/h' },
   'Open Orbit AI': { en: 'Open Orbit AI', pt: 'Abrir a Orbit AI', es: 'Abrir Orbit AI' },
   // Team clock errors (app/actions/workerActions.ts)
   'No clock-out on that day': { en: 'No clock-out on that day', pt: 'Ficou sem saída nesse dia', es: 'Sin salida ese día' },

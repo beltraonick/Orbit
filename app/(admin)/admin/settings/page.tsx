@@ -1024,8 +1024,8 @@ export default function SettingsPage() {
                 {(['weekly', 'biweekly', 'monthly'] as const).map(opt => {
                   const labels = { weekly: tx("Weekly"), biweekly: 'Bi-weekly', monthly: tx("Monthly") }
                   const sublabels = periodAnchor
-                    ? { weekly: tx("Every 7 days"), biweekly: tx("Every 14 days"), monthly: '1st – last day' }
-                    : { weekly: tx("Sun – Sat"), biweekly: '1–15 / 16–end', monthly: '1st – last day' }
+                    ? { weekly: tx("Every 7 days"), biweekly: tx("Every 14 days"), monthly: tx('1st – last day') }
+                    : { weekly: tx("Sun – Sat"), biweekly: tx('1–15 / 16–end'), monthly: tx('1st – last day') }
                   return (
                     <button
                       key={opt}

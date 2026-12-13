@@ -1,11 +1,13 @@
 'use client'
 
+import { useAuthTx } from '../AuthText'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { resetPassword } from '@/app/actions/password-reset'
 import { Input } from '@/components/ui/Input'
 
 export function ResetPasswordForm({ token }: { token: string }) {
+  const tx = useAuthTx()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -28,7 +30,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       }
       router.push('/login?reset=1')
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError(tx('Something went wrong. Please try again.'))
       setLoading(false)
     }
   }
@@ -36,15 +38,15 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Input
-        label="New Password"
+        label={tx('New Password')}
         name="password"
         type="password"
-        placeholder="Min. 8 characters"
+        placeholder={tx('Min. 8 characters')}
         required
         autoComplete="new-password"
       />
       <Input
-        label="Confirm Password"
+        label={tx('Confirm Password')}
         name="confirm_password"
         type="password"
         placeholder="••••••••"
@@ -69,10 +71,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
             </svg>
-            Updating…
+            {tx('Updating…')}
           </>
         ) : (
-          'Set New Password'
+          tx('Set New Password')
         )}
       </button>
     </form>
