@@ -25,6 +25,21 @@ export function BugReporter() {
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const busy = useRef(false)
+  // iPhone keyboard: the visible area above it (null = no keyboard).
+  const [kb, setKb] = useState<{ top: number; height: number } | null>(null)
+
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) { setKb(null); return }
+    const update = () => {
+      const keyboardUp = window.innerHeight - vv.height > 120
+      setKb(keyboardUp ? { top: vv.offsetTop, height: vv.height } : null)
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update) }
+  }, [open])
 
   const start = useCallback(async () => {
     if (busy.current || open) return
@@ -44,6 +59,17 @@ export function BugReporter() {
         y: window.scrollY,
         width: window.innerWidth,
         height: window.innerHeight,
+        // The picture tool can't draw gradient text (the name in the top
+        // bar came out as a coloured box): in the copy it draws, the name
+        // gets a plain colour. The real screen is not touched.
+        onclone: (doc: Document) => {
+          const dark = doc.documentElement.classList.contains('dark')
+          doc.querySelectorAll<HTMLElement>('.name-gradient').forEach(el => {
+            el.style.backgroundImage = 'none'
+            el.style.color = dark ? '#ffffff' : '#111113'
+            el.style.setProperty('-webkit-text-fill-color', dark ? '#ffffff' : '#111113')
+          })
+        },
       }), new Promise<null>(r => setTimeout(() => r(null), 2500))])
       img = canvas ? canvas.toDataURL('image/jpeg', 0.6) : null
     } catch {
@@ -169,8 +195,15 @@ export function BugReporter() {
       </button>
 
       {open && (
-        <div data-html2canvas-ignore className="fixed inset-0 z-[130] flex items-end md:items-center justify-center p-4 bg-black/50" style={{ paddingTop: 'calc(16px + var(--sat))', paddingBottom: 'calc(16px + var(--sab))' }}>
-          <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+        <div
+          data-html2canvas-ignore
+          className="fixed inset-x-0 z-[130] flex items-end md:items-center justify-center p-4 bg-black/50"
+          style={kb
+            // Keyboard open: sit right above it, inside what is visible.
+            ? { top: kb.top, height: kb.height, paddingTop: 12, paddingBottom: 12 }
+            : { top: 0, bottom: 0, paddingTop: 'calc(16px + var(--sat))', paddingBottom: 'calc(16px + var(--sab))' }}
+        >
+          <div className="bg-[var(--surface)] rounded-card w-full max-w-md shadow-xl p-5 space-y-4 max-h-full overflow-y-auto">
             {state === 'sent' ? (
               <>
                 <h2 className="text-base font-semibold text-primary">{t('common.report.thanksTitle')}</h2>
@@ -185,7 +218,7 @@ export function BugReporter() {
                 </div>
                 {shot && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={shot} alt="" className="w-full max-h-56 object-contain rounded-input border border-[var(--border)] bg-surface-elevated" />
+                  <img src={shot} alt="" className={['w-full object-contain rounded-input border border-[var(--border)] bg-surface-elevated', kb ? 'max-h-24' : 'max-h-56'].join(' ')} />
                 )}
                 <textarea
                   value={message}
