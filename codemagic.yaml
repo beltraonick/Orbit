@@ -11,7 +11,7 @@ workflows:
         XCODE_SCHEME: "App"
         # Numeric Apple ID of the app in App Store Connect ("Orbit Construction" → App Information → Apple ID)
         APP_STORE_APPLE_ID: "6823703961"
-      xcode: latest
+      xcode: 26.2 # 27.x refuses the RevenueCat version this app uses (Swift errors); Apple accepts Xcode 26 builds
       cocoapods: default
       node: v18
 
