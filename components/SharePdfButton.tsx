@@ -33,6 +33,15 @@ export async function buildPdf(target: HTMLElement, fileName: string): Promise<F
   const height = target.scrollHeight
   const scale = Math.min(2, Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, width * height)))
 
+  // Safe places to start a new page: the edges of table rows, list rows and
+  // cards. Pages end on one of these, so no line is cut in half between two
+  // pages (before, pages were cut every N pixels, through the middle of rows).
+  const origin = target.getBoundingClientRect().top
+  const breaksCss = Array.from(target.querySelectorAll('tr, li, .rounded-card'))
+    .filter(el => !el.closest('[data-pdf-ignore]'))
+    .flatMap(el => { const r = el.getBoundingClientRect(); return [r.top - origin, r.bottom - origin] })
+    .filter(v => v > 0 && v < height)
+
   const canvas = await html2canvas(target, {
     scale,
     useCORS: true, // project/receipt photos come from Supabase storage
@@ -62,14 +71,25 @@ export async function buildPdf(target: HTMLElement, fileName: string): Promise<F
   const ctx = slice.getContext('2d')
   if (!ctx) throw new Error('Canvas not available')
 
-  for (let y = 0, page = 0; y < canvas.height; y += pageHeightPx, page++) {
-    const h = Math.min(pageHeightPx, canvas.height - y)
+  const toCanvas = canvas.height / Math.max(1, height)
+  const breaks = Array.from(new Set(breaksCss.map(v => Math.round(v * toCanvas)))).sort((a, b) => a - b)
+
+  for (let y = 0, page = 0; y < canvas.height; page++) {
+    let end = Math.min(y + pageHeightPx, canvas.height)
+    if (end < canvas.height) {
+      // Last safe edge on this page, as long as it fills at least half a page.
+      let best = -1
+      for (const b of breaks) { if (b > y + pageHeightPx * 0.5 && b <= end) best = b }
+      if (best > 0) end = best
+    }
+    const h = end - y
     slice.height = h
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, slice.width, h)
     ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h)
     if (page > 0) pdf.addPage()
     pdf.addImage(slice.toDataURL('image/jpeg', 0.9), 'JPEG', margin, margin, contentW, h / pxPerMm)
+    y = end
   }
 
   const blob = pdf.output('blob')

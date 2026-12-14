@@ -153,7 +153,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
   const [homePeriodType, setHomePeriodType] = useState<PeriodType>('biweekly')
   const tx = useTx()
   // "Employee" filter: one person's payments, one by one (EmployeePayments).
-  const [people, setPeople] = useState<{ id: string; name: string }[]>([])
+  const [people, setPeople] = useState<{ id: string; name: string; ids: string[] }[]>([])
   const [personId, setPersonId] = useState('')
 
   useEffect(() => {
@@ -163,12 +163,34 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
       supabase.from('profiles').select('id, full_name').eq('company_id', companyId).eq('role', 'employee'),
       supabase.from('workers').select('id, full_name').eq('company_id', companyId),
     ]).then(([p, w]) => {
-      const list = [...(p.data ?? []), ...(w.data ?? [])]
-        .filter(x => x.id && x.full_name)
-        .map(x => ({ id: x.id as string, name: (x.full_name as string).trim() }))
-      const seen = new Set<string>()
-      setPeople(list.filter(x => (seen.has(x.id) ? false : (seen.add(x.id), true)))
-        .sort((a, b) => a.name.localeCompare(b.name)))
+      // The same person can exist twice: a no-login worker created first and
+      // a login profile later, with no link between them. Same name → one
+      // option, and the list shows the payments of both records together.
+      // Two LOGIN profiles with the same name stay separate (different people).
+      const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+      const groups = new Map<string, { name: string; profiles: string[]; workers: string[] }>()
+      const add = (rows: { id: unknown; full_name: unknown }[] | null, kind: 'profiles' | 'workers') => {
+        for (const r of rows ?? []) {
+          if (typeof r.id !== 'string' || typeof r.full_name !== 'string' || !r.full_name.trim()) continue
+          const key = norm(r.full_name)
+          const g = groups.get(key) ?? { name: r.full_name.trim().replace(/\s+/g, ' '), profiles: [], workers: [] }
+          if (!g[kind].includes(r.id)) g[kind].push(r.id)
+          groups.set(key, g)
+        }
+      }
+      add(p.data, 'profiles')
+      add(w.data, 'workers')
+      const list: { id: string; name: string; ids: string[] }[] = []
+      groups.forEach(g => {
+        if (g.profiles.length <= 1) {
+          const ids = [...g.profiles, ...g.workers]
+          list.push({ id: ids[0], name: g.name, ids })
+        } else {
+          g.profiles.forEach((id, i) => list.push({ id, name: i === 0 ? g.name : `${g.name} (${i + 1})`, ids: [id] }))
+          if (g.workers.length) list.push({ id: g.workers[0], name: `${g.name} (${g.profiles.length + 1})`, ids: g.workers })
+        }
+      })
+      setPeople(list.sort((a, b) => a.name.localeCompare(b.name)))
     })
   }, [companyId])
 
@@ -421,7 +443,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
       <>
         {personPicker}
         <EmployeePayments
-          personId={person.id}
+          personIds={person.ids}
           personName={person.name}
           start={getPeriodStart(period, customStart)}
           end={getPeriodEnd(period, customEnd)}

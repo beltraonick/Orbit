@@ -42,14 +42,15 @@ interface Item {
 }
 
 interface Props {
-  personId: string
+  /** Every record of this person: the login profile and/or the no-login worker with the same name. */
+  personIds: string[]
   personName: string
   /** Inclusive range; null = no limit on that side. */
   start: Date | null
   end: Date | null
 }
 
-export function EmployeePayments({ personId, personName, start, end }: Props) {
+export function EmployeePayments({ personIds, personName, start, end }: Props) {
   const companyId = useCompanyId()
   const tx = useTx()
   const { t } = useTranslation()
@@ -62,7 +63,9 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
   const endIso = end ? end.toISOString() : null
 
   const load = useCallback(async () => {
-    if (!companyId || !personId) return
+    const ids = personIds.filter(Boolean)
+    if (!companyId || ids.length === 0) return
+    const idList = ids.join(',')
     setLoading(true)
     try {
       const supabase = createClient()
@@ -78,7 +81,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
           worker:worker_id(daily_rate, hourly_rate)
         `)
         .eq('company_id', companyId)
-        .or(`employee_id.eq.${personId},worker_id.eq.${personId}`)
+        .or(`employee_id.in.(${idList}),worker_id.in.(${idList})`)
         .or('approval_status.is.null,approval_status.neq.rejected')
         .not('clock_out', 'is', null)
         .order('clock_in', { ascending: false })
@@ -90,7 +93,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
         .from('payroll_period_entries')
         .select('id, source_type, source_time_entry_id, entry_date, project_name, category, notes, daily_rate, hourly_rate, hours_worked, is_full_day, total_pay')
         .eq('company_id', companyId)
-        .eq('person_id', personId)
+        .in('person_id', ids)
         .limit(5000)
       if (startKey) frozenQ = frozenQ.gte('entry_date', startKey)
       if (endKey) frozenQ = frozenQ.lte('entry_date', endKey)
@@ -99,7 +102,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
         .from('manual_compensations')
         .select('id, amount, compensation_date, category, description, project:project_id(name)')
         .eq('company_id', companyId)
-        .eq('person_id', personId)
+        .in('person_id', ids)
         .is('payroll_period_id', null)
       if (startKey) manualQ = manualQ.gte('compensation_date', startKey)
       if (endKey) manualQ = manualQ.lte('compensation_date', endKey)
@@ -108,7 +111,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
         .from('expenses')
         .select('id, amount, expense_date, description, project:project_id(name)')
         .eq('company_id', companyId)
-        .eq('submitted_by_profile_id', personId)
+        .in('submitted_by_profile_id', ids)
         .eq('expense_type', 'reimbursement')
         .eq('approval_status', 'approved')
         .is('payroll_period_id', null)
@@ -146,7 +149,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
         return { e, paid: !!f, date: e.clock_in.slice(0, 10), calc }
       })
       const capInputs = calcs.map(c => ({
-        c, personKey: personId, date: c.date, payMode: c.calc.payMode,
+        c, personKey: 'person', date: c.date, payMode: c.calc.payMode,
         totalPay: c.calc.totalPay, overtimePay: c.calc.overtimePay,
       }))
       const caps = findDailyPayCaps(capInputs)
@@ -214,7 +217,7 @@ export function EmployeePayments({ personId, personName, start, end }: Props) {
     } finally {
       setLoading(false)
     }
-  }, [companyId, personId, startIso, endIso, startKey, endKey, t, tx])
+  }, [companyId, personIds, startIso, endIso, startKey, endKey, t, tx])
 
   useEffect(() => { load() }, [load])
 
