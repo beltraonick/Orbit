@@ -360,6 +360,21 @@ const M: Record<string, Tr> = {
   "Toggle conversations": { en: "Toggle conversations", pt: "Mostrar conversas", es: "Mostrar conversaciones" },
   "até": { en: "to", pt: "até", es: "hasta" },
   "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.": { en: "Disconnect QuickBooks? Entries already synced stay in QBO.", pt: "Desconectar o QuickBooks? As entradas já sincronizadas permanecem no QBO.", es: "¿Desconectar QuickBooks? Los registros ya sincronizados quedan en QBO." },
+  "All payments": { en: "All payments", pt: "Todos os pagamentos", es: "Todos los pagos" },
+  "Total in this period": { en: "Total in this period", pt: "Total no período", es: "Total en el período" },
+  "payments": { en: "payments", pt: "pagamentos", es: "pagos" },
+  "Not paid yet": { en: "Not paid yet", pt: "Ainda não pago", es: "Aún no pagado" },
+  "Days worked": { en: "Days worked", pt: "Dias trabalhados", es: "Días trabajados" },
+  "Manual payments": { en: "Manual payments", pt: "Pagamentos manuais", es: "Pagos manuales" },
+  "No payments for this person in this period.": { en: "No payments for this person in this period.", pt: "Nenhum pagamento dessa pessoa nesse período.", es: "Ningún pago de esta persona en este período." },
+  "Manual": { en: "Manual", pt: "Manual", es: "Manual" },
+  "Manual Pay": { en: "Manual Pay", pt: "Pagamento manual", es: "Pago manual" },
+  "Extra Work": { en: "Extra Work", pt: "Trabalho extra", es: "Trabajo extra" },
+  "Bonus": { en: "Bonus", pt: "Bônus", es: "Bono" },
+  "Correction": { en: "Correction", pt: "Correção", es: "Corrección" },
+  "Production": { en: "Production", pt: "Produção", es: "Producción" },
+  "Deduction": { en: "Deduction", pt: "Desconto", es: "Descuento" },
+  "See every payment of one person": { en: "See every payment of one person", pt: "Ver todos os pagamentos de uma pessoa", es: "Ver todos los pagos de una persona" },
 }
 
 export function translateLiteral(locale: Locale | null, s: string): string {

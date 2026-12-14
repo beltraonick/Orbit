@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/Badge'
 import { DayTypeBadge } from '@/components/ui/DayTypeBadge'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { SharePdfButton } from '@/components/SharePdfButton'
+import { EmployeePayments } from '@/components/reports/EmployeePayments'
 import { PrintPageButton } from '@/components/PrintPageButton'
 import type { ExportData } from '@/lib/exports/exportPayrollXLSX'
 import { calcEntryPay, findDailyPayCaps } from '@/lib/payroll-calc'
@@ -150,6 +151,26 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
   const [loading, setLoading] = useState(true)
   const [view, setView] = usePersistentState<'summary' | 'detail'>('reports.view', 'summary', oneOf(['summary', 'detail'] as const))
   const [homePeriodType, setHomePeriodType] = useState<PeriodType>('biweekly')
+  const tx = useTx()
+  // "Employee" filter: one person's payments, one by one (EmployeePayments).
+  const [people, setPeople] = useState<{ id: string; name: string }[]>([])
+  const [personId, setPersonId] = useState('')
+
+  useEffect(() => {
+    if (!companyId) return
+    const supabase = createClient()
+    Promise.all([
+      supabase.from('profiles').select('id, full_name').eq('company_id', companyId).eq('role', 'employee'),
+      supabase.from('workers').select('id, full_name').eq('company_id', companyId),
+    ]).then(([p, w]) => {
+      const list = [...(p.data ?? []), ...(w.data ?? [])]
+        .filter(x => x.id && x.full_name)
+        .map(x => ({ id: x.id as string, name: (x.full_name as string).trim() }))
+      const seen = new Set<string>()
+      setPeople(list.filter(x => (seen.has(x.id) ? false : (seen.add(x.id), true)))
+        .sort((a, b) => a.name.localeCompare(b.name)))
+    })
+  }, [companyId])
 
   const load = useCallback(async () => {
     if (period === 'custom' && (!customStart || !customEnd)) return
@@ -375,9 +396,43 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
   const grandPay = rows.reduce((s, r) => s + r.totalPay, 0)
   const allDaily = rows.length > 0 && rows.every(r => r.payMode === 'daily')
   const hasManual = rows.some(r => r.manualPay !== 0)
+  const person = people.find(p => p.id === personId) ?? null
+  const periodReady = period !== 'custom' || (!!customStart && !!customEnd)
+
+  const personPicker = people.length > 0 && (
+    <div className="mb-4">
+      <label htmlFor="reports-person" className="block text-xs font-medium text-secondary mb-1.5">
+        <T s={"See every payment of one person"} />
+      </label>
+      <select
+        id="reports-person"
+        value={personId}
+        onChange={ev => setPersonId(ev.target.value)}
+        className="h-11 w-full md:w-80 rounded-input bg-surface-elevated border border-[var(--border)] px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/60 transition-colors"
+      >
+        <option value="">{tx('All employees')}</option>
+        {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+    </div>
+  )
+
+  if (person && periodReady) {
+    return (
+      <>
+        {personPicker}
+        <EmployeePayments
+          personId={person.id}
+          personName={person.name}
+          start={getPeriodStart(period, customStart)}
+          end={getPeriodEnd(period, customEnd)}
+        />
+      </>
+    )
+  }
 
   return (
     <>
+      {personPicker}
       {!loading && rows.length > 0 && (
         <Card className="mb-6 bg-brand/5 border-brand/20">
           <p className="text-sm font-semibold text-primary">
