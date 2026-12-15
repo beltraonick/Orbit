@@ -61,5 +61,7 @@
 	<array>
 		<string>orbitconstructions.vercel.app</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

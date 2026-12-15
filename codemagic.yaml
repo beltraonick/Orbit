@@ -112,5 +112,5 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-        beta_groups:
-          - Internal Testers
+        # No beta_groups: Apple adds builds to internal testers by itself and
+        # refuses it from outside ("Cannot add internal group to a build").
