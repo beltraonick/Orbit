@@ -218,13 +218,15 @@ export function PlanBillingSection() {
                   </p>
                 )}
                 {!overview.stripeReady && !access.unlimited && !isCurrent ? (
-                  // Online checkout isn't on yet: instead of a dead button,
-                  // open an email to us with the plan already named.
+                  // No card checkout on the website: plans are sold in the
+                  // iPhone app (App Store). Link to the app on the App Store.
                   <a
-                    href={`mailto:we@novarks.com?subject=${encodeURIComponent(`Orbit Constructions — ${plan.name} plan`)}`}
+                    href="https://apps.apple.com/app/id6823703961"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="w-full mt-3 inline-flex items-center justify-center h-10 px-4 text-sm font-medium rounded-button bg-brand hover:bg-brand-hover text-white transition-colors"
                   >
-                    {b('contactToChoose', { plan: plan.name })}
+                    {b('subscribeInApp')}
                   </a>
                 ) : (
                 <Button
