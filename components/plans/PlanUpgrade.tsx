@@ -177,9 +177,21 @@ function UpgradeDialog() {
   // Emails only on the website; inside the iPhone app plans are changed in
   // Settings (App Store) — no outside purchase links there.
   const canEmail = channel === 'web' && plan.isAdmin
-  // iPhone app: every option stays visible, but choosing one says "coming
-  // soon" until Apple approves in-app purchase (no email, no outside link).
-  const comingSoon = channel !== 'web' && plan.isAdmin
+  // iPhone app 1.1+ (Apple In-App Purchase on): choosing a plan opens
+  // Settings › Plan, where the App Store purchase happens. Older app (no
+  // in-app purchase): every option stays visible and says "coming soon"
+  // (no email, no outside link).
+  const inAppBuy = channel === 'apple' && plan.isAdmin
+  const comingSoon = channel === 'none' && plan.isAdmin
+  const buyButton = (name: string, outline = false) => (
+    <a
+      href="/admin/settings#plan"
+      onClick={() => setReason(null)}
+      className={`mt-3 w-full inline-flex items-center justify-center h-10 rounded-button text-sm font-medium ${outline ? 'border border-brand text-brand' : 'bg-brand text-white'}`}
+    >
+      {fill(p('chooseInApp'), { plan: name })}
+    </a>
+  )
   const soonButton = (outline = false) => (
     <span aria-disabled="true" className={`mt-3 w-full inline-flex items-center justify-center h-10 rounded-button text-sm font-medium opacity-60 cursor-default ${outline ? 'border border-[var(--border)] text-secondary' : 'bg-surface text-secondary border border-[var(--border)]'}`}>
       {p('comingSoon')}
@@ -213,6 +225,7 @@ function UpgradeDialog() {
                     {fill(p('choose'), { plan: PLANS[k].name })}
                   </a>
                 )}
+                {inAppBuy && buyButton(PLANS[k].name)}
                 {comingSoon && soonButton()}
               </div>
             ))}
