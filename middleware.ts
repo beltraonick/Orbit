@@ -9,6 +9,8 @@ const PUBLIC_PATHS = [
   '/terms', '/privacy',
   // Static PWA files: fetched without a session.
   '/sw.js', '/manifest.json',
+  // Finance links sent to clients and crew (each checks its own token).
+  '/sign/', '/pay/', '/get-paid/',
 ]
 
 // API routes that must be reachable without a session cookie.
@@ -20,6 +22,7 @@ const PUBLIC_API_PATHS = [
   '/api/auth/signed-out', // Only clears the session cookie and goes to /login
   '/api/billing/webhook', // Stripe → OrbitOps, verified by its signature
   '/api/billing/revenuecat', // RevenueCat → OrbitOps, verified by its auth header
+  '/api/payments/webhook', // Stripe Connect → Orbit (Finance), verified by its signature
 ]
 
 // Browsers that open the old vercel.app addresses are sent (301) to the
@@ -27,6 +30,7 @@ const PUBLIC_API_PATHS = [
 // Not redirected:
 //  - the iOS app: it may only load orbitconstructions.vercel.app
 //    (WKAppBoundDomains) — its WebView user agent has no "Safari/" token;
+//  - the Android app (user agent "OrbitAndroid/");
 //  - /api (webhooks, cron, OAuth callbacks) and anything but GET/HEAD.
 // With CANONICAL_APP_HOST unset nothing is redirected.
 const OLD_APP_HOSTS = ['orbitconstructions.vercel.app', 'gestao-upperconstruction.vercel.app']
@@ -41,6 +45,9 @@ function canonicalRedirect(request: NextRequest): NextResponse | null {
   if (pathname.startsWith('/api') || pathname === '/sw.js') return null
   const ua = request.headers.get('user-agent') ?? ''
   if (!/Safari\/|Firefox\//.test(ua)) return null
+  // The Android app's WebView says "Safari/" too; leaving its address would
+  // open the system browser, so it stays where the app loaded it.
+  if (ua.includes('OrbitAndroid/')) return null
   return NextResponse.redirect(`https://${target}${pathname}${search}`, 301)
 }
 

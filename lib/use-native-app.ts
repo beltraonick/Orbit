@@ -46,8 +46,15 @@ export function useSalesChannel(): SalesChannel | null {
     // when turned on in Vercel (NEXT_PUBLIC_IOS_IN_APP_PURCHASE=on), after the
     // App Store products are ready. Until then every app version — 1.1
     // included — shows exactly what Apple approved: no sign-up, no plans.
-    const appleSalesOn = process.env.NEXT_PUBLIC_IOS_IN_APP_PURCHASE === 'on'
-    setChannel(appleSalesOn && cap?.isPluginAvailable?.('Purchases') === true ? 'apple' : 'none')
+    // The Android app sells the same plans through Google Play Billing (same
+    // RevenueCat plugin), turned on separately with
+    // NEXT_PUBLIC_ANDROID_IN_APP_PURCHASE=on. 'apple' means "bought in the
+    // app's store" on both.
+    const android = cap?.getPlatform?.() === 'android'
+    const storeSalesOn = android
+      ? process.env.NEXT_PUBLIC_ANDROID_IN_APP_PURCHASE === 'on'
+      : process.env.NEXT_PUBLIC_IOS_IN_APP_PURCHASE === 'on'
+    setChannel(storeSalesOn && cap?.isPluginAvailable?.('Purchases') === true ? 'apple' : 'none')
   }, [])
   return channel
 }

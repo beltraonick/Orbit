@@ -77,7 +77,7 @@ export async function getBillingOverview(): Promise<{ error?: string; overview?:
       fieldTeamLimit: limits.fieldTeam,
       adminLimit: limits.admins,
       stripeReady: stripeConfigured(),
-      appleReady: appleConfigured() && !!process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY,
+      appleReady: appleConfigured() && (!!process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY || !!process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY),
       companyId: user.company_id,
     },
   }

@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/Badge'
 import { createClient } from '@/lib/supabase/server'
 import { t } from '@/lib/i18n/translate'
 import { PagamentoPeriodFilter } from '@/components/employee/PagamentoPeriodFilter'
+import { ReceiveCard } from '@/components/finance/ReceiveCard'
+import { paymentsEnabledFor } from '@/lib/payments/config'
 
 const supabaseReady =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -98,6 +100,9 @@ export default async function PagamentoPage() {
           <p className="text-sm text-secondary">{t(locale, 'employee.pagamento.rateNotConfigured')}</p>
         </div>
       )}
+
+      {/* Receive through Orbit — only when Finance is on for the company. */}
+      {user.role === 'employee' && paymentsEnabledFor(user.company_id) && <ReceiveCard />}
 
       {/* Payroll history — only shows periods an admin has actually
           finalized (Payroll tab -> Finalize Payroll), so every row here is a

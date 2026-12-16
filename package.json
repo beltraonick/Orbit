@@ -34,6 +34,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.2",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/ios": "^6.2.0",
     "@capacitor/status-bar": "^6.0.1",

@@ -13,13 +13,20 @@ import type { BillingInterval, PlanKey } from '@/lib/plans'
 
 let configuredFor: string | null = null
 
+/** The Android app buys through Google Play; the iPhone app through Apple. */
+export function isAndroidApp(): boolean {
+  if (typeof window === 'undefined') return false
+  const cap = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor
+  return cap?.getPlatform?.() === 'android'
+}
+
 async function plugin() {
   const mod = await import('@revenuecat/purchases-capacitor')
   return mod.Purchases
 }
 
 export async function configurePurchases(companyId: string): Promise<void> {
-  const apiKey = process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY
+  const apiKey = isAndroidApp() ? process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY : process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY
   if (!apiKey) throw new Error('In-app purchase is not set up yet.')
   const Purchases = await plugin()
   if (configuredFor === companyId) return
@@ -37,8 +44,11 @@ export interface ApplePlanOption {
   pkg: PurchasesPackage
 }
 
+// App Store: orbitops.<plan>.<monthly|annual>
+// Google Play: subscription orbitops.<plan> with base plan monthly|annual,
+// which RevenueCat reports as orbitops.<plan>:<monthly|annual>.
 function parseProduct(id: string): { plan: PlanKey; interval: BillingInterval } | null {
-  const m = /^orbitops\.(crew|pro|business)\.(monthly|annual)$/.exec(id)
+  const m = /^orbitops\.(crew|pro|business)[.:](monthly|annual)$/.exec(id)
   if (!m) return null
   return { plan: m[1] as PlanKey, interval: m[2] === 'annual' ? 'year' : 'month' }
 }
@@ -76,3 +86,8 @@ export async function restoreApplePurchases(): Promise<void> {
 }
 
 export const APPLE_MANAGE_SUBSCRIPTIONS_URL = 'https://apps.apple.com/account/subscriptions'
+export const GOOGLE_MANAGE_SUBSCRIPTIONS_URL = 'https://play.google.com/store/account/subscriptions?package=com.nicollasbeltrao.orbitops'
+
+export function manageSubscriptionsUrl(): string {
+  return isAndroidApp() ? GOOGLE_MANAGE_SUBSCRIPTIONS_URL : APPLE_MANAGE_SUBSCRIPTIONS_URL
+}

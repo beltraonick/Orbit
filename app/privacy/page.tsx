@@ -151,6 +151,23 @@ export default function PrivacyPage() {
         </p>
       </section>
 
+      <section id="delete-account" className="mb-6">
+        <h2 className="font-semibold text-base mb-2">How to delete your Orbit Constructions account</h2>
+        <ol className="list-decimal pl-5 space-y-1">
+          <li>In the Orbit Constructions app or website, tap your name or photo at the top to open your profile.</li>
+          <li>Tap <strong>Delete account</strong>, type your password and confirm.</li>
+          <li>
+            Or send an email from your account&rsquo;s address to{' '}
+            <a href="mailto:we@novarks.com?subject=Delete%20my%20Orbit%20account" className="underline text-blue">we@novarks.com</a>{' '}
+            asking us to delete it. We answer within 30 days.
+          </li>
+        </ol>
+        <p className="mt-2">
+          Your login and personal details are deleted. Work records your employer must keep by law (time
+          and pay records) are kept for the period the law requires, then deleted.
+        </p>
+      </section>
+
       <section className="mb-6">
         <h2 className="font-semibold text-base mb-2">8. Children&rsquo;s Privacy</h2>
         <p>

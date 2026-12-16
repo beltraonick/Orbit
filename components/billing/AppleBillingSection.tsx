@@ -9,7 +9,7 @@ import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { PLANS, PLAN_ORDER, type BillingInterval, type PlanKey } from '@/lib/plans'
 import { getBillingOverview, syncAppleSubscription, type BillingOverview } from '@/app/actions/billing'
 import {
-  APPLE_MANAGE_SUBSCRIPTIONS_URL, buyApplePlan, configurePurchases, loadApplePlans, restoreApplePurchases,
+  manageSubscriptionsUrl, isAndroidApp, buyApplePlan, configurePurchases, loadApplePlans, restoreApplePurchases,
   type ApplePlanOption,
 } from '@/lib/apple-iap'
 
@@ -23,7 +23,12 @@ const fill = (s: string, vars: Record<string, string | number>) =>
 
 export function AppleBillingSection() {
   const { t } = useTranslation()
-  const b = (key: string, vars: Record<string, string | number> = {}) => fill(t(`admin.billing.${key}`), vars)
+  // Same screen in the Android app, with Google Play's words where Apple's
+  // would be wrong.
+  const android = isAndroidApp()
+  const GOOGLE_WORDS = ['applePending', 'appleRestored', 'appleNothingToRestore', 'appleLoadError', 'applePastDue', 'appleDisclosure']
+  const b = (key: string, vars: Record<string, string | number> = {}) =>
+    fill(t(`admin.billing.${android && GOOGLE_WORDS.includes(key) ? key.replace('apple', 'google') : key}`), vars)
 
   const [overview, setOverview] = useState<BillingOverview | null>(null)
   const [plans, setPlans] = useState<ApplePlanOption[] | null>(null)
@@ -216,14 +221,14 @@ export function AppleBillingSection() {
                 {b('appleRestore')}
               </Button>
               <a
-                href={APPLE_MANAGE_SUBSCRIPTIONS_URL}
+                href={manageSubscriptionsUrl()}
                 className="inline-flex items-center justify-center rounded-button border border-[var(--border)] bg-surface-elevated text-sm font-medium text-primary h-10 px-3"
               >
                 {b('appleManage')}
               </a>
             </div>
 
-            {/* Required subscription disclosure (App Store guideline 3.1.2) */}
+            {/* Required subscription disclosure (App Store 3.1.2 / Google Play subscriptions policy) */}
             <p className="text-[11px] leading-relaxed text-tertiary">
               {b('appleDisclosure')}{' '}
               <a href="/terms" className="underline">{b('termsLink')}</a> · <a href="/privacy" className="underline">{b('privacyLink')}</a>

@@ -27,8 +27,9 @@ export function appleProductId(plan: PlanKey, interval: BillingInterval): string
   return `orbitops.${plan}.${interval === 'year' ? 'annual' : 'monthly'}`
 }
 
+// Google Play products come as orbitops.<plan>:<monthly|annual> (subscription:base plan).
 export function parseAppleProductId(id: string): { plan: PlanKey; interval: BillingInterval } | null {
-  const m = /^orbitops\.(crew|pro|business)\.(monthly|annual)$/.exec(id)
+  const m = /^orbitops\.(crew|pro|business)[.:](monthly|annual)$/.exec(id)
   if (!m || !isPlanKey(m[1])) return null
   return { plan: m[1], interval: m[2] === 'annual' ? 'year' : 'month' }
 }
@@ -74,7 +75,9 @@ export async function syncCompanyFromRevenueCat(companyId: string): Promise<Appl
   const data = await fetchSubscriber(companyId)
   const subs = Object.entries(data.subscriber?.subscriptions ?? {})
     .map(([productId, s]) => ({ productId, s, parsed: parseAppleProductId(productId) }))
-    .filter(x => x.parsed && x.s.store === 'app_store')
+    // App Store (iPhone app) or Google Play (Android app); both are stored
+    // as billing_provider 'apple' = "bought in an app store".
+    .filter(x => x.parsed && (x.s.store === 'app_store' || x.s.store === 'play_store'))
   if (subs.length === 0) return { status: 'none' }
 
   // The one that runs the longest is the one in force (an upgrade replaces

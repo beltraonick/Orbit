@@ -12,9 +12,11 @@ import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import type { SessionUser } from '@/lib/auth/types'
 import { openBugReport } from '@/components/BugReporter'
+import { useFt } from '@/lib/i18n/use-ft'
 
 function useNav() {
   const { t } = useTranslation()
+  const { t: ftx } = useFt()
   return [
   {
     label: t('common.nav.dashboard'),
@@ -124,6 +126,19 @@ function useNav() {
     icon: (
       <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]">
         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+      </svg>
+    ),
+  },
+  {
+    // Finance (contracts, invoices, paying the crew). Listed only when it is
+    // turned on for the company — see FINANCIAL_HREFS below.
+    label: ftx('navLabel'),
+    mobileLabel: ftx('navLabel'),
+    href: '/admin/finance',
+    icon: (
+      <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]">
+        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+        <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
       </svg>
     ),
   },
@@ -239,6 +254,7 @@ const OPERATIONS_HREFS = [
 ]
 const FINANCIAL_HREFS = [
   '/admin/payroll',
+  '/admin/finance',
   '/admin/expenses',
   '/admin/receipts',
   '/admin/mileage',
@@ -258,11 +274,11 @@ export interface SidebarAlerts {
   newPayApprovals?: number
 }
 
-export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {} }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts }) {
+export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, financeEnabled = false }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts; financeEnabled?: boolean }) {
   const tx = useTx()
   const pathname = usePathname()
   const { t } = useTranslation()
-  const NAV = useNav()
+  const NAV = useNav().filter(i => financeEnabled || i.href !== '/admin/finance')
 
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)

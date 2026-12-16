@@ -15,6 +15,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { BugReporter } from '@/components/BugReporter'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
+import { paymentsEnabledFor } from '@/lib/payments/config'
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -64,7 +65,7 @@ export default async function ClientLayout({ children }: { children: React.React
 
       <div style={{ paddingTop: 'calc(3.5rem + var(--sat))' }}>
         <div className="sticky z-30" style={{ top: 'calc(3.5rem + var(--sat))' }}>
-          <ClientNav />
+          <ClientNav financeEnabled={paymentsEnabledFor(user.company_id)} />
         </div>
 
         <main className="pb-8 min-h-screen">

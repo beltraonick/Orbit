@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useSalesChannel } from '@/lib/use-native-app'
+import { isAndroidApp } from '@/lib/apple-iap'
 import type { AccessState } from '@/lib/billing'
 
 // Top-of-screen notice about the company's plan: trial ending, payment
@@ -44,7 +45,7 @@ export function AccountBanner({
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
   } else if (state === 'past_due') {
     tone = 'amber'
-    text = noSales ? b('bannerAttention') : native ? b('applePastDue') : b('bannerPastDue')
+    text = noSales ? b('bannerAttention') : native ? b(isAndroidApp() ? 'googlePastDue' : 'applePastDue') : b('bannerPastDue')
     link = native ? null : { href: '/admin/settings#plan', label: b('updateCardLink') }
   } else if (state === 'trial' && !subscribed && trialDaysLeft != null && trialDaysLeft <= 9) {
     if (noSales) return null
