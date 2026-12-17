@@ -40,9 +40,15 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     // Plans are bought through Google Play Billing (RevenueCat). The site only
     // offers them once NEXT_PUBLIC_ANDROID_IN_APP_PURCHASE=on.
-    includePlugins: ['@capacitor/status-bar', '@revenuecat/purchases-capacitor'],
+    includePlugins: ['@capacitor/status-bar', '@revenuecat/purchases-capacitor', '@capacitor/local-notifications', '@capawesome/capacitor-badge'],
   },
   plugins: {
+    // Clock-in / clock-out reminders shown outside the app (Android icon in
+    // the status bar must be a white silhouette).
+    LocalNotifications: {
+      smallIcon: 'ic_stat_orbit',
+      iconColor: '#E5322D',
+    },
     StatusBar: {
       style: 'Dark',
       backgroundColor: '#111113',

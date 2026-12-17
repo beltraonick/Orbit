@@ -8,6 +8,9 @@ import { ClockButtons } from './ClockButtons'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { Greeting } from '@/components/Greeting'
+import { Bell } from '@/components/notifications/Bell'
+import { ClockFocus } from '@/components/notifications/ClockFocus'
+import { remindersEnabledFor } from '@/lib/notifications/server'
 import { t } from '@/lib/i18n/translate'
 import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
 import {
@@ -35,6 +38,8 @@ export default async function EmployeeHomePage() {
 
   const locale = user.language
   const today = new Date()
+  // Bell + clock reminders only where turned on (ORBIT_CLOCK_REMINDERS).
+  const bellOn = remindersEnabledFor(user.company_id)
 
   let profileId: string | null = null
   let openEntryId: string | null = null
@@ -377,6 +382,7 @@ export default async function EmployeeHomePage() {
         </Link>
         <Greeting name={user.full_name} variant="hero" />
         <div className="flex items-center gap-1">
+          {bellOn && <Bell />}
           <ThemeToggle layout="icon" />
           <LogoutForm>
             <button
@@ -392,8 +398,9 @@ export default async function EmployeeHomePage() {
         </div>
       </div>
 
-      {/* Clock In/Out */}
-      <Card className="mb-5">
+      {/* Clock In/Out — a reminder opens /home?clock=in|out, which glows here */}
+      <ClockFocus>
+      <Card>
         {profileId ? (
           <ClockButtons
             employeeId={profileId}
@@ -421,6 +428,7 @@ export default async function EmployeeHomePage() {
           </div>
         )}
       </Card>
+      </ClockFocus>
 
       {/* Period Stats */}
       <div className="grid grid-cols-3 gap-2.5 mb-5">

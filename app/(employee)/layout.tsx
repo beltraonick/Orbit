@@ -16,6 +16,8 @@ import { AccountBanner } from '@/components/billing/AccountBanner'
 import { BugReporter } from '@/components/BugReporter'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
+import { NativeReminders } from '@/components/notifications/NativeReminders'
+import { remindersEnabledFor } from '@/lib/notifications/server'
 import { getPlanState } from '@/lib/plan-state'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { PlanProvider, type PlanState } from '@/components/plans/PlanUpgrade'
@@ -96,6 +98,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
             <BugReporter />
             <ConfirmHost />
             <PageTracker />
+            {user.role === 'employee' && remindersEnabledFor(user.company_id) && <NativeReminders />}
           </div>
          </PlanProvider>
         </PermissionsProvider>

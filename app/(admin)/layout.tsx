@@ -21,6 +21,7 @@ import { PageTracker } from '@/components/PageTracker'
 import { getPlanState } from '@/lib/plan-state'
 import { PlanProvider, OverPlanBanner, type PlanState } from '@/components/plans/PlanUpgrade'
 import { paymentsEnabledFor } from '@/lib/payments/config'
+import { remindersEnabledFor } from '@/lib/notifications/server'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -84,7 +85,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-shell flex h-[var(--app-h)] bg-background overflow-hidden">
             <SupabaseAuthBridge />
             <OfflineBanner />
-            <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} financeEnabled={paymentsEnabledFor(user.company_id)} />
+            <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} financeEnabled={paymentsEnabledFor(user.company_id)} bellEnabled={remindersEnabledFor(user.company_id)} />
             {/* mobile top = 3.5rem + safe-area-top via .pt-safe-header; resets at md */}
             <main className="flex-1 md:ml-[240px] overflow-y-auto overscroll-y-contain pt-safe-header pb-admin-nav md:pb-0">
               {access && (

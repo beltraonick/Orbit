@@ -12,6 +12,7 @@ import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import type { SessionUser } from '@/lib/auth/types'
 import { openBugReport } from '@/components/BugReporter'
+import { Bell } from '@/components/notifications/Bell'
 import { useFt } from '@/lib/i18n/use-ft'
 
 function useNav() {
@@ -274,7 +275,7 @@ export interface SidebarAlerts {
   newPayApprovals?: number
 }
 
-export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, financeEnabled = false }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts; financeEnabled?: boolean }) {
+export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, financeEnabled = false, bellEnabled = false }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts; financeEnabled?: boolean; bellEnabled?: boolean }) {
   const tx = useTx()
   const pathname = usePathname()
   const { t } = useTranslation()
@@ -350,6 +351,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, f
             <p className="text-sm font-semibold text-primary truncate leading-tight">Orbit Constructions</p>
             <p className="text-[11px] text-tertiary truncate">{t('common.workforce')}</p>
           </div>
+          {bellEnabled && <Bell className="ml-auto -mr-2" alignLeft />}
         </div>
 
         {/* Nav */}
@@ -448,6 +450,7 @@ export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, f
           <Greeting name={user.full_name} />
         </Link>
         <div className="flex items-center gap-1 flex-shrink-0">
+          {bellEnabled && <Bell />}
           <ThemeToggle />
           <LogoutForm>
             <button

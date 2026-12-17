@@ -16,6 +16,8 @@ import { BugReporter } from '@/components/BugReporter'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { PageTracker } from '@/components/PageTracker'
 import { paymentsEnabledFor } from '@/lib/payments/config'
+import { remindersEnabledFor } from '@/lib/notifications/server'
+import { Bell } from '@/components/notifications/Bell'
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
   const user = getCurrentUser()
@@ -43,6 +45,7 @@ export default async function ClientLayout({ children }: { children: React.React
           <Greeting name={user.full_name} />
         </Link>
         <div className="flex items-center gap-2">
+          {remindersEnabledFor(user.company_id) && <Bell />}
           <Link href="/profile" className="text-right hidden sm:block hover:opacity-80 transition-opacity">
             <p className="text-xs font-medium text-primary leading-tight">{user.full_name}</p>
             <p className="text-[10px] text-tertiary">{t(user.language, 'common.role.client')}</p>

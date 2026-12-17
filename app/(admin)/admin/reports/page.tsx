@@ -20,6 +20,22 @@ import { PrintPageButton } from '@/components/PrintPageButton'
 import type { ExportData } from '@/lib/exports/exportPayrollXLSX'
 import { calcEntryPay, findDailyPayCaps } from '@/lib/payroll-calc'
 import type { PeriodType } from '@/lib/employee-period'
+
+// Reads every row of a report query, 1000 at a time (the database sends at
+// most 1000 per request). Before, reports stopped at 500 entries, so long
+// periods counted less than what was worked.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function fetchAllRows(build: () => any, pageSize = 1000): Promise<{ data: any[] }> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const out: any[] = []
+  for (let from = 0; from < 200_000; from += pageSize) {
+    const { data, error } = await build().range(from, from + pageSize - 1)
+    if (error || !data) break
+    out.push(...data)
+    if (data.length < pageSize) break
+  }
+  return { data: out }
+}
 import { getPayPeriodRange, getPreviousPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
 
 interface ReportRow {
@@ -211,7 +227,7 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
         if (data?.home_period_type) setHomePeriodType(data.home_period_type as PeriodType)
       })
 
-    let query = supabase
+    const buildQuery = () => { let query = supabase
       .from('time_entries')
       .select(`
         id, employee_id, worker_id, clock_in, clock_out, is_full_day,
@@ -224,57 +240,68 @@ function PayrollReport({ period, customStart, customEnd }: { period: string; cus
       .or('approval_status.is.null,approval_status.neq.rejected') // "Don't pay" entries are left out of pay
       .not('clock_out', 'is', null)
       .order('clock_in', { ascending: false })
-      .limit(500)
+      .order('id', { ascending: true })
 
     if (start) query = query.gte('clock_in', start.toISOString())
     if (end) query = query.lte('clock_in', end.toISOString())
+    return query }
 
     // A finalized (paid) period reports its frozen rate/hours/day-type, not
     // today's live values, so this report can't drift from what was actually
     // paid once rates or the company Pay System change later.
-    let frozenQuery = supabase
+    const buildFrozen = () => { let frozenQuery = supabase
       .from('payroll_period_entries')
       .select('source_time_entry_id, daily_rate, hourly_rate, hours_worked, is_full_day')
       .eq('company_id', companyId)
+      .order('id', { ascending: true })
     if (start) frozenQuery = frozenQuery.gte('entry_date', start.toISOString().slice(0, 10))
     if (end) frozenQuery = frozenQuery.lte('entry_date', end.toISOString().slice(0, 10))
+    return frozenQuery }
 
     // Manual compensation, same sources as the XLSX export and Payroll:
     // the live table for unpaid periods, the frozen snapshot once paid.
-    let liveManualQuery = supabase
+    const buildLiveManual = () => { let liveManualQuery = supabase
       .from('manual_compensations')
       .select('person_id, person_name, amount')
       .eq('company_id', companyId)
       .is('payroll_period_id', null)
+      .order('id', { ascending: true })
     if (start) liveManualQuery = liveManualQuery.gte('compensation_date', start.toISOString().slice(0, 10))
     if (end) liveManualQuery = liveManualQuery.lte('compensation_date', end.toISOString().slice(0, 10))
-    let frozenManualQuery = supabase
+    return liveManualQuery }
+    const buildFrozenManual = () => { let frozenManualQuery = supabase
       .from('payroll_period_entries')
       .select('person_id, person_name, total_pay')
       .eq('company_id', companyId)
       .eq('source_type', 'manual_compensation')
+      .order('id', { ascending: true })
     if (start) frozenManualQuery = frozenManualQuery.gte('entry_date', start.toISOString().slice(0, 10))
     if (end) frozenManualQuery = frozenManualQuery.lte('entry_date', end.toISOString().slice(0, 10))
+    return frozenManualQuery }
 
-    let liveReimbQuery = supabase
+    const buildLiveReimb = () => { let liveReimbQuery = supabase
       .from('expenses')
       .select('submitted_by_profile_id, submitted_by:submitted_by_profile_id(full_name), amount')
       .eq('company_id', companyId)
       .eq('expense_type', 'reimbursement')
       .eq('approval_status', 'approved')
       .is('payroll_period_id', null)
+      .order('id', { ascending: true })
     if (start) liveReimbQuery = liveReimbQuery.gte('expense_date', start.toISOString().slice(0, 10))
     if (end) liveReimbQuery = liveReimbQuery.lte('expense_date', end.toISOString().slice(0, 10))
-    let frozenReimbQuery = supabase
+    return liveReimbQuery }
+    const buildFrozenReimb = () => { let frozenReimbQuery = supabase
       .from('payroll_period_entries')
       .select('person_id, person_name, total_pay')
       .eq('company_id', companyId)
       .eq('source_type', 'expense_reimbursement')
+      .order('id', { ascending: true })
     if (start) frozenReimbQuery = frozenReimbQuery.gte('entry_date', start.toISOString().slice(0, 10))
     if (end) frozenReimbQuery = frozenReimbQuery.lte('entry_date', end.toISOString().slice(0, 10))
+    return frozenReimbQuery }
 
     const [{ data: ents }, { data: frozenEntries }, { data: liveManual }, { data: frozenManual }, { data: liveReimb }, { data: frozenReimb }] =
-      await Promise.all([query, frozenQuery, liveManualQuery, frozenManualQuery, liveReimbQuery, frozenReimbQuery])
+      await Promise.all([fetchAllRows(buildQuery), fetchAllRows(buildFrozen), fetchAllRows(buildLiveManual), fetchAllRows(buildFrozenManual), fetchAllRows(buildLiveReimb), fetchAllRows(buildFrozenReimb)])
     const fetchedEntries = (ents ?? []) as unknown as EntryRow[]
     setEntries(fetchedEntries)
 
@@ -648,17 +675,18 @@ function ExpensesReport({ period, customStart, customEnd }: { period: string; cu
     const start = getPeriodStart(period, customStart)
     const end = getPeriodEnd(period, customEnd)
 
-    let query = supabase
+    const buildQuery = () => { let query = supabase
       .from('expenses')
       .select('id, description, amount, expense_date, expense_type, approval_status, category:category_id(name), project:project_id(name), submitted_by:submitted_by_profile_id(full_name)')
       .eq('company_id', companyId)
       .order('expense_date', { ascending: false })
-      .limit(500)
+      .order('id', { ascending: true })
 
     if (start) query = query.gte('expense_date', start.toISOString().slice(0, 10))
     if (end) query = query.lte('expense_date', end.toISOString().slice(0, 10))
+    return query }
 
-    const { data } = await query
+    const { data } = await fetchAllRows(buildQuery)
     setExpenses((data ?? []) as unknown as ExpenseRow[])
     } finally {
       setLoading(false)
@@ -783,17 +811,18 @@ function MileageReport({ period, customStart, customEnd }: { period: string; cus
     const start = getPeriodStart(period, customStart)
     const end = getPeriodEnd(period, customEnd)
 
-    let query = supabase
+    const buildQuery = () => { let query = supabase
       .from('mileage_trips')
       .select('id, trip_date, origin, destination, distance_miles, reimbursement_amount, approval_status, purpose, employee:employee_profile_id(full_name)')
       .eq('company_id', companyId)
       .order('trip_date', { ascending: false })
-      .limit(500)
+      .order('id', { ascending: true })
 
     if (start) query = query.gte('trip_date', start.toISOString().slice(0, 10))
     if (end) query = query.lte('trip_date', end.toISOString().slice(0, 10))
+    return query }
 
-    const { data } = await query
+    const { data } = await fetchAllRows(buildQuery)
     setTrips((data ?? []) as unknown as MileageRow[])
     } finally {
       setLoading(false)
