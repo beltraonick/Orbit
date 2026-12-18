@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { Greeting } from '@/components/Greeting'
 import { Bell } from '@/components/notifications/Bell'
 import { ClockFocus } from '@/components/notifications/ClockFocus'
+import { ReminderPermissionCard } from '@/components/notifications/NativeReminders'
 import { remindersEnabledFor } from '@/lib/notifications/server'
 import { t } from '@/lib/i18n/translate'
 import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
@@ -397,6 +398,9 @@ export default async function EmployeeHomePage() {
           </LogoutForm>
         </div>
       </div>
+
+      {/* Phone app only: explains the clock reminders before the system permission pop-up */}
+      {bellOn && <ReminderPermissionCard lang={locale === 'pt' || locale === 'es' ? locale : 'en'} />}
 
       {/* Clock In/Out — a reminder opens /home?clock=in|out, which glows here */}
       <ClockFocus>

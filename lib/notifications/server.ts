@@ -1,6 +1,7 @@
 import 'server-only'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
-import { notifyProfiles } from '@/lib/push'
+import { pushToProfile } from '@/lib/push'
+import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
 import { localDateTimeParts, zonedTimeToUtc, addMinutesToTime, DEFAULT_CLOCK_WINDOW } from '@/lib/clock-window'
 import { DEFAULT_LATE_CUTOFF, isDayOff, normalizeWeeklyDaysOff } from '@/lib/schedule'
 import { noticeText, type NoticeKind } from './text'
@@ -35,26 +36,80 @@ interface NewNotice {
   dedupe_key: string
 }
 
+export interface SendStats { created: number; pushed: number; no_device: number; failed: number; emailed: number }
+const emptyStats = (): SendStats => ({ created: 0, pushed: 0, no_device: 0, failed: 0, emailed: 0 })
+function addStats(a: SendStats, b: SendStats): SendStats {
+  return { created: a.created + b.created, pushed: a.pushed + b.pushed, no_device: a.no_device + b.no_device, failed: a.failed + b.failed, emailed: a.emailed + b.emailed }
+}
+
+// Supervisor/admin e-mail when their phone could not be reached (exceptions
+// only: the "didn't clock in" alert). Off unless ORBIT_CLOCK_EMAIL_FALLBACK=on
+// and RESEND_API_KEY is set. At most one e-mail per person per day (the
+// alert itself exists once per day).
+function emailFallbackOn() {
+  return (process.env.ORBIT_CLOCK_EMAIL_FALLBACK ?? '').trim() === 'on' && Boolean(process.env.RESEND_API_KEY)
+}
+async function emailNotice(to: string, txt: { title: string; body: string }, url: string): Promise<boolean> {
+  try {
+    const { Resend } = await import('resend')
+    const base = process.env.CANONICAL_APP_HOST ? `https://${process.env.CANONICAL_APP_HOST}` : 'https://app.orbitconstructions.com'
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+      from: process.env.PASSWORD_RESET_FROM ?? 'Orbit Constructions <onboarding@resend.dev>',
+      to,
+      subject: txt.title,
+      text: `${txt.body}\n\n${base}${url}`,
+    })
+    return !error
+  } catch {
+    return false
+  }
+}
+
+/** Records what happened to one reminder's phone notification. Best-effort: works before migration 067 too. */
+async function recordPush(id: string, attempts: number, res: { status: string; error?: string }, emailed: boolean) {
+  try {
+    await db().from('notifications').update({
+      push_status: res.status,
+      push_attempts: attempts,
+      push_last_error: res.error ?? null,
+      pushed_at: res.status === 'sent' ? new Date().toISOString() : null,
+      ...(emailed ? { email_sent_at: new Date().toISOString() } : {}),
+    }).eq('id', id)
+  } catch { /* column missing before 067 — the reminder itself is saved */ }
+}
+
 /** Saves notices (each dedupe_key at most once) and sends a phone notification for the new ones. */
-async function addNotices(rows: NewNotice[]): Promise<number> {
-  if (rows.length === 0) return 0
+async function addNotices(rows: NewNotice[]): Promise<SendStats> {
+  const stats = emptyStats()
+  if (rows.length === 0) return stats
   const { data, error } = await db()
     .from('notifications')
     .upsert(rows, { onConflict: 'dedupe_key', ignoreDuplicates: true })
-    .select('profile_id, kind, params, url')
-  if (error || !data || data.length === 0) return 0
+    .select('id, profile_id, kind, params, url')
+  if (error || !data || data.length === 0) return stats
+  stats.created = data.length
   const ids = Array.from(new Set(data.map(r => r.profile_id as string)))
-  const { data: people } = await db().from('profiles').select('id, language').in('id', ids)
+  const { data: people } = await db().from('profiles').select('id, language, email').in('id', ids)
   const langOf = new Map((people ?? []).map(p => [p.id as string, asLang(p.language)]))
+  const emailOf = new Map((people ?? []).map(p => [p.id as string, (p.email as string | null) ?? '']))
   for (const r of data) {
-    try {
-      await notifyProfiles([{ id: r.profile_id as string, language: langOf.get(r.profile_id as string) ?? 'en' }], lang => ({
-        ...noticeText(r.kind as string, (r.params ?? {}) as Record<string, unknown>, lang),
-        url: (r.url as string) || '/',
-      }))
-    } catch { /* the bell still has it */ }
+    const lang = langOf.get(r.profile_id as string) ?? 'en'
+    const txt = noticeText(r.kind as string, (r.params ?? {}) as Record<string, unknown>, lang)
+    const url = (r.url as string) || '/'
+    let res: { status: 'sent' | 'no_device' | 'failed'; error?: string }
+    try { res = await pushToProfile(r.profile_id as string, { ...txt, url }) } catch (err) { res = { status: 'failed', error: String(err).slice(0, 300) } }
+    if (res.status === 'sent') stats.pushed++
+    else if (res.status === 'no_device') stats.no_device++
+    else stats.failed++
+    let emailed = false
+    if (res.status !== 'sent' && r.kind === 'missed_clock_in' && emailFallbackOn()) {
+      const to = emailOf.get(r.profile_id as string)
+      if (to) emailed = await emailNotice(to, txt, url)
+      if (emailed) stats.emailed++
+    }
+    await recordPush(r.id as string, 1, res, emailed)
   }
-  return data.length
+  return stats
 }
 
 export interface CompanyClockTimes {
@@ -78,21 +133,24 @@ export async function companyClockTimes(companyId: string): Promise<CompanyClock
  * Creates today's reminders for one company, as of now. Safe to run any
  * number of times: each reminder exists at most once per person per day.
  */
-export async function runClockReminders(companyId: string): Promise<{ created: number }> {
-  if (!remindersEnabledFor(companyId)) return { created: 0 }
+export async function runClockReminders(companyId: string, nowDate: Date = new Date()): Promise<SendStats> {
+  if (!remindersEnabledFor(companyId)) return emptyStats()
   const times = await companyClockTimes(companyId)
-  const { date: today, time: now } = localDateTimeParts(new Date(), times.timezone)
-  if (now < times.start) return { created: 0 }
+  const { date: today, time: now } = localDateTimeParts(nowDate, times.timezone)
+  if (now < times.start) return emptyStats()
 
   const { data: emps } = await db()
     .from('profiles')
-    .select('id, full_name, weekly_days_off')
+    .select('id, full_name, weekly_days_off, permissions')
     .eq('company_id', companyId)
     .eq('role', 'employee')
     .eq('status', 'active')
     .order('full_name')
-  const employees = (emps ?? []).map(p => ({ id: p.id as string, name: p.full_name as string, off: normalizeWeeklyDaysOff(p.weekly_days_off) }))
-  if (employees.length === 0) return { created: 0 }
+  const employees = (emps ?? []).map(p => ({
+    id: p.id as string, name: p.full_name as string, off: normalizeWeeklyDaysOff(p.weekly_days_off),
+    supervisor: hasPermission(p.permissions as EmployeePermissions | null, 'supervisor'),
+  }))
+  if (employees.length === 0) return emptyStats()
 
   const { data: overrides } = await db()
     .from('schedule_overrides')
@@ -129,17 +187,22 @@ export async function runClockReminders(companyId: string): Promise<{ created: n
   if (now >= times.lateCutoff && now < times.end) {
     const missing = working.filter(e => !clockedInToday.has(e.id))
     if (missing.length > 0) {
+      // Admins + crew supervisors (employees with the Supervisor permission).
       const { data: admins } = await db().from('profiles').select('id').eq('company_id', companyId).eq('role', 'admin')
-      for (const a of admins ?? []) {
+      const recipients = [
+        ...(admins ?? []).map(a => ({ id: a.id as string, url: '/admin/team-clock' })),
+        ...employees.filter(e => e.supervisor).map(e => ({ id: e.id, url: '/team' })),
+      ]
+      for (const a of recipients) {
         rows.push({
-          company_id: companyId, profile_id: a.id as string, kind: 'missed_clock_in',
+          company_id: companyId, profile_id: a.id, kind: 'missed_clock_in',
           params: { count: missing.length, names: missing.map(m => m.name), time: times.lateCutoff },
-          url: '/admin/team-clock', dedupe_key: `miss:${a.id}:${today}`,
+          url: a.url, dedupe_key: `miss:${a.id}:${today}`,
         })
       }
     }
   }
-  return { created: await addNotices(rows) }
+  return addNotices(rows)
 }
 
 // A sweep at most every 2 minutes per company, per server instance, when
@@ -159,4 +222,66 @@ export async function companiesWithReminders(): Promise<string[]> {
   if (v !== 'on') return v.split(',').map(s => s.trim()).filter(Boolean)
   const { data } = await db().from('companies').select('id')
   return (data ?? []).map(c => c.id as string)
+}
+
+const LOCK = 'clock-reminders'
+
+/**
+ * The scheduler run (Supabase pg_cron → /api/cron/clock-reminders every 5
+ * minutes). One run at a time (lock), every company in its own time zone,
+ * failed phone sends retried (max 3 tries, same day only), and one audit row
+ * in notification_runs per run. Running it twice in a row never repeats a
+ * reminder (dedupe_key).
+ */
+export async function runScheduledReminders(nowDate: Date = new Date()): Promise<SendStats & { companies: number; retried: number; skipped: boolean; errors: string[] }> {
+  const errors: string[] = []
+  let total = emptyStats()
+  let retried = 0
+  let locked = true
+  try {
+    const { data, error } = await db().rpc('orbit_try_lock', { lock_name: LOCK, seconds: 240 })
+    if (!error) locked = data === true // before migration 067 the lock doesn't exist: run anyway
+  } catch { /* run anyway */ }
+  const started = new Date().toISOString()
+  if (!locked) {
+    try { await db().from('notification_runs').insert({ source: 'cron', started_at: started, finished_at: new Date().toISOString(), skipped: true }) } catch { /* ignore */ }
+    return { ...total, companies: 0, retried: 0, skipped: true, errors }
+  }
+  const ids = await companiesWithReminders()
+  try {
+    for (const id of ids) {
+      try { total = addStats(total, await runClockReminders(id, nowDate)) } catch (err) { errors.push(`${id}: ${String(err).slice(0, 200)}`) }
+    }
+    // Retry phone sends that failed (not "no device"): up to 3 tries, last 3 hours.
+    try {
+      const since = new Date(nowDate.getTime() - 3 * 3600_000).toISOString()
+      const { data: failed } = await db().from('notifications')
+        .select('id, profile_id, kind, params, url, push_attempts')
+        .eq('push_status', 'failed').lt('push_attempts', 3).gte('created_at', since)
+        .lt('created_at', started) // only earlier runs' failures: never retry in the same run
+        .limit(200)
+      if (failed && failed.length) {
+        const { data: people } = await db().from('profiles').select('id, language').in('id', Array.from(new Set(failed.map(f => f.profile_id as string))))
+        const langOf = new Map((people ?? []).map(p => [p.id as string, asLang(p.language)]))
+        for (const f of failed) {
+          const txt = noticeText(f.kind as string, (f.params ?? {}) as Record<string, unknown>, langOf.get(f.profile_id as string) ?? 'en')
+          let res: { status: 'sent' | 'no_device' | 'failed'; error?: string }
+          try { res = await pushToProfile(f.profile_id as string, { ...txt, url: (f.url as string) || '/' }) } catch (err) { res = { status: 'failed', error: String(err).slice(0, 300) } }
+          retried++
+          if (res.status === 'sent') total.pushed++
+          await recordPush(f.id as string, Number(f.push_attempts ?? 1) + 1, res, false)
+        }
+      }
+    } catch { /* columns missing before 067 */ }
+  } finally {
+    try {
+      await db().from('notification_runs').insert({
+        source: 'cron', started_at: started, finished_at: new Date().toISOString(), companies: ids.length,
+        created: total.created, pushed: total.pushed, no_device: total.no_device, failed: total.failed,
+        retried, emailed: total.emailed, errors,
+      })
+    } catch { /* table missing before 067 */ }
+    try { await db().rpc('orbit_unlock', { lock_name: LOCK }) } catch { /* expires by itself */ }
+  }
+  return { ...total, companies: ids.length, retried, skipped: false, errors }
 }

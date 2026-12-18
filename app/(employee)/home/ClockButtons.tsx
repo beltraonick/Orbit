@@ -348,6 +348,8 @@ export function ClockButtons({
       }
     }
 
+    // Phone reminders: re-plan today's (no "time to clock in" after clocking in).
+    window.dispatchEvent(new CustomEvent('orbit:clock-changed', { detail: 'in' }))
     router.refresh()
     setLoading(false)
     setLocationInfo('')
@@ -390,6 +392,7 @@ export function ClockButtons({
     }
 
     setLocalEntryId(null)
+    window.dispatchEvent(new CustomEvent('orbit:clock-changed', { detail: 'out' }))
     router.refresh()
     setLoading(false)
   }
