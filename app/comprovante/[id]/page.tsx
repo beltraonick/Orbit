@@ -49,13 +49,13 @@ export default async function CertificatePage({ params }: { params: { id: string
   const company = (doc.company as { name: string } | null)?.name ?? ''
   const isSign = doc.kind === 'sign'
   const row = (k: string, v: React.ReactNode) => (
-    <div className="grid grid-cols-[38%_1fr] gap-3 py-2 border-b border-neutral-200 text-sm"><span className="text-neutral-500">{k}</span><span className="text-neutral-900 break-words">{v}</span></div>
+    <div className="grid grid-cols-[38%_minmax(0,1fr)] gap-3 py-2 border-b border-neutral-200 text-sm"><span className="text-neutral-500">{k}</span><span className="text-neutral-900 break-words">{v}</span></div>
   )
 
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-5 py-8 print:p-0" data-testid="certificate">
       <div className="max-w-2xl mx-auto">
-        <div className="flex items-center justify-between gap-3 mb-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>
             <p className="text-xs uppercase tracking-widest text-neutral-500">Orbit Constructions</p>
             <h1 className="text-2xl font-bold">{isSign ? t.title : t.ack}</h1>
@@ -70,7 +70,7 @@ export default async function CertificatePage({ params }: { params: { id: string
         {row(t.sentAt, when(doc.created_at))}
         {doc.message ? row(t.text, <span className="whitespace-pre-wrap">{String(doc.message)}</span>) : null}
         {row(t.file, doc.file_name ? String(doc.file_name) : t.noFile)}
-        {doc.file_sha256 ? row(t.fp, <code className="text-xs">{String(doc.file_sha256)}</code>) : null}
+        {doc.file_sha256 ? row(t.fp, <code className="text-xs break-all">{String(doc.file_sha256)}</code>) : null}
         {fileOk !== null ? row(t.check, <span className={fileOk ? 'text-green-700 font-semibold' : 'text-red-700 font-semibold'}>{fileOk ? t.ok : t.bad}</span>) : null}
 
         <h2 className="text-sm font-semibold mt-6 mb-1">{t.signer}</h2>
