@@ -11,6 +11,8 @@ import { Greeting } from '@/components/Greeting'
 import { Bell } from '@/components/notifications/Bell'
 import { ClockFocus } from '@/components/notifications/ClockFocus'
 import { ReminderPermissionCard } from '@/components/notifications/NativeReminders'
+import { PendingDocsCard } from '@/components/documents/MyDocuments'
+import { documentsEnabledFor, pendingDocumentsCount } from '@/lib/documents/server'
 import { remindersEnabledFor } from '@/lib/notifications/server'
 import { t } from '@/lib/i18n/translate'
 import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
@@ -364,6 +366,20 @@ export default async function EmployeeHomePage() {
       </svg>
     ),
   }
+  // Documents to sign / notices (only where turned on: ORBIT_DOCUMENTS).
+  const docsOn = documentsEnabledFor(user.company_id)
+  const pendingDocs = docsOn ? await pendingDocumentsCount(user.id, user.company_id) : 0
+  const docsAction: QA = {
+    href: '/documentos',
+    label: locale === 'en' ? 'Documents' : 'Documentos',
+    iconBg: 'bg-brand/10',
+    iconColor: 'text-brand',
+    icon: (
+      <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h4a1 1 0 100-2H7z" clipRule="evenodd" />
+      </svg>
+    ),
+  }
   const quickActions = [
     payAction,
     timeAction,
@@ -371,6 +387,7 @@ export default async function EmployeeHomePage() {
     ...(canTrackMileage ? [mileageAction] : []),
     ...(canUploadReceipts ? [expensesAction] : []),
     daysOffAction,
+    ...(docsOn ? [docsAction] : []),
   ]
 
   return (
@@ -398,6 +415,9 @@ export default async function EmployeeHomePage() {
           </LogoutForm>
         </div>
       </div>
+
+      {/* Something to sign: shown only when waiting (Documents) */}
+      {docsOn && <PendingDocsCard count={pendingDocs} lang={locale === 'pt' || locale === 'es' ? locale : 'en'} />}
 
       {/* Phone app only: explains the clock reminders before the system permission pop-up */}
       {bellOn && <ReminderPermissionCard lang={locale === 'pt' || locale === 'es' ? locale : 'en'} />}

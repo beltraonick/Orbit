@@ -28,7 +28,7 @@ const db = () => createServiceRoleClient()
 type Lang = 'en' | 'pt' | 'es'
 const asLang = (l: unknown): Lang => (l === 'pt' || l === 'es' ? l : 'en')
 
-interface NewNotice {
+export interface NewNotice {
   company_id: string
   profile_id: string
   kind: NoticeKind
@@ -80,7 +80,7 @@ async function recordPush(id: string, attempts: number, res: { status: string; e
 }
 
 /** Saves notices (each dedupe_key at most once) and sends a phone notification for the new ones. */
-async function addNotices(rows: NewNotice[]): Promise<SendStats> {
+export async function addNotices(rows: NewNotice[]): Promise<SendStats> {
   const stats = emptyStats()
   if (rows.length === 0) return stats
   const { data, error } = await db()

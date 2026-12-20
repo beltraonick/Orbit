@@ -16,7 +16,7 @@ import { Bell } from '@/components/notifications/Bell'
 import { useFt } from '@/lib/i18n/use-ft'
 
 function useNav() {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const { t: ftx } = useFt()
   return [
   {
@@ -206,6 +206,18 @@ function useNav() {
     ),
   },
   {
+    // Documents to sign / notices for the crew. Listed only when turned on
+    // for the company (ORBIT_DOCUMENTS).
+    label: locale === 'en' ? 'Documents' : 'Documentos',
+    mobileLabel: locale === 'en' ? 'Documents' : 'Documentos',
+    href: '/admin/documents',
+    icon: (
+      <svg viewBox="0 0 20 20" fill="currentColor" className="w-[18px] h-[18px]">
+        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h4a1 1 0 100-2H7z" clipRule="evenodd" />
+      </svg>
+    ),
+  },
+  {
     label: t('common.nav.processes'),
     mobileLabel: t('common.nav.processes'),
     href: '/admin/processes',
@@ -244,6 +256,7 @@ const PRIMARY_HREFS = ['/admin/dashboard', '/admin/projects', '/admin/reports']
 // Sheet groups — all non-primary routes
 const OPERATIONS_HREFS = [
   '/admin/employees',
+  '/admin/documents',
   '/admin/tasks',
   '/admin/processes',
   '/admin/members',
@@ -275,11 +288,13 @@ export interface SidebarAlerts {
   newPayApprovals?: number
 }
 
-export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, financeEnabled = false, bellEnabled = false }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts; financeEnabled?: boolean; bellEnabled?: boolean }) {
+export function Sidebar({ user, pendingCount = 0, auditCount = 0, alerts = {}, financeEnabled = false, bellEnabled = false, documentsEnabled = false }: { user: SessionUser; pendingCount?: number; auditCount?: number; alerts?: SidebarAlerts; financeEnabled?: boolean; bellEnabled?: boolean; documentsEnabled?: boolean }) {
   const tx = useTx()
   const pathname = usePathname()
   const { t } = useTranslation()
-  const NAV = useNav().filter(i => financeEnabled || i.href !== '/admin/finance')
+  const NAV = useNav()
+    .filter(i => financeEnabled || i.href !== '/admin/finance')
+    .filter(i => documentsEnabled || i.href !== '/admin/documents')
 
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)

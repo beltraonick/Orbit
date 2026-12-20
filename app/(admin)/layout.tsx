@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser, getImpersonatorToken } from '@/lib/auth/session'
 import { touchAccess } from '@/lib/auth/access'
 import { mustSignOut, REVOKED_SIGNOUT_PATH } from '@/lib/auth/revocation'
+import { documentsEnabledFor } from '@/lib/documents/server'
 import { Sidebar } from '@/components/admin/Sidebar'
 import { CompanyProvider } from '@/lib/company-context'
 import { UserProvider } from '@/lib/user-context'
@@ -85,7 +86,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-shell flex h-[var(--app-h)] bg-background overflow-hidden">
             <SupabaseAuthBridge />
             <OfflineBanner />
-            <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} financeEnabled={paymentsEnabledFor(user.company_id)} bellEnabled={remindersEnabledFor(user.company_id)} />
+            <Sidebar user={user} pendingCount={pendingCount} auditCount={auditCount} alerts={alerts} financeEnabled={paymentsEnabledFor(user.company_id)} bellEnabled={remindersEnabledFor(user.company_id)} documentsEnabled={documentsEnabledFor(user.company_id)} />
             {/* mobile top = 3.5rem + safe-area-top via .pt-safe-header; resets at md */}
             <main className="flex-1 md:ml-[240px] overflow-y-auto overscroll-y-contain pt-safe-header pb-admin-nav md:pb-0">
               {access && (

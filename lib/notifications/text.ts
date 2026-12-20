@@ -1,7 +1,7 @@
 // Words for each kind of notice (the bell and the phone notification), in
 // the reader's language. Shared by the server (push) and the bell (screen).
 
-export type NoticeKind = 'clock_in_reminder' | 'clock_out_reminder' | 'missed_clock_in' | 'missed_before_close' | 'auto_closed' | 'pay_ready' | 'pay_changed'
+export type NoticeKind = 'clock_in_reminder' | 'clock_out_reminder' | 'missed_clock_in' | 'missed_before_close' | 'auto_closed' | 'pay_ready' | 'pay_changed' | 'doc_new' | 'doc_reminder'
 type Lang = 'en' | 'pt' | 'es'
 type Params = Record<string, unknown>
 
@@ -61,6 +61,17 @@ export function noticeText(kind: string, params: Params, lang: Lang): { title: s
         en: { title: '✏️ Your pay was updated', body: again ? `Something changed in period ${range} after you approved. Tap to check and approve again.` : `Something changed in period ${range}. Tap to check.` },
         pt: { title: '✏️ Seu pagamento foi alterado', body: again ? `Algo mudou no período ${range} depois que você aprovou. Toque para conferir e aprovar de novo.` : `Algo mudou no período ${range}. Toque para conferir.` },
         es: { title: '✏️ Tu pago fue modificado', body: again ? `Algo cambió en el período ${range} después de que aprobaste. Toca para revisar y aprobar de nuevo.` : `Algo cambió en el período ${range}. Toca para revisar.` },
+      }[lang]
+    }
+    case 'doc_new':
+    case 'doc_reminder': {
+      const title = String(params.title ?? '')
+      const sign = params.docKind !== 'ack'
+      const again = kind === 'doc_reminder'
+      return {
+        en: { title: again ? `⏳ Reminder: ${sign ? 'sign' : 'read'} “${title}”` : `${sign ? '✍️ Document to sign' : '📢 New notice'}: ${title}`, body: sign ? 'Tap to read and sign.' : 'Tap to read it.' },
+        pt: { title: again ? `⏳ Lembrete: ${sign ? 'assine' : 'leia'} “${title}”` : `${sign ? '✍️ Documento para assinar' : '📢 Novo comunicado'}: ${title}`, body: sign ? 'Toque para ler e assinar.' : 'Toque para ler.' },
+        es: { title: again ? `⏳ Recordatorio: ${sign ? 'firma' : 'lee'} “${title}”` : `${sign ? '✍️ Documento para firmar' : '📢 Nuevo comunicado'}: ${title}`, body: sign ? 'Toca para leer y firmar.' : 'Toca para leerlo.' },
       }[lang]
     }
     default:
