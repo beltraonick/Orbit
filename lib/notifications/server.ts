@@ -117,6 +117,10 @@ export interface CompanyClockTimes {
   start: string      // reminder to clock in (start of the clock-in window)
   lateCutoff: string // after this the company is told who didn't clock in
   end: string        // end of the working day (reminder to clock out ~15 min before)
+  // Which reminders the company wants (Settings › Clock reminders). Missing
+  // columns (before migration 068) count as on.
+  on: { clockIn: boolean; clockOut: boolean; missed: boolean; beforeClose: boolean; autoClosed: boolean }
+  autoCloseAt: string | null // the hard auto clock-out time, when the company uses it
 }
 
 export async function companyClockTimes(companyId: string): Promise<CompanyClockTimes> {
@@ -126,7 +130,15 @@ export async function companyClockTimes(companyId: string): Promise<CompanyClock
   // Same rule as the "didn't clock in" alert the admin already sees.
   const lateCutoff = data?.enforce_clock_window && typeof data.clock_in_window_end === 'string' ? data.clock_in_window_end : DEFAULT_LATE_CUTOFF
   const end = (data?.normal_clock_out_time as string | undefined) || (data?.clock_out_deadline as string | undefined) || DEFAULT_CLOCK_WINDOW.clock_out_deadline
-  return { timezone, start, lateCutoff, end }
+  const on = {
+    clockIn: data?.reminder_clock_in !== false,
+    clockOut: data?.reminder_clock_out !== false,
+    missed: data?.reminder_missed !== false,
+    beforeClose: data?.reminder_before_close !== false,
+    autoClosed: data?.reminder_auto_closed !== false,
+  }
+  const autoCloseAt = data?.enforce_clock_window ? ((data?.clock_out_deadline as string | undefined) || DEFAULT_CLOCK_WINDOW.clock_out_deadline) : null
+  return { timezone, start, lateCutoff, end, on, autoCloseAt }
 }
 
 /**
@@ -171,20 +183,20 @@ export async function runClockReminders(companyId: string, nowDate: Date = new D
 
   const rows: NewNotice[] = []
   // 1) Clock in: from the start of the window until the end of the day.
-  if (now >= times.start && now < times.end) {
+  if (times.on.clockIn && now >= times.start && now < times.end) {
     for (const e of working) {
       if (clockedInToday.has(e.id)) continue
       rows.push({ company_id: companyId, profile_id: e.id, kind: 'clock_in_reminder', params: { time: times.start }, url: '/home?clock=in', dedupe_key: `cin:${e.id}:${today}` })
     }
   }
   // 2) Clock out: from 15 minutes before the end of the day, for whoever is still clocked in.
-  if (now >= addMinutesToTime(times.end, -15)) {
+  if (times.on.clockOut && now >= addMinutesToTime(times.end, -15)) {
     for (const id of Array.from(stillOpen)) {
       rows.push({ company_id: companyId, profile_id: id, kind: 'clock_out_reminder', params: { time: times.end }, url: '/home?clock=out', dedupe_key: `cout:${id}:${today}` })
     }
   }
   // 3) The company: once a day, who hadn't clocked in by the cutoff.
-  if (now >= times.lateCutoff && now < times.end) {
+  if (times.on.missed && now >= times.lateCutoff && now < times.end) {
     const missing = working.filter(e => !clockedInToday.has(e.id))
     if (missing.length > 0) {
       // Admins + crew supervisors (employees with the Supervisor permission).
@@ -198,6 +210,50 @@ export async function runClockReminders(companyId: string, nowDate: Date = new D
           company_id: companyId, profile_id: a.id, kind: 'missed_clock_in',
           params: { count: missing.length, names: missing.map(m => m.name), time: times.lateCutoff },
           url: a.url, dedupe_key: `miss:${a.id}:${today}`,
+        })
+      }
+    }
+  }
+  // 4) The company again, 30 minutes before the day closes: who still hasn't
+  //    clocked in today (to check with the crew: forgot, or a day off that
+  //    wasn't entered). Skipped when the first alert's time is already that late.
+  const closeAlertAt = addMinutesToTime(times.end, -30)
+  if (times.on.beforeClose && closeAlertAt > times.lateCutoff && now >= closeAlertAt && now < times.end) {
+    const missing = working.filter(e => !clockedInToday.has(e.id))
+    if (missing.length > 0) {
+      const { data: admins } = await db().from('profiles').select('id').eq('company_id', companyId).eq('role', 'admin')
+      const recipients = [
+        ...(admins ?? []).map(a => ({ id: a.id as string, url: '/admin/team-clock' })),
+        ...employees.filter(e => e.supervisor).map(e => ({ id: e.id, url: '/team' })),
+      ]
+      for (const a of recipients) {
+        rows.push({
+          company_id: companyId, profile_id: a.id, kind: 'missed_before_close',
+          params: { count: missing.length, names: missing.map(m => m.name), time: times.end },
+          url: a.url, dedupe_key: `missb:${a.id}:${today}`,
+        })
+      }
+    }
+  }
+  // 5) After the automatic clock-out: tell admins + supervisors once a day how
+  //    many entries the system closed by itself. Read-only: it only counts
+  //    today's entries that end exactly at the auto clock-out time, and waits
+  //    until nobody is left open past it (the closing itself is done, as
+  //    always, by lib/auto-clockout).
+  if (times.on.autoClosed && times.autoCloseAt && now >= times.autoCloseAt && now < addMinutesToTime(times.autoCloseAt, 240)) {
+    const closeIso = zonedTimeToUtc(today, times.autoCloseAt, times.timezone).getTime()
+    const closedByTheSystem = (entries ?? []).filter(e => e.clock_out && new Date(e.clock_out as string).getTime() === closeIso).length
+    if (closedByTheSystem > 0 && stillOpen.size === 0) {
+      const { data: admins } = await db().from('profiles').select('id').eq('company_id', companyId).eq('role', 'admin')
+      const recipients = [
+        ...(admins ?? []).map(a => ({ id: a.id as string, url: '/admin/team-clock' })),
+        ...employees.filter(e => e.supervisor).map(e => ({ id: e.id, url: '/team' })),
+      ]
+      for (const a of recipients) {
+        rows.push({
+          company_id: companyId, profile_id: a.id, kind: 'auto_closed',
+          params: { count: closedByTheSystem, time: times.autoCloseAt },
+          url: a.url, dedupe_key: `auto:${a.id}:${today}`,
         })
       }
     }

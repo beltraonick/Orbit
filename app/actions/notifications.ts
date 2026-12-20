@@ -80,8 +80,14 @@ export async function getMyReminderPlan(): Promise<{ slots: ReminderSlot[]; lang
   for (let i = 0; i < 7; i++) {
     const day = addDays(today, i)
     if (isDayOff(off, overrideOf.get(day), day)) continue
-    if (!(i === 0 && clockedInToday)) slots.push({ kind: 'in', at: zonedTimeToUtc(day, times.start, times.timezone).toISOString(), url: '/home?clock=in', time: times.start })
-    if (!(i === 0 && clockedInToday && !openToday)) slots.push({ kind: 'out', at: zonedTimeToUtc(day, outAt, times.timezone).toISOString(), url: '/home?clock=out', time: times.end })
+    if (times.on.clockIn && !(i === 0 && clockedInToday)) slots.push({ kind: 'in', at: zonedTimeToUtc(day, times.start, times.timezone).toISOString(), url: '/home?clock=in', time: times.start })
+    if (times.on.clockOut && !(i === 0 && clockedInToday && !openToday)) slots.push({ kind: 'out', at: zonedTimeToUtc(day, outAt, times.timezone).toISOString(), url: '/home?clock=out', time: times.end })
   }
   return { slots, lang: user.language }
+}
+
+/** Settings page: whether this company has the clock reminders feature at all. */
+export async function remindersAvailableForMe(): Promise<boolean> {
+  const user = getCurrentUser()
+  return !!user && user.role === 'admin' && remindersEnabledFor(user.company_id)
 }

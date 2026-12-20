@@ -8,6 +8,7 @@ import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { usePlan, PlanLockCard, openUpgrade } from '@/components/plans/PlanUpgrade'
 import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
+import { ReminderSettings } from '@/components/admin/ReminderSettings'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -886,6 +887,9 @@ export default function SettingsPage() {
           </form>
         </Card>
       </Section>
+
+      {/* Clock reminders: turn each one on/off (shown only when the company has them) */}
+      <ReminderSettings companyId={companyId} />
 
       {/* Geofencing */}
       <Section title={tx("Location Restriction (Geofencing)")}>

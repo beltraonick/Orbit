@@ -1,17 +1,9 @@
 // Words for each kind of notice (the bell and the phone notification), in
 // the reader's language. Shared by the server (push) and the bell (screen).
 
-export type NoticeKind = 'clock_in_reminder' | 'clock_out_reminder' | 'missed_clock_in'
+export type NoticeKind = 'clock_in_reminder' | 'clock_out_reminder' | 'missed_clock_in' | 'missed_before_close' | 'auto_closed'
 type Lang = 'en' | 'pt' | 'es'
 type Params = Record<string, unknown>
-
-function names(list: unknown, lang: Lang): string {
-  const arr = Array.isArray(list) ? list.map(String) : []
-  if (arr.length <= 3) return arr.join(', ')
-  const more = arr.length - 3
-  const and = lang === 'pt' ? `e mais ${more}` : lang === 'es' ? `y ${more} más` : `and ${more} more`
-  return `${arr.slice(0, 3).join(', ')} ${and}`
-}
 
 export function noticeText(kind: string, params: Params, lang: Lang): { title: string; body: string } {
   const time = String(params.time ?? '')
@@ -28,13 +20,23 @@ export function noticeText(kind: string, params: Params, lang: Lang): { title: s
         pt: { title: '🏁 Não esqueça de bater a saída', body: `O dia termina às ${time}. Toque para bater a saída quando sair.` },
         es: { title: '🏁 No olvides marcar la salida', body: `El día termina a las ${time}. Toca para marcar la salida al irte.` },
       }[lang]
-    case 'missed_clock_in': {
+    case 'missed_clock_in':
+    case 'missed_before_close': {
+      // Short, as the company asked: "X people haven't clocked in yet" — a tap
+      // opens the Team Clock with who. The names stay in params (bell list).
       const n = Number(params.count ?? 0)
-      const who = names(params.names, lang)
       return {
-        en: { title: n === 1 ? '1 person didn’t clock in' : `${n} people didn’t clock in`, body: `Not clocked in by ${time}: ${who}. Tap to see the Team Clock.` },
-        pt: { title: n === 1 ? '1 pessoa não bateu o ponto' : `${n} pessoas não bateram o ponto`, body: `Sem ponto até ${time}: ${who}. Toque para ver o Ponto da Equipe.` },
-        es: { title: n === 1 ? '1 persona no marcó entrada' : `${n} personas no marcaron entrada`, body: `Sin marcar hasta las ${time}: ${who}. Toca para ver el Reloj del Equipo.` },
+        en: { title: n === 1 ? '1 person hasn’t clocked in yet' : `${n} people haven’t clocked in yet`, body: 'Tap to see who.' },
+        pt: { title: n === 1 ? '1 pessoa não bateu o ponto ainda' : `${n} pessoas não bateram o ponto ainda`, body: 'Toque para ver quem foi.' },
+        es: { title: n === 1 ? '1 persona no ha marcado todavía' : `${n} personas no han marcado todavía`, body: 'Toca para ver quién.' },
+      }[lang]
+    }
+    case 'auto_closed': {
+      const n = Number(params.count ?? 0)
+      return {
+        en: { title: n === 1 ? `1 time entry closed automatically at ${time}` : `${n} time entries closed automatically at ${time}`, body: 'Tap to see who.' },
+        pt: { title: n === 1 ? `1 ponto foi fechado automaticamente às ${time}` : `${n} pontos foram fechados automaticamente às ${time}`, body: 'Toque para ver quem foi.' },
+        es: { title: n === 1 ? `1 registro se cerró automáticamente a las ${time}` : `${n} registros se cerraron automáticamente a las ${time}`, body: 'Toca para ver quién.' },
       }[lang]
     }
     default:
