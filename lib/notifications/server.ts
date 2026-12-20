@@ -5,6 +5,7 @@ import { hasPermission, type EmployeePermissions } from '@/lib/permissions'
 import { localDateTimeParts, zonedTimeToUtc, addMinutesToTime, DEFAULT_CLOCK_WINDOW } from '@/lib/clock-window'
 import { DEFAULT_LATE_CUTOFF, isDayOff, normalizeWeeklyDaysOff } from '@/lib/schedule'
 import { noticeText, type NoticeKind } from './text'
+import { getPayPeriodRange, loadCompanyPeriodSettings, toDateStr } from '@/lib/employee-period'
 
 // The bell + daily clock reminders. Only READS time entries, schedules and
 // the company's clock times; the only thing it writes is the notifications
@@ -261,6 +262,85 @@ export async function runClockReminders(companyId: string, nowDate: Date = new D
   return addNotices(rows)
 }
 
+/**
+ * Pay notices for the crew (Settings › Clock reminders, on by default):
+ *  - pay_ready:   the pay period waiting for approval has ended and the person
+ *                 worked in it but hasn't approved → a notice that day, then a
+ *                 daily reminder, 4 days at most (from 09:00 company time).
+ *  - pay_changed: someone else changed a day, an amount or a reimbursement of
+ *                 theirs inside that period (pay_change_events, migration 069)
+ *                 → "check it" / "approve again" if they had approved.
+ * Read-only on pay: it never changes amounts, approvals or periods.
+ */
+export async function runPayNotices(companyId: string, nowDate: Date = new Date()): Promise<SendStats> {
+  if (!remindersEnabledFor(companyId)) return emptyStats()
+  const { data: cfg } = await db().from('company_document_settings').select('*').eq('company_id', companyId).maybeSingle()
+  const readyOn = cfg?.notify_pay_ready !== false
+  const changedOn = cfg?.notify_pay_changed !== false
+  const tz = (cfg?.timezone as string | undefined) || DEFAULT_CLOCK_WINDOW.timezone
+  const { date: today, time: now } = localDateTimeParts(nowDate, tz)
+  const [y, m, d] = today.split('-').map(Number)
+  const settings = await loadCompanyPeriodSettings(db(), companyId)
+  const period = getPayPeriodRange(settings, new Date(y, m - 1, d, 12))
+  const pStart = toDateStr(period.start)
+  const pEnd = toDateStr(period.end)
+  const ended = pEnd < today
+  const rows: NewNotice[] = []
+
+  const { data: approvals } = await db().from('pay_approvals').select('employee_id')
+    .eq('company_id', companyId).eq('period_start', pStart).eq('period_end', pEnd)
+  const approved = new Set((approvals ?? []).map(a => a.employee_id as string))
+
+  // 1) Ready for approval + daily reminder (4 days at most).
+  const daysSinceEnd = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(period.end.getFullYear(), period.end.getMonth(), period.end.getDate())) / 86_400_000)
+  if (readyOn && ended && daysSinceEnd >= 1 && daysSinceEnd <= 4 && now >= '09:00') {
+    const fromIso = zonedTimeToUtc(pStart, '00:00', tz).toISOString()
+    const toIso = zonedTimeToUtc(pEnd, '23:59', tz).toISOString()
+    const [{ data: emps }, { data: te }, { data: mc }] = await Promise.all([
+      db().from('profiles').select('id').eq('company_id', companyId).eq('role', 'employee').eq('status', 'active'),
+      db().from('time_entries').select('employee_id').eq('company_id', companyId).gte('clock_in', fromIso).lte('clock_in', toIso),
+      db().from('manual_compensations').select('person_id').eq('company_id', companyId).eq('person_type', 'employee').gte('compensation_date', pStart).lte('compensation_date', pEnd),
+    ])
+    const active = new Set((emps ?? []).map(e => e.id as string))
+    const worked = new Set<string>([
+      ...(te ?? []).map(t => t.employee_id as string | null).filter(Boolean) as string[],
+      ...(mc ?? []).map(c => c.person_id as string),
+    ])
+    for (const id of Array.from(worked)) {
+      if (!active.has(id) || approved.has(id)) continue
+      rows.push({
+        company_id: companyId, profile_id: id, kind: 'pay_ready',
+        params: { start: pStart, end: pEnd, reminder: daysSinceEnd > 1 },
+        url: '/pagamento', dedupe_key: `payr:${id}:${pStart}:${pEnd}:${daysSinceEnd}`,
+      })
+    }
+  }
+
+  // 2) Pay changed by someone else (one notice per person per hour at most).
+  try {
+    const { data: events } = await db().from('pay_change_events').select('id, employee_id, day')
+      .eq('company_id', companyId).is('processed_at', null).order('id').limit(500)
+    if (events && events.length) {
+      const hour = `${today}T${now.slice(0, 2)}`
+      const seen = new Set<string>()
+      for (const ev of events) {
+        const emp = ev.employee_id as string
+        const day = String(ev.day).slice(0, 10)
+        if (!changedOn || !ended || day < pStart || day > pEnd || seen.has(emp)) continue
+        seen.add(emp)
+        rows.push({
+          company_id: companyId, profile_id: emp, kind: 'pay_changed',
+          params: { start: pStart, end: pEnd, approved: approved.has(emp) },
+          url: '/pagamento', dedupe_key: `payc:${emp}:${pStart}:${hour}`,
+        })
+      }
+      await db().from('pay_change_events').update({ processed_at: new Date().toISOString() }).in('id', events.map(e => e.id as number))
+    }
+  } catch { /* table missing before migration 069 */ }
+
+  return addNotices(rows)
+}
+
 // A sweep at most every 2 minutes per company, per server instance, when
 // someone opens the bell — so reminders appear even if no scheduler ran.
 const lastSweep = new Map<string, number>()
@@ -269,6 +349,7 @@ export async function sweepIfDue(companyId: string) {
   if (Date.now() - last < 120_000) return
   lastSweep.set(companyId, Date.now())
   try { await runClockReminders(companyId) } catch { /* never blocks the bell */ }
+  try { await runPayNotices(companyId) } catch { /* never blocks the bell */ }
 }
 
 /** Every company that has reminders on (for the scheduled sweep). */
@@ -307,6 +388,7 @@ export async function runScheduledReminders(nowDate: Date = new Date()): Promise
   try {
     for (const id of ids) {
       try { total = addStats(total, await runClockReminders(id, nowDate)) } catch (err) { errors.push(`${id}: ${String(err).slice(0, 200)}`) }
+      try { total = addStats(total, await runPayNotices(id, nowDate)) } catch (err) { errors.push(`pay ${id}: ${String(err).slice(0, 200)}`) }
     }
     // Retry phone sends that failed (not "no device"): up to 3 tries, last 3 hours.
     try {

@@ -11,8 +11,8 @@ import { remindersAvailableForMe } from '@/app/actions/notifications'
 // Shown only when the company has reminders (ORBIT_CLOCK_REMINDERS) and the
 // columns exist (migration 068). All on by default.
 
-type Key = 'reminder_clock_in' | 'reminder_clock_out' | 'reminder_missed' | 'reminder_before_close' | 'reminder_auto_closed'
-const KEYS: Key[] = ['reminder_clock_in', 'reminder_clock_out', 'reminder_missed', 'reminder_before_close', 'reminder_auto_closed']
+type Key = 'reminder_clock_in' | 'reminder_clock_out' | 'reminder_missed' | 'reminder_before_close' | 'reminder_auto_closed' | 'notify_pay_ready' | 'notify_pay_changed'
+const KEYS: Key[] = ['reminder_clock_in', 'reminder_clock_out', 'reminder_missed', 'reminder_before_close', 'reminder_auto_closed', 'notify_pay_ready', 'notify_pay_changed']
 
 const ROWS: Record<Key, { title: [string, string, string]; hint: [string, string, string] }> = {
   reminder_clock_in: {
@@ -55,11 +55,27 @@ const ROWS: Record<Key, { title: [string, string, string]; hint: [string, string
       'Cuando la salida automática cierra registros, recibes un aviso al día con cuántos. Solo para empresas que usan la salida automática.',
     ],
   },
+  notify_pay_ready: {
+    title: ['“Pay ready to approve” (employees)', '“Pagamento pronto para aprovar” (funcionários)', '“Pago listo para aprobar” (empleados)'],
+    hint: [
+      'When the pay period ends, whoever worked gets a notice to approve — and a daily reminder (up to 4 days) until they do.',
+      'Quando o período termina, quem trabalhou recebe aviso para aprovar — e um lembrete por dia (até 4 dias) enquanto não aprovar.',
+      'Cuando termina el período, quien trabajó recibe un aviso para aprobar — y un recordatorio diario (hasta 4 días) mientras no apruebe.',
+    ],
+  },
+  notify_pay_changed: {
+    title: ['“Your pay was updated” (employees)', '“Seu pagamento foi alterado” (funcionários)', '“Tu pago fue modificado” (empleados)'],
+    hint: [
+      'When you add or remove a day, an amount or a reimbursement in the period being approved, the person is told — and asked to approve again if they already had.',
+      'Quando você adiciona ou tira um dia, um valor ou um reembolso no período em aprovação, a pessoa é avisada — e, se já tinha aprovado, é pedido para aprovar de novo.',
+      'Cuando agregas o quitas un día, un monto o un reembolso en el período en aprobación, la persona recibe aviso — y si ya había aprobado, se le pide aprobar de nuevo.',
+    ],
+  },
 }
 
 export function ReminderSettings({ companyId }: { companyId: string | null }) {
   const [show, setShow] = useState(false)
-  const [vals, setVals] = useState<Record<Key, boolean>>({ reminder_clock_in: true, reminder_clock_out: true, reminder_missed: true, reminder_before_close: true, reminder_auto_closed: true })
+  const [vals, setVals] = useState<Record<Key, boolean>>({ reminder_clock_in: true, reminder_clock_out: true, reminder_missed: true, reminder_before_close: true, reminder_auto_closed: true, notify_pay_ready: true, notify_pay_changed: true })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState(false)
@@ -79,6 +95,8 @@ export function ReminderSettings({ companyId }: { companyId: string | null }) {
         reminder_missed: row.reminder_missed !== false,
         reminder_before_close: row.reminder_before_close !== false,
         reminder_auto_closed: row.reminder_auto_closed !== false,
+        notify_pay_ready: row.notify_pay_ready !== false,
+        notify_pay_changed: row.notify_pay_changed !== false,
       })
       setShow(true)
     })()
@@ -103,15 +121,15 @@ export function ReminderSettings({ companyId }: { companyId: string | null }) {
   return (
     <div className="mb-6" id="clock-reminders">
       <h2 className="text-sm font-semibold text-primary mb-3">
-        🔔 <Tr en="Clock reminders" pt="Lembretes de ponto" es="Recordatorios de marcación" />
+        🔔 <Tr en="Reminders and notices" pt="Lembretes e avisos" es="Recordatorios y avisos" />
       </h2>
       <Card>
         <form onSubmit={save} className="space-y-1">
           <p className="text-xs text-secondary pb-2">
             <Tr
-              en="Turn each reminder on or off for your whole company. Uses the times in “Clock-in/out Window” above. Days off never get reminders."
-              pt="Ligue ou desligue cada lembrete para toda a empresa. Usa os horários do “Horário de entrada e saída” acima. Quem está de folga nunca recebe."
-              es="Activa o apaga cada recordatorio para toda la empresa. Usa los horarios de “Horario de entrada y salida” de arriba. Los días libres nunca reciben avisos."
+              en="Turn each notice on or off for your whole company. Clock reminders use the times in “Clock-in/out Window” above; days off never get them."
+              pt="Ligue ou desligue cada aviso para toda a empresa. Os lembretes de ponto usam os horários do “Horário de entrada e saída” acima; quem está de folga nunca recebe."
+              es="Activa o apaga cada aviso para toda la empresa. Los recordatorios de marcación usan los horarios de “Horario de entrada y salida” de arriba; los días libres nunca los reciben."
             />
           </p>
           {KEYS.map(k => (
