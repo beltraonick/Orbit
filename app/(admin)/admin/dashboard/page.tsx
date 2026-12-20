@@ -6,6 +6,8 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { OrbitAIHub } from '@/components/OrbitAIHub'
 import { QuickActionsWidget } from '@/components/admin/QuickActionsWidget'
 import { getCurrentUser } from '@/lib/auth/session'
+import { getOnboardingState } from '@/lib/onboarding'
+import { OnboardingChecklist } from '@/components/admin/OnboardingChecklist'
 import { t } from '@/lib/i18n/translate'
 import { getAttendanceStatus } from '@/app/actions/scheduleActions'
 
@@ -71,9 +73,9 @@ export default async function AdminDashboardPage() {
   const user = getCurrentUser()
   const locale = user?.language ?? 'en'
   const companyId = user?.company_id ?? ''
-  const [stats, attendance] = companyId
-    ? await Promise.all([fetchStats(companyId), getAttendanceStatus()])
-    : [null, null]
+  const [stats, attendance, onboarding] = companyId
+    ? await Promise.all([fetchStats(companyId), getAttendanceStatus(), getOnboardingState(companyId)])
+    : [null, null, null]
   const today = new Date()
   const weeklyPayroll = stats?.pendingPayroll?.reduce((s, r) => s + Number(r.total_amount), 0) ?? 0
 
@@ -98,6 +100,9 @@ export default async function AdminDashboardPage() {
           {today.toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </div>
+
+      {/* New company only: first steps (can be skipped) */}
+      {onboarding && <OnboardingChecklist state={onboarding} />}
 
       {!supabaseReady && (
         <div className="mb-5 md:mb-6 bg-amber/5 border border-amber/20 rounded-card px-4 py-3 md:px-5 md:py-4 flex items-start gap-3">
