@@ -8,6 +8,19 @@ import { getSupabaseAccessToken } from '@/app/actions/supabase-token'
 // effect on the very next query — see components/SupabaseAuthBridge.tsx,
 // which keeps this refreshed from the server-verified session.
 let currentAccessToken: string | null = null
+// When the current token expires (ms since epoch), read from the token itself.
+let currentTokenExp = 0
+
+function expOf(token: string | null): number {
+  if (!token) return 0
+  try {
+    const part = token.split('.')[1] ?? ''
+    const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')))
+    return typeof json.exp === 'number' ? json.exp * 1000 : 0
+  } catch {
+    return 0
+  }
+}
 // False until the first token request settles (or a token is set directly).
 // Until then a query can't know whether it should run as `authenticated`,
 // so it waits for that request instead of racing ahead as `anon`.
@@ -20,6 +33,7 @@ let tokenGeneration = 0
 
 export function setSupabaseAccessToken(token: string | null) {
   currentAccessToken = token
+  currentTokenExp = expOf(token)
   tokenResolved = true
   tokenGeneration++
   tokenRequest = null
@@ -35,6 +49,7 @@ export function refreshSupabaseAccessToken(): Promise<string | null> {
       .then(token => {
         if (generation === tokenGeneration) {
           currentAccessToken = token
+          currentTokenExp = expOf(token)
           tokenResolved = true
         }
         return currentAccessToken
@@ -97,6 +112,10 @@ export function createClient() {
       global: { fetch: resilientFetch },
       accessToken: async () => {
         if (!tokenResolved) await refreshSupabaseAccessToken()
+        // The iPhone pauses the app's timers while it's in the background, so
+        // the 5-minute refresh can miss and a save on return went out with an
+        // expired token ("JWT expired"). Renew first when it has (almost) run out.
+        else if (currentAccessToken && currentTokenExp && currentTokenExp - Date.now() < 90_000) await refreshSupabaseAccessToken()
         return currentAccessToken
       },
     }

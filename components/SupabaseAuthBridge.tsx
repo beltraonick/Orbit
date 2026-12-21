@@ -16,8 +16,17 @@ export function SupabaseAuthBridge() {
 
     refresh()
     const interval = setInterval(refresh, REFRESH_INTERVAL_MS)
+    // Coming back to the app (iPhone resume, tab shown again): renew at once,
+    // since the interval didn't run while it was in the background.
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', refresh)
     return () => {
       clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('pageshow', refresh)
       setSupabaseAccessToken(null)
     }
   }, [])
