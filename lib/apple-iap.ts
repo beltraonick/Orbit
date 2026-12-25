@@ -20,15 +20,17 @@ export function isAndroidApp(): boolean {
   return cap?.getPlatform?.() === 'android'
 }
 
+// Returns the module, never the plugin itself: a Capacitor plugin is a Proxy
+// that answers any name, so returning it from an async function makes the
+// Promise call its fake `then` and wait forever (plans never load on iPhone).
 async function plugin() {
-  const mod = await import('@revenuecat/purchases-capacitor')
-  return mod.Purchases
+  return import('@revenuecat/purchases-capacitor')
 }
 
 export async function configurePurchases(companyId: string): Promise<void> {
   const apiKey = isAndroidApp() ? process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY : process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY
   if (!apiKey) throw new Error('In-app purchase is not set up yet.')
-  const Purchases = await plugin()
+  const { Purchases } = await plugin()
   if (configuredFor === companyId) return
   const { isConfigured } = await Purchases.isConfigured()
   if (isConfigured) await Purchases.logIn({ appUserID: companyId })
@@ -55,7 +57,7 @@ function parseProduct(id: string): { plan: PlanKey; interval: BillingInterval } 
 
 /** The plans for sale in the App Store, from RevenueCat's current offering. */
 export async function loadApplePlans(): Promise<ApplePlanOption[]> {
-  const Purchases = await plugin()
+  const { Purchases } = await plugin()
   const offerings = await Purchases.getOfferings()
   const pkgs = offerings.current?.availablePackages ?? []
   const out: ApplePlanOption[] = []
@@ -68,7 +70,7 @@ export async function loadApplePlans(): Promise<ApplePlanOption[]> {
 
 /** Returns false when the person closed Apple's sheet without buying. */
 export async function buyApplePlan(option: ApplePlanOption): Promise<boolean> {
-  const Purchases = await plugin()
+  const { Purchases } = await plugin()
   try {
     await Purchases.purchasePackage({ aPackage: option.pkg })
     return true
@@ -81,7 +83,7 @@ export async function buyApplePlan(option: ApplePlanOption): Promise<boolean> {
 }
 
 export async function restoreApplePurchases(): Promise<void> {
-  const Purchases = await plugin()
+  const { Purchases } = await plugin()
   await Purchases.restorePurchases()
 }
 
