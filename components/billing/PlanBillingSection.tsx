@@ -145,7 +145,7 @@ export function PlanBillingSection() {
               : access.trialDaysLeft <= 1 ? b('trialLastDay') : b('trialDaysLeft', { n: access.trialDaysLeft })}
           </p>
         )}
-        {access.state === 'past_due' && <p className="text-sm text-amber">{b('pastDueNote')}</p>}
+        {access.state === 'past_due' && <p className="text-sm text-amber">{b(access.provider === 'apple' ? 'storePastDue' : 'pastDueNote')}</p>}
         {access.blocked && <p className="text-sm text-danger">{b('blockedNote')}</p>}
 
         <p className="text-xs text-secondary">

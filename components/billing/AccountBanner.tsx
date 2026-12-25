@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useSalesChannel } from '@/lib/use-native-app'
 import { isAndroidApp } from '@/lib/apple-iap'
-import type { AccessState } from '@/lib/billing'
+import type { AccessState, BillingProvider } from '@/lib/billing'
 
 // Top-of-screen notice about the company's plan: trial ending, payment
 // failed, or trial over. "Choose a plan" opens Settings → Plan & Billing,
@@ -16,12 +16,14 @@ export function AccountBanner({
   blocked,
   trialDaysLeft,
   subscribed,
+  provider = null,
 }: {
   role: 'admin' | 'employee'
   state: AccessState
   blocked: boolean
   trialDaysLeft: number | null
   subscribed: boolean
+  provider?: BillingProvider | null
 }) {
   const { t } = useTranslation()
   const channel = useSalesChannel()
@@ -41,12 +43,15 @@ export function AccountBanner({
     text = b('bannerEmployee')
   } else if (blocked) {
     tone = 'red'
-    text = noSales ? b('bannerAttention') : b('bannerBlocked')
+    text = noSales ? b('bannerAttention') : b(state === 'canceled' ? 'bannerCanceled' : 'bannerBlocked')
     link = { href: '/admin/settings#plan', label: b('choosePlanLink') }
   } else if (state === 'past_due') {
     tone = 'amber'
-    text = noSales ? b('bannerAttention') : native ? b(isAndroidApp() ? 'googlePastDue' : 'applePastDue') : b('bannerPastDue')
-    link = native ? null : { href: '/admin/settings#plan', label: b('updateCardLink') }
+    const store = provider === 'apple'
+    text = noSales || (native && !store) ? b('bannerAttention')
+      : native ? b(isAndroidApp() ? 'googlePastDue' : 'applePastDue')
+      : b(store ? 'storePastDue' : 'bannerPastDue')
+    link = native || store ? null : { href: '/admin/settings#plan', label: b('updateCardLink') }
   } else if (state === 'trial' && !subscribed && trialDaysLeft != null && trialDaysLeft <= 9) {
     if (noSales) return null
     tone = 'amber'

@@ -68,16 +68,39 @@ export async function loadApplePlans(): Promise<ApplePlanOption[]> {
   return out
 }
 
-/** Returns false when the person closed Apple's sheet without buying. */
+// What the store says when a purchase fails. On iPhone the plugin only passes
+// on the message and RevenueCat's error code: `userCancelled` and the store's
+// own error never reach this side.
+function errorCode(err: unknown): string | null {
+  const code = (err as { code?: string | number } | null)?.code
+  return code == null ? null : String(code)
+}
+
+/**
+ * True when the store reports "cancelled". That is the person closing the
+ * sheet, but StoreKit also answers this way when the sign-in fails after the
+ * password (seen with TestFlight on iOS 27), and the two can't be told apart.
+ */
+export function isStoreCancelled(err: unknown): boolean {
+  if ((err as { userCancelled?: boolean } | null)?.userCancelled) return true
+  const code = errorCode(err)
+  return code === '1' || code === 'PURCHASE_CANCELLED'
+}
+
+/** RevenueCat's error code to show on screen, e.g. "2". Never the message. */
+export function storeErrorCode(err: unknown): string | null {
+  const code = errorCode(err)
+  return code && /^[A-Z0-9_]{1,40}$/i.test(code) ? code : null
+}
+
+/** Returns false when the store says the purchase was cancelled. */
 export async function buyApplePlan(option: ApplePlanOption): Promise<boolean> {
   const { Purchases } = await plugin()
   try {
     await Purchases.purchasePackage({ aPackage: option.pkg })
     return true
   } catch (err) {
-    if ((err as { userCancelled?: boolean })?.userCancelled) return false
-    const code = (err as { code?: string | number })?.code
-    if (code === '1' || code === 1 || code === 'PURCHASE_CANCELLED') return false
+    if (isStoreCancelled(err)) return false
     throw err
   }
 }

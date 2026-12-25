@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { ComparePlansButton } from '@/components/plans/PlanUpgrade'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -10,7 +11,7 @@ import { PLANS, PLAN_ORDER, type BillingInterval, type PlanKey } from '@/lib/pla
 import { getBillingOverview, syncAppleSubscription, type BillingOverview } from '@/app/actions/billing'
 import {
   manageSubscriptionsUrl, isAndroidApp, buyApplePlan, configurePurchases, loadApplePlans, restoreApplePurchases,
-  type ApplePlanOption,
+  isStoreCancelled, storeErrorCode, type ApplePlanOption,
 } from '@/lib/apple-iap'
 
 // Settings → Plan & Billing inside the iOS app: plans are bought with Apple
@@ -26,9 +27,15 @@ export function AppleBillingSection() {
   // Same screen in the Android app, with Google Play's words where Apple's
   // would be wrong.
   const android = isAndroidApp()
-  const GOOGLE_WORDS = ['applePending', 'appleRestored', 'appleNothingToRestore', 'appleLoadError', 'applePastDue', 'appleDisclosure']
+  const GOOGLE_WORDS = ['applePending', 'appleRestored', 'appleNothingToRestore', 'appleLoadError', 'appleCancelled', 'applePastDue', 'appleDisclosure']
   const b = (key: string, vars: Record<string, string | number> = {}) =>
     fill(t(`admin.billing.${android && GOOGLE_WORDS.includes(key) ? key.replace('apple', 'google') : key}`), vars)
+
+  // Error text plus the store's code, so a screenshot tells us what failed.
+  const withCode = (key: string, err: unknown) => {
+    const code = storeErrorCode(err)
+    return code ? `${b(key)} ${b('storeErrorCode', { code })}` : b(key)
+  }
 
   const [overview, setOverview] = useState<BillingOverview | null>(null)
   const [plans, setPlans] = useState<ApplePlanOption[] | null>(null)
@@ -36,6 +43,9 @@ export function AppleBillingSection() {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const router = useRouter()
+  const onScreen = useRef(true)
+  useEffect(() => { onScreen.current = true; return () => { onScreen.current = false } }, [])
 
   const load = useCallback(async () => {
     const res = await getBillingOverview()
@@ -47,14 +57,23 @@ export function AppleBillingSection() {
       const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000))
       await Promise.race([configurePurchases(res.overview.companyId), timeout])
       setPlans(await Promise.race([loadApplePlans(), timeout]))
-    } catch {
+    } catch (err) {
       setPlans([])
-      setError(b('appleLoadError'))
+      setError(withCode('appleLoadError', err))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  // The plan buttons sit below the message box: bring the answer into view
+  // when a purchase or a restore ends.
+  const messageRef = useRef<HTMLDivElement>(null)
+  const wasBusy = useRef(false)
+  useEffect(() => {
+    if (wasBusy.current && !busy) messageRef.current?.scrollIntoView({ block: 'center' })
+    wasBusy.current = !!busy
+  }, [busy])
 
   if (!overview) {
     return <Card><div className="h-16 bg-surface-elevated rounded-input animate-pulse" /></Card>
@@ -75,14 +94,30 @@ export function AppleBillingSection() {
   async function confirmWithServer(): Promise<boolean> {
     // RevenueCat can take a moment to see a brand-new purchase.
     for (let i = 0; i < 4; i++) {
-      const res = await syncAppleSubscription()
-      if (res.overview) {
-        setOverview(res.overview)
-        if (res.overview.access.subscribed && res.overview.access.state !== 'canceled') return true
-      }
+      if (await checkOnce()) return true
       await new Promise(r => setTimeout(r, 2000))
     }
     return false
+  }
+
+  async function checkOnce(): Promise<boolean> {
+    const res = await syncAppleSubscription()
+    if (!res.overview) return false
+    setOverview(res.overview)
+    if (!res.overview.access.subscribed || res.overview.access.state === 'canceled') return false
+    // The trial banner and the plan locks come from the admin layout.
+    router.refresh()
+    return true
+  }
+
+  // Still waiting for the store after a purchase: a few more checks, further
+  // apart, while this screen is open.
+  async function keepChecking() {
+    for (const seconds of [10, 20, 40]) {
+      await new Promise(r => setTimeout(r, seconds * 1000))
+      if (!onScreen.current) return
+      if (await checkOnce().catch(() => false)) { setNotice(b('appleThanks')); return }
+    }
   }
 
   async function buy(option: ApplePlanOption) {
@@ -90,10 +125,11 @@ export function AppleBillingSection() {
     setBusy(`${option.plan}.${option.interval}`)
     try {
       const bought = await buyApplePlan(option)
-      if (!bought) return
-      setNotice((await confirmWithServer()) ? b('appleThanks') : b('applePending'))
-    } catch {
-      setError(b('applePurchaseError'))
+      if (!bought) { setNotice(b('appleCancelled')); return }
+      if (await confirmWithServer()) setNotice(b('appleThanks'))
+      else { setNotice(b('applePending')); void keepChecking() }
+    } catch (err) {
+      setError(withCode('applePurchaseError', err))
     } finally {
       setBusy(null)
     }
@@ -105,8 +141,9 @@ export function AppleBillingSection() {
     try {
       await restoreApplePurchases()
       setNotice((await confirmWithServer()) ? b('appleRestored') : b('appleNothingToRestore'))
-    } catch {
-      setError(b('applePurchaseError'))
+    } catch (err) {
+      if (isStoreCancelled(err)) setNotice(b('restoreCancelled'))
+      else setError(withCode('applePurchaseError', err))
     } finally {
       setBusy(null)
     }
@@ -140,7 +177,7 @@ export function AppleBillingSection() {
             {access.trialDaysLeft <= 1 ? b('trialLastDay') : b('trialDaysLeft', { n: access.trialDaysLeft })}
           </p>
         )}
-        {access.state === 'past_due' && <p className="text-sm text-amber">{b('applePastDue')}</p>}
+        {access.state === 'past_due' && <p className="text-sm text-amber">{b(access.provider === 'apple' ? 'applePastDue' : 'bannerAttention')}</p>}
         {access.blocked && <p className="text-sm text-danger">{b('appleBlockedNote')}</p>}
 
         <p className="text-xs text-secondary">
@@ -150,8 +187,8 @@ export function AppleBillingSection() {
           {overview.adminLimit != null && <> · {b('adminUsage', { used: overview.adminsUsed, limit: overview.adminLimit })}</>}
         </p>
 
-        {notice && <div className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{notice}</div>}
-        {error && <div className="rounded-input bg-danger/10 border border-danger/20 px-3 py-2 text-sm text-danger">{error}</div>}
+        {notice && <div ref={messageRef} role="status" className="rounded-input bg-blue/10 border border-blue/20 px-3 py-2 text-sm text-primary">{notice}</div>}
+        {error && <div ref={messageRef} role="alert" className="rounded-input bg-danger/10 border border-danger/20 px-3 py-2 text-sm text-danger">{error}</div>}
 
         {/* Paying through another channel, or nothing to sell here */}
         {paysOnWebsite || access.unlimited ? (

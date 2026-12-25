@@ -90,7 +90,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {/* mobile top = 3.5rem + safe-area-top via .pt-safe-header; resets at md */}
             <main className="flex-1 md:ml-[240px] overflow-y-auto overscroll-y-contain pt-safe-header pb-admin-nav md:pb-0">
               {access && (
-                <AccountBanner role="admin" state={access.state} blocked={access.blocked} trialDaysLeft={access.trialDaysLeft} subscribed={access.subscribed} />
+                <AccountBanner role="admin" state={access.state} blocked={access.blocked} trialDaysLeft={access.trialDaysLeft} subscribed={access.subscribed} provider={access.provider} />
               )}
               {planState ? (
                 <PlanProvider value={planState}>

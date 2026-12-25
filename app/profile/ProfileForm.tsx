@@ -9,6 +9,9 @@ import { closeMyCompany } from '@/app/actions/company-close'
 import { clearRememberToken, getRememberToken, saveRememberToken } from '@/lib/auth/remember'
 import { getSavedAccounts, saveAccount } from '@/lib/auth/saved-accounts'
 import { Avatar } from '@/components/ui/Avatar'
+import { Badge } from '@/components/ui/Badge'
+import { PLANS, type BillingInterval, type PlanKey } from '@/lib/plans'
+import { useSalesChannel } from '@/lib/use-native-app'
 import { AvatarCropper } from '@/components/AvatarCropper'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
 import { useTx } from '@/lib/i18n/literal'
@@ -25,6 +28,12 @@ interface Profile {
   language: Language
   email_notifications: boolean
   role: string
+}
+
+export interface ProfilePlan {
+  planKey: PlanKey
+  interval: BillingInterval | null
+  pastDue: boolean
 }
 
 // ── iOS-style building blocks ────────────────────────────────────────────────
@@ -82,8 +91,9 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 const inputCls = 'w-full h-12 rounded-xl bg-surface-elevated border border-[var(--border)] px-4 text-[15px] text-primary placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-brand/40'
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export function ProfileForm({ initialProfile }: { initialProfile: Profile }) {
+export function ProfileForm({ initialProfile, plan = null }: { initialProfile: Profile; plan?: ProfilePlan | null }) {
   const router = useRouter()
+  const channel = useSalesChannel()
   const { t, locale } = useTranslation()
   const tx = useTx()
   const [form, setForm] = useState({
@@ -154,6 +164,16 @@ export function ProfileForm({ initialProfile }: { initialProfile: Profile }) {
       </div>
 
       {cropFile && <AvatarCropper file={cropFile} onCancel={() => { setCropFile(null); if (fileRef.current) fileRef.current.value = '' }} onDone={uploadCropped} />}
+
+      {/* App versions without in-app purchase never show plans (App Store 3.1.1). */}
+      {plan && (channel === 'web' || channel === 'apple') && (
+        <Group title={t('admin.billing.title')}>
+          <Row label={PLANS[plan.planKey].name} onClick={() => router.push('/admin/settings#plan')}>
+            {plan.interval && <span>{t(`admin.billing.${plan.interval === 'year' ? 'annual' : 'monthly'}`)}</span>}
+            <Badge variant={plan.pastDue ? 'amber' : 'green'}>{t(`admin.billing.${plan.pastDue ? 'statusPastDue' : 'statusActive'}`)}</Badge>
+          </Row>
+        </Group>
+      )}
 
       <Group title={tx('Personal information')}>
         <button type="button" onClick={() => setSheet('info')} className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-surface-elevated transition-colors">

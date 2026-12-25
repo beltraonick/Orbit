@@ -2,11 +2,13 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth/session'
 import { getMyProfile } from '@/app/actions/profile'
+import { getCompanyAccess } from '@/lib/billing'
+import { createClient } from '@/lib/supabase/server'
 import { mustSignOut, REVOKED_SIGNOUT_PATH } from '@/lib/auth/revocation'
 import { LogoutForm } from '@/components/LogoutForm'
 import { LocaleProvider } from '@/lib/i18n/LocaleContext'
 import { t } from '@/lib/i18n/translate'
-import { ProfileForm } from './ProfileForm'
+import { ProfileForm, type ProfilePlan } from './ProfileForm'
 import { BugReporter } from '@/components/BugReporter'
 import { ConfirmHost } from '@/components/ConfirmHost'
 
@@ -17,12 +19,27 @@ const BACK_BY_ROLE: Record<string, string> = {
   owner: '/owner/dashboard',
 }
 
+// The paid plan, for the company admin only. Trials, ended subscriptions and
+// companies with unlimited access keep the profile as it always was.
+async function paidPlan(companyId: string): Promise<ProfilePlan | null> {
+  try {
+    const a = await getCompanyAccess(createClient(), companyId)
+    if (!a.subscribed || a.unlimited || (a.state !== 'active' && a.state !== 'past_due')) return null
+    return { planKey: a.planKey, interval: a.interval, pastDue: a.state === 'past_due' }
+  } catch {
+    return null
+  }
+}
+
 export default async function ProfilePage() {
   const user = getCurrentUser()
   if (!user) redirect('/login')
   if (await mustSignOut(user)) redirect(REVOKED_SIGNOUT_PATH)
 
-  const profile = await getMyProfile()
+  const [profile, plan] = await Promise.all([
+    getMyProfile(),
+    user.role === 'admin' && user.company_id ? paidPlan(user.company_id) : null,
+  ])
   const backHref = BACK_BY_ROLE[user.role] ?? '/login'
   // The session carries the language chosen at login / saved in Profile.
   const locale = user.language ?? profile?.language
@@ -53,6 +70,7 @@ export default async function ProfilePage() {
 
         <main className="max-w-lg mx-auto px-4 py-6 md:py-8" style={{ paddingTop: 'calc(3.5rem + var(--sat))' }}>
           <ProfileForm
+            plan={plan}
             initialProfile={{
               id: user.id,
               full_name: profile?.full_name ?? user.full_name,
