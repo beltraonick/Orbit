@@ -2,26 +2,37 @@
 
 import { useAuthTx } from '../AuthText'
 import { useEffect, useState } from 'react'
-import { getStoredLocale } from '@/lib/i18n/login'
+import { getStoredLocale, translateError, type Locale } from '@/lib/i18n/login'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { signupCompany } from '@/app/actions/company-signup'
 import { Input } from '@/components/ui/Input'
 import type { Language } from '@/lib/auth/types'
 
+// Same text the server action returns when the email already has a login.
+const EMAIL_TAKEN = 'An account with this email already exists.'
+const TAKEN: Record<Locale, { text: string; signIn: string; forgot: string }> = {
+  en: { text: 'This email already has an Orbit account, maybe in another company. Sign in with it, or use a different email to create a new company.', signIn: 'Sign in', forgot: 'Forgot password?' },
+  pt: { text: 'Este e-mail já tem conta no Orbit, talvez em outra empresa. Entre com ele ou use outro e-mail para criar uma empresa nova.', signIn: 'Entrar', forgot: 'Esqueceu a senha?' },
+  es: { text: 'Este correo ya tiene una cuenta en Orbit, quizás en otra empresa. Inicia sesión o usa otro correo para crear una empresa nueva.', signIn: 'Iniciar sesión', forgot: '¿Olvidaste tu contraseña?' },
+}
+
 export function SignupForm() {
   const tx = useAuthTx()
   // Starts on the language picked with the flags on the login screen.
   const [language, setLanguage] = useState('en')
   useEffect(() => { setLanguage(getStoredLocale()) }, [])
+  const formLocale: Locale = language === 'pt' || language === 'es' ? language : 'en'
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [emailTaken, setEmailTaken] = useState(false)
   const [termsAccepted, setTermsAccepted] = useState(false)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
+    setEmailTaken(false)
 
     if (!termsAccepted) {
       setError(tx('You must accept the Terms of Use and Privacy Policy to continue.'))
@@ -44,6 +55,7 @@ export function SignupForm() {
       })
 
       if (result.error) {
+        setEmailTaken(result.error === EMAIL_TAKEN)
         setError(result.error)
         setLoading(false)
         return
@@ -57,7 +69,12 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit}
+      // An old message must not look like the answer to a new try.
+      onChange={() => { if (error) { setError(''); setEmailTaken(false) } }}
+      className="flex flex-col gap-4"
+    >
       <Input label={tx('Company Name')} name="company_name" type="text" placeholder="Acme Construction" required />
       <Input label={tx('Your Full Name')} name="full_name" type="text" placeholder="Jane Smith" required autoComplete="name" />
       <Input label={tx('Email')} name="email" type="email" placeholder="you@company.com" required autoComplete="email" />
@@ -107,7 +124,13 @@ export function SignupForm() {
 
       {error && (
         <div className="bg-danger/10 border border-danger/20 rounded-input px-4 py-3 text-sm text-danger">
-          {error}
+          {emailTaken ? TAKEN[formLocale].text : translateError(formLocale, error)}
+          {emailTaken && (
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/login" className="font-semibold underline">{TAKEN[formLocale].signIn}</Link>
+              <Link href="/forgot-password" className="font-semibold underline">{TAKEN[formLocale].forgot}</Link>
+            </div>
+          )}
         </div>
       )}
 
