@@ -11,6 +11,8 @@ import type { Locale } from './translate'
 
 type Tr = { en: string; pt: string; es: string }
 const M: Record<string, Tr> = {
+  'Reopen this task?': { en: 'Reopen this task?', pt: 'Reabrir esta tarefa?', es: '¿Reabrir esta tarea?' },
+  'This was not saved. Check your internet and try again.': { en: 'This was not saved. Check your internet and try again.', pt: 'Não foi salvo. Confira a internet e tente de novo.', es: 'No se guardó. Revisa tu internet e inténtalo de nuevo.' },
   'Active': { en: 'Active', pt: 'Ativo', es: 'Activo' },
   'Add Manual Compensation': { en: 'Add Manual Compensation', pt: 'Adicionar pagamento manual', es: 'Agregar pago manual' },
   'Add Site': { en: 'Add Site', pt: 'Adicionar local', es: 'Agregar sitio' },

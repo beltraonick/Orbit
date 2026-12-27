@@ -1,6 +1,6 @@
 'use client'
 
-import { confirmDelete } from '@/lib/confirm'
+import { askConfirm, confirmDelete } from '@/lib/confirm'
 import { writeFailed } from '@/lib/write-feedback'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
 import { useState, useRef, useCallback, useEffect } from 'react'
@@ -15,6 +15,8 @@ import { PhotoLightbox, type LightboxPhoto } from '@/components/ui/PhotoLightbox
 import { queuePhoto } from '@/lib/offline-photo-queue'
 import { useOfflinePhotoSync } from '@/lib/useOfflinePhotoSync'
 import { shrinkImageFile } from '@/lib/shrink-image'
+import { setRoomDone } from '@/app/actions/roomTasks'
+import { CompleteButton, DoneUndo, ServiceTags, type DoneToast } from './RoomDone'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 
@@ -778,6 +780,8 @@ function TaskDrawer({
 function KanbanColumnView({
   col,
   tasks,
+  busyIds,
+  onToggleDone,
   onAddTask,
   onTaskClick,
   onDragStart,
@@ -788,6 +792,8 @@ function KanbanColumnView({
 }: {
   col: KanbanColumn
   tasks: KanbanTask[]
+  busyIds: string[]
+  onToggleDone: (task: KanbanTask) => void
   onAddTask: (colId: string) => void
   onTaskClick: (task: KanbanTask) => void
   onDragStart: (taskId: string) => void
@@ -869,11 +875,13 @@ function KanbanColumnView({
       </div>
 
       {/* Task cards */}
-      <div className="flex-1 p-2 space-y-2 overflow-y-auto min-h-[80px]">
+      <div className="flex-1 p-1.5 space-y-2 overflow-y-auto min-h-[80px]">
         {tasks.map(task => (
           <TaskCard
             key={task.id}
             task={task}
+            busy={busyIds.includes(task.id)}
+            onToggleDone={() => onToggleDone(task)}
             onClick={() => onTaskClick(task)}
             onDragStart={() => onDragStart(task.id)}
           />
@@ -900,15 +908,20 @@ function KanbanColumnView({
 
 function TaskCard({
   task,
+  busy,
+  onToggleDone,
   onClick,
   onDragStart,
 }: {
   task: KanbanTask
+  busy: boolean
+  onToggleDone: () => void
   onClick: () => void
   onDragStart: () => void
 }) {
-  const doneCount = task.checklist?.filter(c => c.done).length ?? 0
-  const totalCount = task.checklist?.length ?? 0
+  // Columns are free-form per project, so a finished task stays where it is;
+  // the green card and the button say it is done.
+  const done = task.status === 'completed'
 
   return (
     <div
@@ -916,43 +929,35 @@ function TaskCard({
       onDragStart={onDragStart}
       onClick={onClick}
       className={[
-        'rounded-button border border-[var(--border)] p-3 cursor-pointer hover:border-[var(--border-strong)] transition-all active:opacity-70 select-none overflow-hidden',
-        task.label_color ? '' : 'bg-surface hover:bg-surface/80',
+        'rounded-button border p-2 cursor-pointer transition-all select-none overflow-hidden',
+        done ? 'bg-green/10 border-green/30 border-l-green'
+          : ['border-[var(--border)] hover:border-[var(--border-strong)]', task.label_color ? '' : 'bg-surface hover:bg-surface/80'].join(' '),
       ].join(' ')}
-      style={task.label_color ? {
+      style={done ? { borderLeftWidth: '3px' } : task.label_color ? {
         backgroundColor: task.label_color + '18',
         borderLeftColor: task.label_color,
         borderLeftWidth: '3px',
       } : undefined}
     >
       {/* Priority dot + title */}
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-1.5">
         <span
           className={['w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5', task.label_color ? '' : (PRIORITY_DOT[task.priority] ?? 'bg-tertiary')].join(' ')}
           style={task.label_color ? { backgroundColor: task.label_color } : undefined}
         />
-        {/* Columns are free-form per project, so a finished task stays where
-            it is — mark it on the card instead so it reads as done. */}
-        <p className={['text-xs font-medium leading-snug line-clamp-3 flex-1', task.status === 'completed' ? 'line-through text-tertiary' : 'text-primary'].join(' ')}>
-          {task.status === 'completed' && <span className="text-green mr-1" aria-hidden>✓</span>}
-          {task.title}
-        </p>
+        <p className="flex-1 min-w-0 text-xs font-semibold leading-snug line-clamp-3 text-primary">{task.title}</p>
       </div>
 
-      {/* Meta row */}
-      <div className="mt-2 flex items-center gap-2 flex-wrap">
-        {task.area && (
-          <span className="text-[11px] text-tertiary bg-surface-elevated px-1.5 py-0.5 rounded">{task.area}</span>
-        )}
-        {task.assigned_employee?.full_name && (
-          <span className="text-[11px] text-secondary truncate max-w-[120px]">
-            {task.assigned_employee.full_name.split(' ')[0]}
-          </span>
-        )}
-        {totalCount > 0 && (
-          <span className="text-[11px] text-tertiary ml-auto">{doneCount}/{totalCount}</span>
-        )}
+      {/* Who + Complete */}
+      <div className="mt-1 flex items-center justify-between gap-1.5">
+        <span className="flex-1 min-w-0 text-[11px] text-secondary truncate">{task.assigned_employee?.full_name.split(' ')[0]}</span>
+        <CompleteButton done={done} busy={busy} onClick={onToggleDone} />
       </div>
+
+      <ServiceTags items={task.checklist ?? []} />
+      {task.area && (
+        <p className="mt-1.5"><span className="text-[11px] text-tertiary bg-surface-elevated px-1.5 py-0.5 rounded">{task.area}</span></p>
+      )}
     </div>
   )
 }
@@ -969,11 +974,18 @@ export function KanbanBoard({
   employees: Profile[]
 }) {
   const { t } = useTranslation()
+  const tx = useTx()
   useOfflinePhotoSync(companyId)
   const [columns, setColumns] = useState<KanbanColumn[]>([])
   const [tasks, setTasks] = useState<KanbanTask[]>([])
   const [rooms, setRooms] = useState<Room[]>([])
   const [loading, setLoading] = useState(true)
+
+  const inFlight = useRef(new Set<string>())
+  const lastSaved = useRef({ id: '', at: 0 })
+  const [busyIds, setBusyIds] = useState<string[]>([])
+  const [toast, setToast] = useState<DoneToast | null>(null)
+  const closeToast = useCallback(() => setToast(null), [])
 
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null)
   const [drawerTask, setDrawerTask] = useState<KanbanTask | null>(null)
@@ -1031,6 +1043,34 @@ export function KanbanBoard({
     writeFailed((await supabase.from('task_columns').delete().eq('id', col.id)).error, 'delete this item')
     setColumns(prev => prev.filter(c => c.id !== col.id))
     setTasks(prev => prev.map(tk => tk.column_id === col.id ? { ...tk, column_id: null } : tk))
+  }
+
+  // The card only turns green after the server says it was saved.
+  async function saveDone(id: string, title: string, done: boolean) {
+    if (inFlight.current.has(id)) return
+    inFlight.current.add(id)
+    setBusyIds(Array.from(inFlight.current))
+    try {
+      const res = await setRoomDone(id, done)
+      if ('error' in res) throw new Error(res.error)
+      setTasks(prev => prev.map(tk => (tk.id === id ? { ...tk, status: res.status, checklist: res.checklist } : tk)))
+      setToast(done ? { id, title } : null)
+      lastSaved.current = { id, at: Date.now() }
+    } catch (e) {
+      console.error('[room-done]', e)
+      window.alert(tx('This was not saved. Check your internet and try again.'))
+    } finally {
+      inFlight.current.delete(id)
+      setBusyIds(Array.from(inFlight.current))
+    }
+  }
+
+  async function toggleDone(task: KanbanTask) {
+    // A quick second tap lands on the same button, now "Completed": ignore it.
+    if (inFlight.current.has(task.id) || (lastSaved.current.id === task.id && Date.now() - lastSaved.current.at < 700)) return
+    const reopen = task.status === 'completed'
+    if (reopen && !(await askConfirm(`${tx('Reopen this task?')}\n${task.title}`, { confirmLabel: tx('Reopen') }))) return
+    await saveDone(task.id, task.title, !reopen)
   }
 
   async function moveTask(taskId: string, colId: string) {
@@ -1120,6 +1160,8 @@ export function KanbanBoard({
                 key={col.id}
                 col={col}
                 tasks={tasks.filter(tk => tk.column_id === col.id)}
+                busyIds={busyIds}
+                onToggleDone={toggleDone}
                 onAddTask={openNewTask}
                 onTaskClick={openEditTask}
                 onDragStart={id => setDraggingTaskId(id)}
@@ -1172,6 +1214,8 @@ export function KanbanBoard({
               <TaskCard
                 key={task.id}
                 task={task}
+                busy={busyIds.includes(task.id)}
+                onToggleDone={() => toggleDone(task)}
                 onClick={() => openEditTask(task)}
                 onDragStart={() => {}}
               />
@@ -1204,6 +1248,8 @@ export function KanbanBoard({
           onDeleted={handleTaskDeleted}
         />
       )}
+
+      {toast && !drawerOpen && <DoneUndo toast={toast} onUndo={() => saveDone(toast.id, toast.title, false)} onClose={closeToast} />}
     </div>
   )
 }
