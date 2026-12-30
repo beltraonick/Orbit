@@ -9,6 +9,7 @@ import { createServiceRoleClient as createClient } from '@/lib/supabase/service-
 import { t } from '@/lib/i18n/translate'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { paymentsEnabledFor } from '@/lib/payments/config'
 import { subscriptionStatusKey, subscriptionStatusVariant } from '@/lib/owner-status'
 import { BillingForm } from './BillingForm'
 import { UnlimitedOverrideToggle } from './UnlimitedOverrideToggle'
@@ -58,6 +59,8 @@ export default async function OwnerCompanyDetailPage({ params }: { params: { id:
     { data: recentLogins },
     { data: allTasks },
     { data: allPhotos },
+    { data: firstPunch, error: punchError },
+    { data: firstInvoice, error: invoiceError },
   ] = await Promise.all([
     supabase
       .from('companies')
@@ -96,6 +99,11 @@ export default async function OwnerCompanyDetailPage({ params }: { params: { id:
     // the admin click into every single project just to see the basics.
     supabase.from('tasks').select('project_id, status').eq('company_id', params.id),
     supabase.from('project_photos').select('project_id, storage_path').eq('company_id', params.id).order('created_at', { ascending: false }),
+    // Did this company really start using Orbit? Only the date of the first
+    // clock-in and of the first invoice: no hours, amounts, people or clients.
+    // One row each, both covered by existing (company_id, date) indexes.
+    supabase.from('time_entries').select('clock_in').eq('company_id', params.id).order('clock_in', { ascending: true }).limit(1),
+    supabase.from('invoices').select('created_at').eq('company_id', params.id).order('created_at', { ascending: true }).limit(1),
   ])
 
   const accessesThisMonth: Record<string, number> = {}
@@ -181,6 +189,29 @@ export default async function OwnerCompanyDetailPage({ params }: { params: { id:
           {t(locale, 'owner.dashboard.since')} {new Date(company.created_at).toLocaleDateString(DATE_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric' })}
         </span>
       </div>
+
+      <Card className="mb-6">
+        <h2 className="text-sm font-semibold text-primary mb-3">{locale === 'pt' ? 'Já começou a usar?' : locale === 'es' ? '¿Ya empezó a usar?' : 'Started using Orbit?'}</h2>
+        <div className="space-y-2">
+          {[
+            { label: locale === 'pt' ? '1º ponto' : locale === 'es' ? '1er fichaje' : 'First clock-in', at: firstPunch?.[0]?.clock_in as string | undefined, failed: !!punchError, off: false },
+            { label: locale === 'pt' ? '1ª invoice' : locale === 'es' ? '1ª factura' : 'First invoice', at: firstInvoice?.[0]?.created_at as string | undefined, failed: !!invoiceError, off: !paymentsEnabledFor(company.id) },
+          ].map(row => (
+            <div key={row.label} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-primary">{row.label}</span>
+              <span className="text-secondary">
+                {row.at
+                  ? `${locale === 'pt' ? 'Sim' : locale === 'es' ? 'Sí' : 'Yes'} · ${new Date(row.at).toLocaleDateString(DATE_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric' })}`
+                  : row.off // nobody can create one yet: "No" would look like the company's choice
+                    ? (locale === 'pt' ? 'Finanças ainda desligada' : locale === 'es' ? 'Finanzas aún desactivado' : 'Finance is still off')
+                    : row.failed
+                      ? (locale === 'pt' ? 'Não deu para ler' : locale === 'es' ? 'No se pudo leer' : 'Could not read')
+                      : (locale === 'pt' ? 'Não' : 'No')}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <Card className="mb-6">
         <h2 className="text-sm font-semibold text-primary mb-3">{t(locale, 'owner.companyDetail.unlimitedTitle')}</h2>
