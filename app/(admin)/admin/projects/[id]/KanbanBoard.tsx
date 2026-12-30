@@ -16,6 +16,10 @@ import { queuePhoto } from '@/lib/offline-photo-queue'
 import { useOfflinePhotoSync } from '@/lib/useOfflinePhotoSync'
 import { shrinkImageFile } from '@/lib/shrink-image'
 import { setRoomDone } from '@/app/actions/roomTasks'
+import { loadTaskPay, saveTaskPay, type PayError } from '@/app/actions/taskPay'
+import { completeAll, hasPayChange, itemsChanged, money, NO_PAY, payChange, reopenAll, sum, type PayMap, type PayPerson, type ServiceItem, type TaskPay } from '@/lib/task-services'
+import { toDateStr } from '@/lib/employee-period'
+import { PayConfirm, SubcontractsEditor, missingIn, type PayAsk } from './RoomPay'
 import { CompleteButton, DoneUndo, ServiceTags, type DoneToast } from './RoomDone'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
@@ -58,6 +62,16 @@ interface TaskPhoto {
   created_at: string
 }
 
+const PAY_ERRORS: Partial<Record<PayError, string>> = {
+  changed: 'Someone else changed these amounts. They were reloaded: check and save again.',
+  locked: "This pay is already in a closed payroll and can't be changed.",
+  person: 'That person is no longer in your company.',
+}
+const NOT_SAVED = 'This was not saved. Check your internet and try again.'
+
+type AskPay = (ask: Omit<PayAsk, 'resolve' | 'already'>, after: ServiceItem[]) => Promise<boolean>
+type SavePay = (taskId: string, room: string, items: ServiceItem[]) => Promise<{ saved: TaskPay } | { error: string; fresh?: TaskPay }>
+
 interface Profile { id: string; full_name: string }
 interface Room { id: string; label: string; floor: string | null }
 
@@ -86,6 +100,10 @@ function TaskDrawer({
   employees,
   rooms,
   columns,
+  pay,
+  people,
+  askPay,
+  savePay,
   onClose,
   onUpdated,
   onDeleted,
@@ -97,6 +115,11 @@ function TaskDrawer({
   employees: Profile[]
   rooms: Room[]
   columns: KanbanColumn[]
+  /** Pay per service of this task; people is null when the feature is off. */
+  pay: TaskPay
+  people: PayPerson[] | null
+  askPay: AskPay
+  savePay: SavePay
   onClose: () => void
   onUpdated: (t: KanbanTask) => void
   onDeleted: (id: string) => void
@@ -128,6 +151,8 @@ function TaskDrawer({
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [items, setItems] = useState<ServiceItem[]>(pay.items)
+  const [showMissing, setShowMissing] = useState(false)
   const [checkInput, setCheckInput] = useState('')
   const [lightbox, setLightbox] = useState<{ photos: LightboxPhoto[]; index: number } | null>(null)
 
@@ -179,9 +204,26 @@ function TaskDrawer({
   ]
 
   async function handleSave() {
-    if (!form.title.trim()) return
+    if (!form.title.trim() || saving) return
+    // Rows left completely empty are ignored; half-filled ones are pointed out.
+    let nextItems = items.filter(i => i.service.trim() || i.person_id || i.amount > 0 || i.done)
+    if (people && nextItems.some(i => missingIn(i))) { setItems(nextItems); setShowMissing(true); return }
+    const completing = form.status === 'completed' && task?.status !== 'completed'
+    if (completing) nextItems = completeAll(nextItems)
+    const savesPay = !!people && itemsChanged(pay.items, nextItems)
+    const change = payChange(pay.items, nextItems)
+    if (savesPay && hasPayChange(change) && !(await askPay({ room: form.title.trim(), kind: completing ? 'complete' : 'save', change }, nextItems))) return
     setSaving(true)
     setSaveError(null)
+    // Existing task: pay first. If it is refused, nothing else was saved.
+    if (savesPay && task?.id) {
+      const res = await savePay(task.id, form.title.trim(), nextItems)
+      if ('error' in res) {
+        if (res.fresh) setItems(res.fresh.items)
+        setSaveError(tx(res.error)); setSaving(false); return
+      }
+      setItems(res.saved.items)
+    }
     const supabase = createClient()
     const primaryAssignee = form.assignedIds[0] ?? null
     const payload = {
@@ -210,6 +252,12 @@ function TaskDrawer({
       const { data, error } = await supabase.from('tasks').insert({ ...payload, project_id: projectId, company_id: companyId }).select('*, assigned_employee:assigned_to(full_name)').single()
       if (error) { setSaveError(error.message); setSaving(false); return }
       savedTask = data as KanbanTask
+    }
+
+    // New task: it needs to exist before its subcontracts can be saved.
+    if (savesPay && !task?.id) {
+      const res = await savePay(savedTask.id, form.title.trim(), nextItems)
+      if ('error' in res) window.alert(tx('The task was saved, but the subcontracts were not. Open it and try again.'))
     }
 
     // Sync task_assignments join table
@@ -298,7 +346,8 @@ function TaskDrawer({
 
   async function handleDeleteTask() {
     if (!task?.id) return
-    if (!(await confirmDelete(t('admin.projectDetail.kanbanDeleteTaskConfirm')))) return
+    const released = sum(pay.items.filter(i => i.done))
+    if (!(await confirmDelete(t('admin.projectDetail.kanbanDeleteTaskConfirm') + (released > 0 ? `\n${tx('Released pay stays on the payroll:')} ${money(released)}` : '')))) return
     const supabase = createClient()
     writeFailed((await supabase.from('tasks').delete().eq('id', task.id)).error, 'delete this item')
     onDeleted(task.id)
@@ -546,6 +595,9 @@ function TaskDrawer({
             />
           </div>
 
+          {/* Subcontracts: paid per service, apart from the day rate */}
+          {people && <SubcontractsEditor items={items} people={people} showMissing={showMissing} onChange={setItems} />}
+
           {/* Checklist */}
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -780,6 +832,7 @@ function TaskDrawer({
 function KanbanColumnView({
   col,
   tasks,
+  pay,
   busyIds,
   onToggleDone,
   onAddTask,
@@ -792,6 +845,7 @@ function KanbanColumnView({
 }: {
   col: KanbanColumn
   tasks: KanbanTask[]
+  pay: PayMap
   busyIds: string[]
   onToggleDone: (task: KanbanTask) => void
   onAddTask: (colId: string) => void
@@ -880,6 +934,7 @@ function KanbanColumnView({
           <TaskCard
             key={task.id}
             task={task}
+            services={pay[task.id]?.items}
             busy={busyIds.includes(task.id)}
             onToggleDone={() => onToggleDone(task)}
             onClick={() => onTaskClick(task)}
@@ -908,12 +963,14 @@ function KanbanColumnView({
 
 function TaskCard({
   task,
+  services = [],
   busy,
   onToggleDone,
   onClick,
   onDragStart,
 }: {
   task: KanbanTask
+  services?: ServiceItem[]
   busy: boolean
   onToggleDone: () => void
   onClick: () => void
@@ -922,6 +979,12 @@ function TaskCard({
   // Columns are free-form per project, so a finished task stays where it is;
   // the green card and the button say it is done.
   const done = task.status === 'completed'
+  // Paid services first, then the checklist items that aren't one of them.
+  const names = services.map(i => i.service.trim().toLowerCase())
+  const tags = [
+    ...services.map(i => ({ text: i.service, done: i.done })),
+    ...(task.checklist ?? []).filter(c => !names.includes(c.text.trim().toLowerCase())),
+  ]
 
   return (
     <div
@@ -951,10 +1014,10 @@ function TaskCard({
       {/* Who + Complete */}
       <div className="mt-1 flex items-center justify-between gap-1.5">
         <span className="flex-1 min-w-0 text-[11px] text-secondary truncate">{task.assigned_employee?.full_name.split(' ')[0]}</span>
-        <CompleteButton done={done} busy={busy} onClick={onToggleDone} />
+        <CompleteButton done={done} owed={services.some(i => !i.done)} busy={busy} onClick={onToggleDone} />
       </div>
 
-      <ServiceTags items={task.checklist ?? []} />
+      <ServiceTags items={tags} />
       {task.area && (
         <p className="mt-1.5"><span className="text-[11px] text-tertiary bg-surface-elevated px-1.5 py-0.5 rounded">{task.area}</span></p>
       )}
@@ -983,8 +1046,12 @@ export function KanbanBoard({
 
   const inFlight = useRef(new Set<string>())
   const lastSaved = useRef({ id: '', at: 0 })
+  const undoTo = useRef<{ items: ServiceItem[]; wasDone: boolean }>({ items: [], wasDone: false })
   const [busyIds, setBusyIds] = useState<string[]>([])
   const [toast, setToast] = useState<DoneToast | null>(null)
+  const [pay, setPay] = useState<PayMap>({})
+  const [people, setPeople] = useState<PayPerson[] | null>(null)
+  const [payAsk, setPayAsk] = useState<PayAsk | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
 
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null)
@@ -1011,6 +1078,30 @@ export function KanbanBoard({
   }, [projectId, companyId])
 
   useEffect(() => { load() }, [load])
+
+  // Pay per service (admin only). Not there yet, or no internet: the board works without it.
+  const loadPay = useCallback(async () => {
+    const res = await loadTaskPay(projectId).catch(() => null)
+    if (res) { setPay(res.pay); setPeople(res.people) }
+    return res?.pay ?? null
+  }, [projectId])
+  useEffect(() => { loadPay() }, [loadPay])
+
+  const askPay: AskPay = (ask, after) => {
+    // Pay is never queued to send later: without internet nothing is released.
+    if (!navigator.onLine) { window.alert(tx('No internet. Pay can only be released online.')); return Promise.resolve(false) }
+    const touched = [...ask.change.release, ...ask.change.change.map(c => c.to)].map(i => i.id)
+    const already = sum(after.filter(i => i.done && !touched.includes(i.id)))
+    return new Promise(resolve => setPayAsk({ ...ask, already, resolve: ok => { setPayAsk(null); resolve(ok) } }))
+  }
+
+  const savePay: SavePay = async (taskId, room, items) => {
+    const res = await saveTaskPay(taskId, room, items, pay[taskId]?.version ?? null, toDateStr(new Date())).catch(() => ({ error: 'failed' as const }))
+    if ('ok' in res) { setPay(prev => ({ ...prev, [taskId]: res.saved })); return { saved: res.saved } }
+    // Refused, or the answer got lost on the way: show what is really saved.
+    const now = await loadPay()
+    return { error: PAY_ERRORS[res.error] ?? NOT_SAVED, fresh: now && res.error === 'changed' ? now[taskId] ?? NO_PAY : undefined }
+  }
 
   async function addColumn() {
     const name = newColumnName.trim()
@@ -1046,19 +1137,29 @@ export function KanbanBoard({
   }
 
   // The card only turns green after the server says it was saved.
-  async function saveDone(id: string, title: string, done: boolean) {
+  // Completing: room first, then pay (if pay fails, the button says "Release pay").
+  // Reopening: pay first, so a reopened room never keeps pay it should have lost.
+  async function saveDone(id: string, title: string, done: boolean, nextPay?: ServiceItem[], paid = 0) {
     if (inFlight.current.has(id)) return
     inFlight.current.add(id)
     setBusyIds(Array.from(inFlight.current))
     try {
+      if (!done && nextPay) {
+        const res = await savePay(id, title, nextPay)
+        if ('error' in res) { window.alert(tx(res.error)); return }
+      }
       const res = await setRoomDone(id, done)
       if ('error' in res) throw new Error(res.error)
       setTasks(prev => prev.map(tk => (tk.id === id ? { ...tk, status: res.status, checklist: res.checklist } : tk)))
-      setToast(done ? { id, title } : null)
       lastSaved.current = { id, at: Date.now() }
+      if (done && nextPay) {
+        const p = await savePay(id, title, nextPay)
+        if ('error' in p) { window.alert(tx('The room was completed, but the pay was not released. Tap \"Release pay\" to try again.')); return }
+      }
+      setToast(done ? { id, title, paid: paid > 0 ? money(paid) : undefined } : null)
     } catch (e) {
       console.error('[room-done]', e)
-      window.alert(tx('This was not saved. Check your internet and try again.'))
+      window.alert(tx(NOT_SAVED))
     } finally {
       inFlight.current.delete(id)
       setBusyIds(Array.from(inFlight.current))
@@ -1067,10 +1168,27 @@ export function KanbanBoard({
 
   async function toggleDone(task: KanbanTask) {
     // A quick second tap lands on the same button, now "Completed": ignore it.
-    if (inFlight.current.has(task.id) || (lastSaved.current.id === task.id && Date.now() - lastSaved.current.at < 700)) return
-    const reopen = task.status === 'completed'
-    if (reopen && !(await askConfirm(`${tx('Reopen this task?')}\n${task.title}`, { confirmLabel: tx('Reopen') }))) return
-    await saveDone(task.id, task.title, !reopen)
+    if (payAsk || inFlight.current.has(task.id) || (lastSaved.current.id === task.id && Date.now() - lastSaved.current.at < 700)) return
+    const before = pay[task.id]?.items ?? []
+    const completed = task.status === 'completed'
+    const reopen = completed && before.every(i => i.done)
+    const after = reopen ? reopenAll(before) : completeAll(before)
+    const change = payChange(before, after)
+    const paying = hasPayChange(change)
+    if (paying) {
+      if (!(await askPay({ room: task.title, kind: reopen ? 'reopen' : completed ? 'release' : 'complete', change }, after))) return
+    } else if (reopen && !(await askConfirm(`${tx('Reopen this task?')}\n${task.title}`, { confirmLabel: tx('Reopen') }))) return
+    undoTo.current = { items: before, wasDone: completed }
+    await saveDone(task.id, task.title, !reopen, paying ? after : undefined, sum(change.release))
+  }
+
+  // "Undo" right after the tap: the room and its pay go back to how they were.
+  async function undoDone(x: DoneToast) {
+    const { items, wasDone } = undoTo.current
+    if (!wasDone) return saveDone(x.id, x.title, false, x.paid ? items : undefined)
+    // Only pay was released (the crew had already finished the room).
+    const res = await savePay(x.id, x.title, items)
+    if ('error' in res) window.alert(tx(res.error))
   }
 
   async function moveTask(taskId: string, colId: string) {
@@ -1160,6 +1278,7 @@ export function KanbanBoard({
                 key={col.id}
                 col={col}
                 tasks={tasks.filter(tk => tk.column_id === col.id)}
+                pay={pay}
                 busyIds={busyIds}
                 onToggleDone={toggleDone}
                 onAddTask={openNewTask}
@@ -1214,6 +1333,7 @@ export function KanbanBoard({
               <TaskCard
                 key={task.id}
                 task={task}
+                services={pay[task.id]?.items}
                 busy={busyIds.includes(task.id)}
                 onToggleDone={() => toggleDone(task)}
                 onClick={() => openEditTask(task)}
@@ -1243,13 +1363,18 @@ export function KanbanBoard({
           employees={employees}
           rooms={rooms}
           columns={columns}
+          pay={pay[drawerTask.id] ?? NO_PAY}
+          people={people}
+          askPay={askPay}
+          savePay={savePay}
           onClose={() => { setDrawerOpen(false); setDrawerTask(null) }}
           onUpdated={handleTaskUpdated}
           onDeleted={handleTaskDeleted}
         />
       )}
 
-      {toast && !drawerOpen && <DoneUndo toast={toast} onUndo={() => saveDone(toast.id, toast.title, false)} onClose={closeToast} />}
+      {payAsk && <PayConfirm ask={payAsk} people={people ?? []} />}
+      {toast && !drawerOpen && !payAsk && <DoneUndo toast={toast} onUndo={() => undoDone(toast)} onClose={closeToast} />}
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { getFinalizedPayrollPeriod } from '@/app/actions/payrollActions'
 import { useCompanyId } from '@/lib/company-context'
 import { getPayPeriodRange, isAwaitingPayment, loadCompanyPeriodSettings, toDateStr, type CompanyPeriodSettings } from '@/lib/employee-period'
 import { PayApprovalCard } from './PayApprovalCard'
+import { ServicePayCard, useServicePay } from './ServicePayCard'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
@@ -191,6 +192,12 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
 
   useEffect(() => { load() }, [load])
 
+  // Rooms paid per service get their own card, so they aren't listed twice below.
+  // Display only: every total here is still the sum of all entries.
+  const showServices = !loading && preset === 'current' && !!currentRange
+  const servicePay = useServicePay(showServices ? periodStart : '')
+  const listed = showServices ? entries.filter(e => !servicePay.some(s => e.id === `mc-${s.id}`)) : entries
+
   const totalEarnings = entries.reduce((s, e) => s + e.amount, 0)
   const totalHours = entries.reduce((s, e) => s + (e.capped ? 0 : (e.hours ?? 0)), 0)
   const fullDaysCount = entries.reduce((s, e) => s + (!e.capped && e.fullDay === true ? 1 : 0), 0)
@@ -295,14 +302,17 @@ export function PagamentoPeriodFilter({ profileId, hourlyRate, dailyRate }: Prop
         />
       )}
 
+      {/* Rooms paid per service, still to receive (own query, nothing summed twice) */}
+      {showServices && <ServicePayCard rows={servicePay} periodEnd={periodEnd} />}
+
       {/* Entry list */}
-      {!loading && entries.length > 0 && (
+      {!loading && listed.length > 0 && (
         <Card padding="none" className="mb-6">
           <div className="px-5 py-4 border-b border-[var(--border)]">
             <h3 className="text-sm font-semibold text-primary">{t('employee.pagamento.recentEntries')}</h3>
           </div>
           <div className="divide-y divide-[var(--border)]">
-            {entries.map(e => {
+            {listed.map(e => {
               const dayLabel = e.fullDay != null
                 ? (e.fullDay ? t('employee.pagamento.fullDay') : t('employee.pagamento.halfDay'))
                 : null

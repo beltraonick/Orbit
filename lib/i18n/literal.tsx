@@ -11,6 +11,13 @@ import type { Locale } from './translate'
 
 type Tr = { en: string; pt: string; es: string }
 const M: Record<string, Tr> = {
+  "No internet. Pay can only be released online.": { en: "No internet. Pay can only be released online.", pt: "Sem internet. O pagamento só pode ser liberado com internet.", es: "Sin internet. El pago solo se libera con internet." },
+  "Someone else changed these amounts. They were reloaded: check and save again.": { en: "Someone else changed these amounts. They were reloaded: check and save again.", pt: "Outra pessoa mudou estes valores. Eles foram recarregados: confira e salve de novo.", es: "Otra persona cambió estos montos. Se recargaron: revisa y guarda de nuevo." },
+  "This pay is already in a closed payroll and can't be changed.": { en: "This pay is already in a closed payroll and can't be changed.", pt: "Este pagamento já está numa folha fechada e não pode mudar.", es: "Este pago ya está en una nómina cerrada y no se puede cambiar." },
+  "That person is no longer in your company.": { en: "That person is no longer in your company.", pt: "Essa pessoa não está mais na sua empresa.", es: "Esa persona ya no está en tu empresa." },
+  "The task was saved, but the subcontracts were not. Open it and try again.": { en: "The task was saved, but the subcontracts were not. Open it and try again.", pt: "A tarefa foi salva, mas os subcontratos não. Abra e tente de novo.", es: "La tarea se guardó, pero los subcontratos no. Ábrela e inténtalo de nuevo." },
+  "The room was completed, but the pay was not released. Tap \"Release pay\" to try again.": { en: "The room was completed, but the pay was not released. Tap \"Release pay\" to try again.", pt: "O quarto foi concluído, mas o pagamento não foi liberado. Toque em \"Liberar pagamento\" para tentar de novo.", es: "La habitación se completó, pero el pago no se liberó. Toca \"Liberar pago\" para intentarlo de nuevo." },
+  "Released pay stays on the payroll:": { en: "Released pay stays on the payroll:", pt: "O pagamento já liberado continua na folha:", es: "El pago ya liberado sigue en la nómina:" },
   'Reopen this task?': { en: 'Reopen this task?', pt: 'Reabrir esta tarefa?', es: '¿Reabrir esta tarea?' },
   'This was not saved. Check your internet and try again.': { en: 'This was not saved. Check your internet and try again.', pt: 'Não foi salvo. Confira a internet e tente de novo.', es: 'No se guardó. Revisa tu internet e inténtalo de nuevo.' },
   'Active': { en: 'Active', pt: 'Ativo', es: 'Activo' },
