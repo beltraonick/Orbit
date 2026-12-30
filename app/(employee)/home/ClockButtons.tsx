@@ -5,7 +5,18 @@ import { useState, useEffect, useRef } from 'react'
 import { Tr } from '@/lib/i18n/literal'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { queueIfOffline } from '@/lib/offline-queue'
+import {
+  enqueueAction,
+  getQueue,
+  removeAction,
+  flushQueue,
+  getPendingClock,
+  isAlreadySaved,
+  looksLikeNetworkFailure,
+  saveTap,
+  readTap,
+  type ClockInTap,
+} from '@/lib/offline-queue'
 import { isPersonOffOn, DAY_OFF_ERROR } from '@/lib/day-off-check'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n/LocaleContext'
@@ -131,6 +142,32 @@ async function getLocation(fresh = false): Promise<LocationResult> {
   }
 }
 
+// A clock-in tap interrupted by closing the app is finished when the person
+// comes back the same shift; after this long it is no longer sent by itself.
+const TAP_MAX_AGE_MS = 12 * 3600_000
+
+// Puts the write on the phone before trying to send it, so nothing is lost if
+// the app closes or the signal drops halfway. Null = this phone can't store it.
+async function keepOnPhone(action: Parameters<typeof enqueueAction>[0]): Promise<string | null> {
+  try {
+    return await enqueueAction(action)
+  } catch {
+    return null
+  }
+}
+
+// The connection dropped halfway: the write may or may not have arrived, so it
+// stays on the phone and is sent again (the server never saves it twice). The
+// Supabase client hands these over as plain errors that carry the name in text.
+function isConnectionError(err: unknown): boolean {
+  return looksLikeNetworkFailure(err) || /^(TypeError|AbortError|FetchError)\b/.test(String((err as { message?: string })?.message ?? ''))
+}
+
+// The phone never went "offline", so nothing else would trigger the next try.
+function trySendingAgainSoon() {
+  if (navigator.onLine) setTimeout(() => { void flushQueue(createClient()).catch(() => {}) }, 20_000)
+}
+
 export function ClockButtons({
   employeeId,
   companyId,
@@ -216,6 +253,43 @@ export function ClockButtons({
     return () => clearInterval(id)
   }, [clockedIn, clockWindow, showOvertimePrompt, pendingOvertimeAnswer])
 
+  // What this phone still holds wins over the page, which only knows what the
+  // server has: a clock-in or clock-out not sent yet, or a clock-in tap that
+  // was cut short when the app was closed.
+  const restored = useRef(false)
+  useEffect(() => {
+    if (restored.current || !canSelfClock) return
+    restored.current = true
+    void (async () => {
+      const pending = await getPendingClock(employeeId).catch(() => null)
+      if (pending?.open) {
+        saveTap(employeeId, null)
+        setClockedIn(true)
+        setLocalClockInTime(pending.open.clockIn)
+        setLocalEntryId(pending.open.id)
+        return
+      }
+      if (openEntryId && pending?.clockedOut.has(openEntryId)) {
+        setClockedIn(false)
+        setLocalClockInTime(null)
+        setLocalEntryId(null)
+      }
+      const tap = readTap(employeeId)
+      if (!tap) return
+      // Offline, the page may be an old saved copy: decide when there is signal.
+      if (openEntryId && tap.id !== openEntryId && !navigator.onLine) return
+      const age = Date.now() - Date.parse(tap.at)
+      if (openEntryId) saveTap(employeeId, null)
+      else if (age < TAP_MAX_AGE_MS) await clockIn(tap)
+      else {
+        saveTap(employeeId, null)
+        setClockError(t('employee.clockButtons.oldTapNotSaved').replace('{when}', new Date(tap.at).toLocaleString(dateLocale(), { dateStyle: 'short', timeStyle: 'short' })))
+      }
+    })()
+    // Runs once per opening of the screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   if (!canSelfClock) {
     return (
       <div className="flex flex-col items-center gap-3 py-4">
@@ -229,18 +303,29 @@ export function ClockButtons({
     )
   }
 
-  async function clockIn() {
+  // `resumed` = a tap from before the app was closed: same entry, same time.
+  async function clockIn(resumed?: ClockInTap) {
+    const tap = resumed ?? { id: newId(), at: new Date().toISOString() }
+    saveTap(employeeId, tap)
     setLoading(true)
     setClockError('')
+    // Refused by one of the checks below: this tap is over.
+    const refuse = (message: string) => {
+      saveTap(employeeId, null)
+      setClockError(message)
+      setLoading(false)
+    }
+    // With no connection the two server checks can't answer, only make the
+    // person wait. The server still refuses a day off when it is sent.
+    const online = navigator.onLine
 
     // Day off = no clock-in (the database enforces it too, migration 057 —
     // so it also holds offline and for supervisor clock-ins). Skipped only
     // when the check itself can't run (no connection); the server decides then.
     try {
-      const todayLocal = localDateTimeParts(new Date(), clockWindow.timezone).date
-      if (await isPersonOffOn(createClient(), employeeId, todayLocal)) {
-        setClockError(t('employee.clockButtons.dayOffLocked'))
-        setLoading(false)
+      const tapDay = localDateTimeParts(new Date(tap.at), clockWindow.timezone).date
+      if (online && await isPersonOffOn(createClient(), employeeId, tapDay)) {
+        refuse(t('employee.clockButtons.dayOffLocked'))
         return
       }
     } catch { /* offline: fall through */ }
@@ -254,12 +339,11 @@ export function ClockButtons({
     // Geofence check — supervisors/admins bypass (same pattern as clock window).
     if (geofenceEnabled && !bypassClockRules && jobSites.length > 0) {
       if (!loc.ok) {
-        setClockError(
+        refuse(
           loc.reason === 'denied'
             ? t('employee.clockButtons.locationDenied')
             : t('employee.clockButtons.locationUnavailable')
         )
-        setLoading(false)
         return
       }
       const withinSite = jobSites.some(
@@ -276,12 +360,11 @@ export function ClockButtons({
         const imprecise = loc.accuracy > IMPRECISE_LOCATION_METERS
         setGeoProblem({ imprecise, distanceM: nearest.d, siteName: nearest.name })
         setShowSteps(false)
-        setClockError(
+        refuse(
           imprecise
             ? t('employee.clockButtons.impreciseLocation').replace('{km}', String(Math.max(1, Math.round(loc.accuracy / 1000))))
             : t('employee.clockButtons.notAtJobSite')
         )
-        setLoading(false)
         return
       }
     }
@@ -289,24 +372,27 @@ export function ClockButtons({
     // One clock-in/out cycle per calendar day — clocking in again after
     // already completing one today would let the same day get paid or
     // counted more than once.
-    const todayStr = new Date().toISOString().slice(0, 10)
-    const { data: alreadyToday } = await createClient()
-      .from('time_entries')
-      .select('id')
-      .eq('employee_id', employeeId)
-      .not('clock_out', 'is', null)
-      .gte('clock_in', `${todayStr}T00:00:00.000Z`)
-      .lt('clock_in', `${todayStr}T23:59:59.999Z`)
-      .maybeSingle()
-    if (alreadyToday) {
-      setClockError(t('employee.clockButtons.alreadyClockedToday'))
-      setLoading(false)
-      setLocationInfo('')
-      return
+    if (online) {
+      const tapDayUtc = tap.at.slice(0, 10)
+      let today = createClient()
+        .from('time_entries')
+        .select('id')
+        .eq('employee_id', employeeId)
+        .gte('clock_in', `${tapDayUtc}T00:00:00.000Z`)
+        .lt('clock_in', `${tapDayUtc}T23:59:59.999Z`)
+      // Coming back to an interrupted tap, an entry still open counts too:
+      // meanwhile a supervisor may have clocked this person in.
+      today = resumed ? today.limit(1) : today.not('clock_out', 'is', null)
+      const { data: alreadyToday } = await today.maybeSingle()
+      if (alreadyToday && alreadyToday.id !== tap.id) {
+        refuse(t('employee.clockButtons.alreadyClockedToday'))
+        setLocationInfo('')
+        return
+      }
     }
 
-    const entryId = newId()
-    const clockInIso = new Date().toISOString()
+    const entryId = tap.id
+    const clockInIso = tap.at
     const payload = {
       id: entryId,
       employee_id: employeeId,
@@ -326,16 +412,21 @@ export function ClockButtons({
     setLocalEntryId(entryId)
 
     let saved = true
+    const kept = await keepOnPhone({ table: 'time_entries', type: 'insert', payload })
+    if (kept) saveTap(employeeId, null)
     try {
       const supabase = createClient()
       const { error } = await supabase.from('time_entries').insert(payload)
-      if (error) throw error
+      if (error && !isAlreadySaved(error)) throw error
+      saveTap(employeeId, null)
+      if (kept) await removeAction(kept).catch(() => {})
     } catch (err) {
-      // No connection: kept in the offline queue and sent later — the
+      // No connection: it stays in the offline queue and is sent later — the
       // optimistic "Clocked in" is right. Any other failure means nothing was
       // saved: undo the optimistic state and say so, never fake a clock-in.
-      const queued = await queueIfOffline({ table: 'time_entries', type: 'insert', payload }, err)
-      if (!queued) {
+      if (!kept || !isConnectionError(err)) {
+        saveTap(employeeId, null)
+        if (kept) await removeAction(kept).catch(() => {})
         saved = false
         setClockedIn(false)
         setLocalClockInTime(null)
@@ -347,6 +438,8 @@ export function ClockButtons({
             : inactive ? t('admin.billing.bannerEmployee')
             : 'Clock-in was not saved. Please try again.'
         )
+      } else {
+        trySendingAgainSoon()
       }
     }
 
@@ -373,10 +466,22 @@ export function ClockButtons({
 
     const previousClockIn = localClockInTime
     setClockError('')
+    // Clock-in still on the phone: the server has nothing to close yet, so the
+    // two go together, in order, from the queue.
+    const clockInPending = (await getQueue().catch(() => [])).some(a => a.type === 'insert' && a.payload.id === localEntryId)
+    const kept = await keepOnPhone({ table: 'time_entries', type: 'update', match: { id: localEntryId }, payload })
     try {
       const supabase = createClient()
-      const { error } = await supabase.from('time_entries').update(payload).eq('id', localEntryId)
-      if (error) throw error
+      if (clockInPending && kept) {
+        await flushQueue(supabase)
+        if ((await getQueue()).some(a => a.id === kept)) throw new TypeError('Not sent yet')
+      } else {
+        const { error, count } = await supabase.from('time_entries').update(payload, { count: 'exact' }).eq('id', localEntryId)
+        if (error) throw error
+        // No error, but no entry was closed either: never say it was saved.
+        if (count === 0) throw new Error('Clock-out not saved')
+        if (kept) await removeAction(kept).catch(() => {})
+      }
       // Fire-and-forget QBO sync — never blocks clock out, never surfaces errors to the employee
       fetch('/api/qbo/sync', {
         method: 'POST',
@@ -384,14 +489,15 @@ export function ClockButtons({
         body: JSON.stringify({ time_entry_id: localEntryId }),
       }).catch(() => {})
     } catch (err) {
-      const queued = await queueIfOffline({ table: 'time_entries', type: 'update', match: { id: localEntryId }, payload }, err)
-      if (!queued) {
+      if (!kept || !isConnectionError(err)) {
+        if (kept) await removeAction(kept).catch(() => {})
         setClockedIn(true)
         setLocalClockInTime(previousClockIn)
         setClockError('Clock-out was not saved. Please try again.')
         setLoading(false)
         return
       }
+      trySendingAgainSoon()
     }
 
     setLocalEntryId(null)
@@ -547,7 +653,7 @@ export function ClockButtons({
           <Tr en={<>Clock-in is only available between {clockWindow.clock_in_window_start} and {clockWindow.clock_in_window_end}.</>} pt={<>O ponto só pode ser batido entre {clockWindow.clock_in_window_start} e {clockWindow.clock_in_window_end}.</>} es={<>La entrada solo se puede marcar entre {clockWindow.clock_in_window_start} y {clockWindow.clock_in_window_end}.</>} />
         </p>
       )}
-      <Button size="lg" onClick={clockIn} loading={loading} disabled={!canClockInNow} className="w-full">
+      <Button size="lg" onClick={() => clockIn()} loading={loading} disabled={!canClockInNow} className="w-full">
         {geoProblem ? t('employee.clockButtons.tryAgain') : t('employee.clockButtons.clockIn')}
       </Button>
     </div>

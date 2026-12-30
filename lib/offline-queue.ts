@@ -24,16 +24,13 @@ function openDB(): Promise<IDBDatabase> {
   })
 }
 
-export async function enqueueAction(action: Omit<QueuedAction, 'id' | 'createdAt'>): Promise<void> {
+export async function enqueueAction(action: Omit<QueuedAction, 'id' | 'createdAt'>): Promise<string> {
   const db = await openDB()
   const tx = db.transaction(STORE, 'readwrite')
-  tx.objectStore(STORE).put({
-    ...action,
-    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    createdAt: new Date().toISOString(),
-  })
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  tx.objectStore(STORE).put({ ...action, id, createdAt: new Date().toISOString() })
   return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve()
+    tx.oncomplete = () => resolve(id)
     tx.onerror = () => reject(tx.error)
   })
 }
@@ -48,7 +45,7 @@ export async function getQueue(): Promise<QueuedAction[]> {
   })
 }
 
-async function removeAction(id: string): Promise<void> {
+export async function removeAction(id: string): Promise<void> {
   const db = await openDB()
   const tx = db.transaction(STORE, 'readwrite')
   tx.objectStore(STORE).delete(id)
@@ -61,7 +58,7 @@ async function removeAction(id: string): Promise<void> {
 // A network failure is exactly what should be retried later; a real
 // data/validation error (bad payload, RLS denial, missing column)
 // should not — queueing that would just retry-fail forever.
-function looksLikeNetworkFailure(err: unknown): boolean {
+export function looksLikeNetworkFailure(err: unknown): boolean {
   return !navigator.onLine || err instanceof TypeError
 }
 
@@ -72,6 +69,48 @@ export async function queueIfOffline(
   if (!looksLikeNetworkFailure(err)) return false
   await enqueueAction(action)
   return true
+}
+
+// This same clock-in is already there: an earlier try got through and only the
+// answer was lost. It is saved.
+export function isAlreadySaved(error: { code?: string; message?: string } | null): boolean {
+  return error?.code === '23505' && String(error.message).includes('_pkey')
+}
+
+// What this phone still has to send for one person's clock: a clock-in the
+// server doesn't have yet, and entries whose clock-out is waiting here.
+export async function getPendingClock(employeeId: string): Promise<{
+  open: { id: string; clockIn: string } | null
+  clockedOut: Set<unknown>
+}> {
+  const clock = (await getQueue()).filter(a => a.table === 'time_entries')
+  const clockedOut = new Set<unknown>(clock.filter(a => a.type === 'update' && a.payload.clock_out).map(a => a.match?.id))
+  const open = clock.filter(a => a.type === 'insert' && a.payload.employee_id === employeeId && !clockedOut.has(a.payload.id)).pop()
+  return { open: open ? { id: String(open.payload.id), clockIn: String(open.payload.clock_in) } : null, clockedOut }
+}
+
+// A tap on "Clock in" that hasn't reached the queue or the server yet (the
+// checks and the location take a few seconds). Written at the tap itself, so
+// closing the app in between doesn't lose the clock-in or its time.
+export interface ClockInTap { id: string; at: string }
+const tapKey = (employeeId: string) => `orbitops-clock-in-tap:${employeeId}`
+
+export function saveTap(employeeId: string, tap: ClockInTap | null): void {
+  try {
+    if (tap) localStorage.setItem(tapKey(employeeId), JSON.stringify(tap))
+    else localStorage.removeItem(tapKey(employeeId))
+  } catch {
+    // Storage blocked: works as before, just without surviving a closed app.
+  }
+}
+
+export function readTap(employeeId: string): ClockInTap | null {
+  try {
+    const tap = JSON.parse(localStorage.getItem(tapKey(employeeId)) ?? 'null')
+    return tap && typeof tap.id === 'string' && Number.isFinite(Date.parse(tap.at)) ? tap : null
+  } catch {
+    return null
+  }
 }
 
 // Clock-ins refused for good (day off), as [entry id, employee id]. Kept on the
@@ -124,10 +163,8 @@ export async function flushQueue(supabase: any): Promise<{ synced: number; faile
     try {
       if (action.type === 'insert') {
         const { error } = await supabase.from(action.table).insert(action.payload)
-        // This same clock-in is already there: an earlier try got through and
-        // only the answer was lost. It is saved, so move on to its clock-out.
-        const alreadySaved = isClock && error?.code === '23505' && String(error.message).includes('_pkey')
-        if (error && !alreadySaved) throw error
+        // Already saved: move on to its clock-out.
+        if (error && !(isClock && isAlreadySaved(error))) throw error
       } else {
         let query = supabase.from(action.table).update(action.payload, { count: 'exact' })
         for (const [key, value] of Object.entries(action.match ?? {})) {
