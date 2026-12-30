@@ -122,7 +122,17 @@ export interface CompanyClockTimes {
   // columns (before migration 068) count as on.
   on: { clockIn: boolean; clockOut: boolean; missed: boolean; beforeClose: boolean; autoClosed: boolean }
   autoCloseAt: string | null // the hard auto clock-out time, when the company uses it
+  // Second reminder, for whoever still hasn't done it (null = none).
+  startAgain: string | null
+  endAgain: string | null
 }
+
+const AGAIN_AFTER_MINUTES = 15       // second reminder: this long after the start / end of the day
+const STILL_OPEN_AFTER_MINUTES = 45  // then the supervisors hear who is still clocked in
+// The new notices only go out close to their own time (45 minutes), never hours
+// late: after that the rules are the same as before they existed.
+const NOTICE_WINDOW_MINUTES = 45
+const inWindow = (now: string, from: string | null) => from !== null && now >= from && now < addMinutesToTime(from, NOTICE_WINDOW_MINUTES)
 
 export async function companyClockTimes(companyId: string): Promise<CompanyClockTimes> {
   const { data } = await db().from('company_document_settings').select('*').eq('company_id', companyId).maybeSingle()
@@ -139,7 +149,13 @@ export async function companyClockTimes(companyId: string): Promise<CompanyClock
     autoClosed: data?.reminder_auto_closed !== false,
   }
   const autoCloseAt = data?.enforce_clock_window ? ((data?.clock_out_deadline as string | undefined) || DEFAULT_CLOCK_WINDOW.clock_out_deadline) : null
-  return { timezone, start, lateCutoff, end, on, autoCloseAt }
+  // No second clock-in reminder once the company's own window is closed (the
+  // button no longer works), and none for clock-out once entries close alone.
+  const inAgain = addMinutesToTime(start, AGAIN_AFTER_MINUTES)
+  const startAgain = inAgain > start && inAgain < end && (!data?.enforce_clock_window || inAgain < lateCutoff) ? inAgain : null
+  const outAgain = addMinutesToTime(end, AGAIN_AFTER_MINUTES)
+  const endAgain = outAgain > end && (!autoCloseAt || outAgain < autoCloseAt) ? outAgain : null
+  return { timezone, start, lateCutoff, end, on, autoCloseAt, startAgain, endAgain }
 }
 
 /**
@@ -162,6 +178,9 @@ export async function runClockReminders(companyId: string, nowDate: Date = new D
   const employees = (emps ?? []).map(p => ({
     id: p.id as string, name: p.full_name as string, off: normalizeWeeklyDaysOff(p.weekly_days_off),
     supervisor: hasPermission(p.permissions as EmployeePermissions | null, 'supervisor'),
+    // Off = only a supervisor records their time: they have no clock button,
+    // so they get no reminder (the supervisors still see them as missing).
+    selfClock: (p.permissions as EmployeePermissions | null)?.self_clockin !== false,
   }))
   if (employees.length === 0) return emptyStats()
 
@@ -183,17 +202,45 @@ export async function runClockReminders(companyId: string, nowDate: Date = new D
   const stillOpen = new Set((entries ?? []).filter(e => !e.clock_out).map(e => e.employee_id as string | null).filter(Boolean) as string[])
 
   const rows: NewNotice[] = []
-  // 1) Clock in: from the start of the window until the end of the day.
+  // 1) Clock in: at the start of the day, and once more 15 minutes later for
+  //    whoever still hasn't. One or the other, never both in the same run.
   if (times.on.clockIn && now >= times.start && now < times.end) {
+    const again = inWindow(now, times.startAgain)
     for (const e of working) {
-      if (clockedInToday.has(e.id)) continue
-      rows.push({ company_id: companyId, profile_id: e.id, kind: 'clock_in_reminder', params: { time: times.start }, url: '/home?clock=in', dedupe_key: `cin:${e.id}:${today}` })
+      if (clockedInToday.has(e.id) || !e.selfClock) continue
+      rows.push({ company_id: companyId, profile_id: e.id, kind: 'clock_in_reminder', params: { time: times.start, ...(again ? { again } : {}) }, url: '/home?clock=in', dedupe_key: `${again ? 'cin2' : 'cin'}:${e.id}:${today}` })
     }
   }
-  // 2) Clock out: from 15 minutes before the end of the day, for whoever is still clocked in.
+  // 2) Clock out: 15 minutes before the end of the day for whoever is still
+  //    clocked in, and once more 15 minutes after it.
+  const noButton = new Set(employees.filter(e => !e.selfClock).map(e => e.id))
   if (times.on.clockOut && now >= addMinutesToTime(times.end, -15)) {
+    const again = inWindow(now, times.endAgain)
     for (const id of Array.from(stillOpen)) {
-      rows.push({ company_id: companyId, profile_id: id, kind: 'clock_out_reminder', params: { time: times.end }, url: '/home?clock=out', dedupe_key: `cout:${id}:${today}` })
+      if (noButton.has(id)) continue
+      rows.push({ company_id: companyId, profile_id: id, kind: 'clock_out_reminder', params: { time: times.end, ...(again ? { again } : {}) }, url: '/home?clock=out', dedupe_key: `${again ? 'cout2' : 'cout'}:${id}:${today}` })
+    }
+  }
+  // 2b) Still clocked in 45 minutes after the end of the day: admins and
+  //     supervisors hear it once. Left out: whoever answered "still working"
+  //     today, and companies with automatic clock-out (they get notice 5).
+  if (times.on.clockOut && stillOpen.size > 0 && !times.autoCloseAt && inWindow(now, addMinutesToTime(times.end, STILL_OPEN_AFTER_MINUTES))) {
+    const { data: confirmed } = await db().from('overtime_confirmations').select('employee_id').eq('company_id', companyId).gte('confirmed_at', dayStart)
+    const saidYes = new Set((confirmed ?? []).map(c => c.employee_id as string))
+    const open = employees.filter(e => stillOpen.has(e.id) && !saidYes.has(e.id))
+    if (open.length > 0) {
+      const { data: admins } = await db().from('profiles').select('id').eq('company_id', companyId).eq('role', 'admin')
+      const recipients = [
+        ...(admins ?? []).map(a => ({ id: a.id as string, url: '/admin/team-clock' })),
+        ...employees.filter(e => e.supervisor).map(e => ({ id: e.id, url: '/team' })),
+      ]
+      for (const a of recipients) {
+        rows.push({
+          company_id: companyId, profile_id: a.id, kind: 'still_clocked_in',
+          params: { count: open.length, names: open.map(o => o.name), time: times.end },
+          url: a.url, dedupe_key: `open:${a.id}:${today}`,
+        })
+      }
     }
   }
   // 3) The company: once a day, who hadn't clocked in by the cutoff.

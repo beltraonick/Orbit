@@ -325,6 +325,7 @@ export function ClockButtons({
     setLocalClockInTime(clockInIso)
     setLocalEntryId(entryId)
 
+    let saved = true
     try {
       const supabase = createClient()
       const { error } = await supabase.from('time_entries').insert(payload)
@@ -335,6 +336,7 @@ export function ClockButtons({
       // saved: undo the optimistic state and say so, never fake a clock-in.
       const queued = await queueIfOffline({ table: 'time_entries', type: 'insert', payload }, err)
       if (!queued) {
+        saved = false
         setClockedIn(false)
         setLocalClockInTime(null)
         setLocalEntryId(null)
@@ -349,7 +351,8 @@ export function ClockButtons({
     }
 
     // Phone reminders: re-plan today's (no "time to clock in" after clocking in).
-    window.dispatchEvent(new CustomEvent('orbit:clock-changed', { detail: 'in' }))
+    // Not saved = still not clocked in: the reminders stay.
+    if (saved) window.dispatchEvent(new CustomEvent('orbit:clock-changed', { detail: 'in' }))
     router.refresh()
     setLoading(false)
     setLocationInfo('')

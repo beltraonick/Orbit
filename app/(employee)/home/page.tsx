@@ -11,6 +11,7 @@ import { Greeting } from '@/components/Greeting'
 import { Bell } from '@/components/notifications/Bell'
 import { ClockFocus } from '@/components/notifications/ClockFocus'
 import { ReminderPermissionCard } from '@/components/notifications/NativeReminders'
+import { PushInviteCard } from '@/components/notifications/PushInviteCard'
 import { PendingDocsCard } from '@/components/documents/MyDocuments'
 import { documentsEnabledFor, pendingDocumentsCount } from '@/lib/documents/server'
 import { remindersEnabledFor } from '@/lib/notifications/server'
@@ -421,6 +422,8 @@ export default async function EmployeeHomePage() {
 
       {/* Phone app only: explains the clock reminders before the system permission pop-up */}
       {bellOn && <ReminderPermissionCard lang={locale === 'pt' || locale === 'es' ? locale : 'en'} />}
+      {/* Browser or Home Screen icon only: offers to turn the notices on for this device */}
+      {bellOn && <PushInviteCard lang={locale === 'pt' || locale === 'es' ? locale : 'en'} />}
 
       {/* Clock In/Out — a reminder opens /home?clock=in|out, which glows here */}
       <ClockFocus>

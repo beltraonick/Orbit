@@ -18,17 +18,17 @@ const ROWS: Record<Key, { title: [string, string, string]; hint: [string, string
   reminder_clock_in: {
     title: ['Clock-in reminder (employees)', 'Lembrete de entrada (funcionários)', 'Recordatorio de entrada (empleados)'],
     hint: [
-      'At “Clock-in opens”, whoever works today and hasn’t clocked in gets a reminder.',
-      'No horário em que a entrada abre, quem trabalha hoje e ainda não bateu recebe um lembrete.',
-      'A la hora en que abre la entrada, quien trabaja hoy y no marcó recibe un recordatorio.',
+      'At “Clock-in opens”, whoever works today and hasn’t clocked in gets a reminder. One more 15 minutes later if they still haven’t.',
+      'No horário em que a entrada abre, quem trabalha hoje e ainda não bateu recebe um lembrete. Mais um 15 minutos depois, se continuar sem bater.',
+      'A la hora en que abre la entrada, quien trabaja hoy y no marcó recibe un recordatorio. Uno más 15 minutos después, si sigue sin marcar.',
     ],
   },
   reminder_clock_out: {
     title: ['Clock-out reminder (employees)', 'Lembrete de saída (funcionários)', 'Recordatorio de salida (empleados)'],
     hint: [
-      '15 minutes before the end of the day, for whoever is still clocked in. Turn off if your clock-out closes automatically.',
-      '15 minutos antes do fim do dia, para quem ainda está com o ponto aberto. Desligue se o ponto da sua empresa fecha sozinho.',
-      '15 minutos antes del fin del día, para quien sigue marcado. Apágalo si la salida de tu empresa se cierra sola.',
+      '15 minutes before the end of the day and 15 minutes after, for whoever is still clocked in. After 45 minutes, admins and supervisors are told who. Turn off if your clock-out closes automatically.',
+      '15 minutos antes do fim do dia e 15 minutos depois, para quem ainda está com o ponto aberto. Depois de 45 minutos, admin e supervisores ficam sabendo quem é. Desligue se o ponto da sua empresa fecha sozinho.',
+      '15 minutos antes del fin del día y 15 minutos después, para quien sigue marcado. A los 45 minutos, admins y supervisores saben quién es. Apágalo si la salida de tu empresa se cierra sola.',
     ],
   },
   reminder_missed: {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getMyReminderPlan } from '@/app/actions/notifications'
+import { getMyReminderPlan, type ReminderPlan } from '@/app/actions/notifications'
 import { noticeText } from '@/lib/notifications/text'
 
 // Phone apps only (App Store / Google Play builds that include the
@@ -19,7 +19,7 @@ interface LocalNotificationsPlugin {
   requestPermissions(): Promise<{ display: string }>
   getPending(): Promise<{ notifications: { id: number }[] }>
   cancel(opts: { notifications: { id: number }[] }): Promise<void>
-  schedule(opts: { notifications: { id: number; title: string; body: string; schedule: { at: Date; allowWhileIdle?: boolean }; extra?: Record<string, string> }[] }): Promise<unknown>
+  schedule(opts: { notifications: { id: number; title: string; body: string; sound?: string; schedule: { at: Date; allowWhileIdle?: boolean }; extra?: Record<string, string> }[] }): Promise<unknown>
   addListener(event: string, cb: (e: { notification: { extra?: { url?: string } } }) => void): Promise<{ remove: () => void }>
 }
 
@@ -32,32 +32,68 @@ function plugin(): LocalNotificationsPlugin | null {
   return (cap.Plugins?.LocalNotifications as LocalNotificationsPlugin | undefined) ?? null
 }
 
-/** Clears our reminders and schedules the current plan. `justClocked` skips today's reminder that no longer applies. */
+const PLAN_KEY = 'orbit-reminder-plan' // last plan from the server, for clocking in or out with no signal
+
+function savePlan(plan: ReminderPlan | null) {
+  try {
+    if (plan) localStorage.setItem(PLAN_KEY, JSON.stringify(plan))
+    else localStorage.removeItem(PLAN_KEY)
+  } catch { /* storage blocked: works as long as there is signal */ }
+}
+function savedPlan(): ReminderPlan | null {
+  try { return JSON.parse(localStorage.getItem(PLAN_KEY) ?? 'null') } catch { return null }
+}
+
+/** The reminders that still make sense from now on. */
+function slotsToRing(plan: ReminderPlan, now: number, justClocked?: 'in' | 'out') {
+  const endOfToday = new Date(now); endOfToday.setHours(23, 59, 59, 999)
+  return plan.slots.filter(s => {
+    const at = new Date(s.at).getTime()
+    if (at <= now + 30_000) return false
+    const today = at <= endOfToday.getTime()
+    // "Still working?" only on a day this phone knows the person clocked in.
+    if (s.kind === 'out' && s.again) return today && (justClocked === 'in' || (!justClocked && plan.openToday))
+    if (!today) return true
+    if (justClocked === 'in' && s.kind === 'in') return false          // already clocked in
+    if (justClocked === 'out') return false                            // day is done
+    return true
+  })
+}
+
+/** Replaces our reminders with the current plan. `justClocked` skips today's reminders that no longer apply. */
 async function replan(ln: LocalNotificationsPlugin, justClocked?: 'in' | 'out') {
+  const perm = await ln.checkPermissions()
+  if (perm.display !== 'granted') return
+  let plan: ReminderPlan | null
+  try {
+    plan = await getMyReminderPlan()
+    savePlan(plan)
+  } catch {
+    // No signal. Just opened: what is scheduled stays. Just clocked: use the
+    // last plan, so the week's reminders are kept and today's are right.
+    if (!justClocked) return
+    plan = savedPlan()
+    if (!plan) return
+  }
   const pending = await ln.getPending()
   const ours = pending.notifications.filter(n => n.id >= BASE_ID && n.id < BASE_ID + 100)
   if (ours.length) await ln.cancel({ notifications: ours.map(n => ({ id: n.id })) })
-  const perm = await ln.checkPermissions()
-  if (perm.display !== 'granted') return
-  const plan = await getMyReminderPlan()
-  if (!plan || plan.slots.length === 0) return
+  if (!plan) return
   const lang = (plan.lang === 'pt' || plan.lang === 'es' ? plan.lang : 'en') as 'en' | 'pt' | 'es'
-  const now = Date.now()
-  const endOfToday = new Date(); endOfToday.setHours(23, 59, 59, 999)
-  const list = plan.slots
-    .filter(s => new Date(s.at).getTime() > now + 30_000)
-    .filter(s => {
-      const today = new Date(s.at).getTime() <= endOfToday.getTime()
-      if (!today) return true
-      if (justClocked === 'in' && s.kind === 'in') return false          // already clocked in
-      if (justClocked === 'out') return false                            // day is done
-      return true
-    })
-    .map((s, i) => {
-      const txt = noticeText(s.kind === 'in' ? 'clock_in_reminder' : 'clock_out_reminder', { time: s.time }, lang)
-      return { id: BASE_ID + i, title: txt.title, body: txt.body, schedule: { at: new Date(s.at), allowWhileIdle: true }, extra: { url: s.url } }
-    })
+  const list = slotsToRing(plan, Date.now(), justClocked).map((s, i) => {
+    const txt = noticeText(s.kind === 'in' ? 'clock_in_reminder' : 'clock_out_reminder', { time: s.time, again: s.again === true }, lang)
+    // iPhone: with no sound name the reminder arrives silent. This file isn't
+    // in the app on purpose, and then the phone plays its standard sound.
+    return { id: BASE_ID + i, title: txt.title, body: txt.body, sound: 'default.wav', schedule: { at: new Date(s.at), allowWhileIdle: true }, extra: { url: s.url } }
+  })
   if (list.length) await ln.schedule({ notifications: list })
+}
+
+// One at a time: opening the app and clocking in right away must not mix.
+let last: Promise<void> = Promise.resolve()
+function replanNext(ln: LocalNotificationsPlugin, justClocked?: 'in' | 'out') {
+  last = last.then(() => replan(ln, justClocked)).catch(() => {})
+  return last
 }
 
 export function NativeReminders() {
@@ -67,9 +103,9 @@ export function NativeReminders() {
     let listener: { remove: () => void } | null = null
     const onClock = (e: Event) => {
       const d = (e as CustomEvent).detail
-      replan(ln, d === 'in' || d === 'out' ? d : undefined).catch(() => {})
+      void replanNext(ln, d === 'in' || d === 'out' ? d : undefined)
     }
-    const onReplan = () => { replan(ln).catch(() => {}) }
+    const onReplan = () => { void replanNext(ln) }
     window.addEventListener('orbit:clock-changed', onClock)
     window.addEventListener('orbit:reminders-replan', onReplan)
     ;(async () => {
@@ -78,7 +114,7 @@ export function NativeReminders() {
           const url = e.notification.extra?.url
           if (url && url.startsWith('/')) window.location.href = url
         })
-        await replan(ln)
+        await replanNext(ln)
       } catch { /* never blocks the app */ }
     })()
     return () => {
