@@ -74,23 +74,70 @@ export async function queueIfOffline(
   return true
 }
 
+// Clock-ins refused for good (day off), as [entry id, employee id]. Kept on the
+// phone because their clock-out may only be queued, or sent, later on.
+const REFUSED_KEY = 'orbitops-refused-clock-ins'
+
+function readRefused(): Map<unknown, unknown> {
+  try {
+    return new Map<unknown, unknown>(JSON.parse(localStorage.getItem(REFUSED_KEY) ?? '[]'))
+  } catch {
+    return new Map<unknown, unknown>()
+  }
+}
+
+function rememberRefused(entryId: unknown, employeeId: unknown): void {
+  try {
+    const all = readRefused().set(entryId, employeeId)
+    localStorage.setItem(REFUSED_KEY, JSON.stringify(Array.from(all).slice(-50)))
+  } catch {
+    // Storage blocked or full: only this pass knows.
+  }
+}
+
+// Whether this login can see that person. If it can't (someone from another
+// company on a shared phone, or nobody signed in), "0 rows" proves nothing.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function canSee(supabase: any, employeeId: unknown): Promise<boolean> {
+  if (!employeeId) return false
+  const { data } = await supabase.from('profiles').select('id').eq('id', employeeId).maybeSingle()
+  return !!data
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function flushQueue(supabase: any): Promise<{ synced: number; failed: number }> {
   const queue = await getQueue()
   let synced = 0
   let failed = 0
+  // Clock-ins the server didn't take this time (no signal, or a shared phone
+  // now signed in as someone else): their clock-out waits with them.
+  const waiting = new Set<unknown>()
+  // Clock-ins refused for good (day off): there is nothing to clock out of.
+  const refused = readRefused()
   for (const action of queue) {
+    const isClock = action.table === 'time_entries'
+    const entryId = action.type === 'insert' ? action.payload.id : action.match?.id
+    if (isClock && action.type === 'update' && waiting.has(entryId)) {
+      failed++
+      continue
+    }
     try {
       if (action.type === 'insert') {
         const { error } = await supabase.from(action.table).insert(action.payload)
-        if (error) throw error
+        // This same clock-in is already there: an earlier try got through and
+        // only the answer was lost. It is saved, so move on to its clock-out.
+        const alreadySaved = isClock && error?.code === '23505' && String(error.message).includes('_pkey')
+        if (error && !alreadySaved) throw error
       } else {
-        let query = supabase.from(action.table).update(action.payload)
+        let query = supabase.from(action.table).update(action.payload, { count: 'exact' })
         for (const [key, value] of Object.entries(action.match ?? {})) {
           query = query.eq(key, value)
         }
-        const { error } = await query
+        const { error, count } = await query
         if (error) throw error
+        // "0 rows" is not an error for the server, but nothing was saved (the
+        // clock-in isn't there yet, or this login can't see it): keep it.
+        if (isClock && count === 0 && !(await canSee(supabase, refused.get(entryId)))) throw new Error('Clock-out not saved')
       }
       await removeAction(action.id)
       synced++
@@ -99,7 +146,13 @@ export async function flushQueue(supabase: any): Promise<{ synced: number; faile
       // (migration 057) and will never be accepted: drop it instead of
       // retrying forever. Everything else stays queued for the next try.
       if (String((err as { message?: string })?.message ?? '').includes('DAY_OFF')) {
+        if (isClock && action.type === 'insert') {
+          refused.set(entryId, action.payload.employee_id)
+          rememberRefused(entryId, action.payload.employee_id)
+        }
         await removeAction(action.id)
+      } else if (isClock && action.type === 'insert') {
+        waiting.add(entryId)
       }
       failed++
     }
