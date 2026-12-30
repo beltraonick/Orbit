@@ -5,7 +5,7 @@
 // Print…). iOS only opens that sheet right after a tap; when building the file
 // took too long for that, a "Share file" button appears for one more tap.
 
-function isIOSApp(): boolean {
+export function isIOSApp(): boolean {
   if (typeof window === 'undefined') return false
   const w = window as unknown as { Capacitor?: unknown; navigator: Navigator & { standalone?: boolean } }
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)

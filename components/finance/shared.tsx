@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { copyText } from '@/lib/copy-text'
 import { useFt } from '@/lib/i18n/use-ft'
 import type { FinKey } from '@/lib/i18n/dict/finance'
@@ -66,6 +67,32 @@ export function LinkActions({ url, title }: { url: string; title: string }) {
         </button>
       )}
       <a href={url} target="_blank" rel="noreferrer" className="text-xs font-medium text-secondary hover:text-primary">{t('open')}</a>
+    </div>
+  )
+}
+
+/** Shown right after "Send to client": the ways to get the link to the client. */
+export function SendLink({ url, title, text, email, onDone }: { url: string; title: string; text: string; email: string; onDone: () => void }) {
+  const { t } = useFt()
+  const [copied, setCopied] = useState(false)
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const body = encodeURIComponent(`${text}\n${url}`)
+  const way = 'flex items-center justify-center h-11 rounded-button border border-[var(--border)] bg-surface-elevated text-sm font-medium text-primary'
+  return (
+    <div className="space-y-4" data-testid="send-link">
+      <p className="text-sm text-secondary">{t('linkReadySub')}</p>
+      <p className="text-xs text-primary break-all rounded-input bg-surface-elevated border border-[var(--border)] px-4 py-3">{url}</p>
+      {canShare ? (
+        <Button className="w-full" onClick={() => navigator.share({ title, text, url }).catch(() => {})}>{t('share')}</Button>
+      ) : (
+        <Button className="w-full" onClick={async () => { if (await copyText(url)) setCopied(true) }}>{copied ? t('linkCopied') : t('copyLink')}</Button>
+      )}
+      <div className={`grid gap-3 ${canShare ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {canShare && <button type="button" className={way} onClick={async () => { if (await copyText(url)) setCopied(true) }}>{copied ? t('linkCopied') : t('copyLink')}</button>}
+        <a className={way} href={`sms:?&body=${body}`}>{t('byText')}</a>
+        <a className={way} href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(title)}&body=${body}`}>{t('byEmail')}</a>
+      </div>
+      <button type="button" className="w-full text-sm text-secondary" onClick={onDone}>{t('done')}</button>
     </div>
   )
 }

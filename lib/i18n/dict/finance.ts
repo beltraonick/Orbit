@@ -101,6 +101,15 @@ const en = {
   youReceive: 'You receive {net} (fee {fee})',
   lastError: 'The last payment attempt failed. The client can try again.',
   stageOf: 'stage {i} of {n}',
+  edit: 'Edit',
+  editInvoice: 'Edit draft',
+  stageAmountLocked: 'This is a contract stage: the amount is the one the client signed.',
+  linkReady: 'Invoice #{n} is ready',
+  linkReadySub: 'Orbit does not message the client. Send this link by text, WhatsApp or email.',
+  byEmail: 'Email',
+  byText: 'Text',
+  done: 'Done',
+  inviteText: 'Hi{name}, here is invoice #{n} from {company}: {amount}.',
 
   // pay crew
   payCrewIntro: 'Pay everyone from a finalized pay period with one bank payment. Each person gets the money in their own bank account.',
@@ -178,6 +187,30 @@ const en = {
   invoiceNotSent: 'This invoice is not ready yet.',
   onlineNotReady: 'Online payment is not turned on for this company yet. Pay them the usual way.',
   securePay: 'Payments are processed securely by Stripe.',
+  docInvoice: 'INVOICE',
+  docPaid: 'PAID',
+  docBillTo: 'Bill to',
+  docIssued: 'Invoice date',
+  docPaidOn: 'Paid on',
+  docReference: 'Reference',
+  docChangeOrder: 'Approved change order',
+  docContractTotal: 'Contract total: {total}',
+  docDescription: 'Description',
+  docQty: 'Qty',
+  docUnit: 'Unit price',
+  docAmount: 'Amount',
+  docSubtotal: 'Subtotal',
+  docDiscount: 'Discount',
+  docTotal: 'Total',
+  docHowToPay: 'How to pay',
+  docPayOnline: 'Pay online: {url}',
+  docContactToPay: 'To pay this invoice, contact {company}.',
+  docPage: 'Page {i} of {n}',
+  docDownload: 'Download PDF',
+  docDraftPreview: 'Draft: only you can see this. Send it when it looks right.',
+  docVia: 'Sent with Orbit Constructions',
+  docPreview: 'Preview',
+  overdue: 'Overdue since {date}',
   back: 'Back',
 
   // public / employee: get paid
@@ -196,6 +229,7 @@ const en = {
   errGeneric: 'Something went wrong. Please try again.',
   errAmount: 'Enter an amount greater than zero.',
   errTitle: 'Enter a title.',
+  errAlreadyBilled: 'This change order was already billed. Cancel the other invoice first.',
   errStripe: 'Stripe did not answer. Please try again in a minute.',
 }
 
@@ -296,6 +330,15 @@ const pt: Dict = {
   youReceive: 'Você recebe {net} (taxa {fee})',
   lastError: 'A última tentativa de pagamento falhou. O cliente pode tentar de novo.',
   stageOf: 'etapa {i} de {n}',
+  edit: 'Editar',
+  editInvoice: 'Editar rascunho',
+  stageAmountLocked: 'É uma etapa do contrato: o valor é o que o cliente assinou.',
+  linkReady: 'Cobrança nº {n} pronta',
+  linkReadySub: 'O Orbit não avisa o cliente. Mande este link por mensagem, WhatsApp ou e-mail.',
+  byEmail: 'E-mail',
+  byText: 'Mensagem',
+  done: 'Pronto',
+  inviteText: 'Olá{name}, aqui está a cobrança nº {n} de {company}: {amount}.',
 
   payCrewIntro: 'Pague todo mundo de uma folha fechada com um só pagamento pelo banco. Cada pessoa recebe na própria conta bancária.',
   choosePeriod: 'Período da folha',
@@ -369,6 +412,30 @@ const pt: Dict = {
   invoiceNotSent: 'Esta cobrança ainda não está pronta.',
   onlineNotReady: 'O pagamento online ainda não foi ativado por esta empresa. Pague do jeito de sempre.',
   securePay: 'Pagamento processado com segurança pelo Stripe.',
+  docInvoice: 'FATURA',
+  docPaid: 'PAGA',
+  docBillTo: 'Cobrar de',
+  docIssued: 'Emitida em',
+  docPaidOn: 'Paga em',
+  docReference: 'Referência',
+  docChangeOrder: 'Change order aprovado',
+  docContractTotal: 'Total do contrato: {total}',
+  docDescription: 'Descrição',
+  docQty: 'Qtd.',
+  docUnit: 'Preço unit.',
+  docAmount: 'Valor',
+  docSubtotal: 'Subtotal',
+  docDiscount: 'Desconto',
+  docTotal: 'Total',
+  docHowToPay: 'Como pagar',
+  docPayOnline: 'Pague online: {url}',
+  docContactToPay: 'Para pagar esta fatura, fale com {company}.',
+  docPage: 'Página {i} de {n}',
+  docDownload: 'Baixar PDF',
+  docDraftPreview: 'Rascunho: só você vê. Envie quando estiver certo.',
+  docVia: 'Enviado pelo Orbit Constructions',
+  docPreview: 'Ver como fica',
+  overdue: 'Venceu em {date}',
   back: 'Voltar',
 
   getPaidTitle: 'Receber pelo Orbit',
@@ -385,6 +452,7 @@ const pt: Dict = {
   errGeneric: 'Algo deu errado. Tente de novo.',
   errAmount: 'Digite um valor maior que zero.',
   errTitle: 'Digite um título.',
+  errAlreadyBilled: 'Este change order já foi cobrado. Cancele a outra cobrança primeiro.',
   errStripe: 'O Stripe não respondeu. Tente de novo em um minuto.',
 }
 
@@ -482,6 +550,15 @@ const es: Dict = {
   youReceive: 'Recibes {net} (comisión {fee})',
   lastError: 'El último intento de pago falló. El cliente puede intentarlo de nuevo.',
   stageOf: 'etapa {i} de {n}',
+  edit: 'Editar',
+  editInvoice: 'Editar borrador',
+  stageAmountLocked: 'Es una etapa del contrato: el monto es el que firmó el cliente.',
+  linkReady: 'Cobro n.º {n} listo',
+  linkReadySub: 'Orbit no avisa al cliente. Envía este enlace por mensaje, WhatsApp o correo.',
+  byEmail: 'Correo',
+  byText: 'Mensaje',
+  done: 'Listo',
+  inviteText: 'Hola{name}, aquí está el cobro n.º {n} de {company}: {amount}.',
 
   payCrewIntro: 'Paga a todos de una nómina cerrada con un solo pago bancario. Cada persona recibe en su propia cuenta.',
   choosePeriod: 'Período de nómina',
@@ -555,6 +632,30 @@ const es: Dict = {
   invoiceNotSent: 'Este cobro todavía no está listo.',
   onlineNotReady: 'Esta empresa todavía no activó los pagos en línea. Págales como siempre.',
   securePay: 'Pagos procesados de forma segura por Stripe.',
+  docInvoice: 'FACTURA',
+  docPaid: 'PAGADA',
+  docBillTo: 'Cobrar a',
+  docIssued: 'Fecha',
+  docPaidOn: 'Pagada el',
+  docReference: 'Referencia',
+  docChangeOrder: 'Change order aprobado',
+  docContractTotal: 'Total del contrato: {total}',
+  docDescription: 'Descripción',
+  docQty: 'Cant.',
+  docUnit: 'Precio unit.',
+  docAmount: 'Monto',
+  docSubtotal: 'Subtotal',
+  docDiscount: 'Descuento',
+  docTotal: 'Total',
+  docHowToPay: 'Cómo pagar',
+  docPayOnline: 'Paga en línea: {url}',
+  docContactToPay: 'Para pagar esta factura, comunícate con {company}.',
+  docPage: 'Página {i} de {n}',
+  docDownload: 'Descargar PDF',
+  docDraftPreview: 'Borrador: solo tú lo ves. Envíalo cuando esté bien.',
+  docVia: 'Enviado con Orbit Constructions',
+  docPreview: 'Vista previa',
+  overdue: 'Venció el {date}',
   back: 'Volver',
 
   getPaidTitle: 'Cobrar por Orbit',
@@ -571,6 +672,7 @@ const es: Dict = {
   errGeneric: 'Algo salió mal. Inténtalo de nuevo.',
   errAmount: 'Escribe un monto mayor que cero.',
   errTitle: 'Escribe un título.',
+  errAlreadyBilled: 'Este change order ya se cobró. Cancela primero el otro cobro.',
   errStripe: 'Stripe no respondió. Inténtalo de nuevo en un minuto.',
 }
 
@@ -602,8 +704,9 @@ export function money(cents: number): string {
   return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 }
 
-export function fmtDate(iso: string | null | undefined, locale: FinLocale): string {
+/** `tz` is only for the server, which runs in UTC: without it, 8 PM in New York prints as the next day. */
+export function fmtDate(iso: string | null | undefined, locale: FinLocale, tz?: string): string {
   if (!iso) return ''
   const d = iso.length === 10 ? new Date(iso + 'T12:00:00') : new Date(iso)
-  return d.toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric', ...(tz && iso.length !== 10 ? { timeZone: tz } : {}) })
 }

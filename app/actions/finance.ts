@@ -5,7 +5,7 @@ import { appBaseUrl } from '@/lib/app-url'
 import { paymentsEnabledFor, payoutFeeCents, invoiceFeeCents } from '@/lib/payments/config'
 import { connectConfigured, createDashboardLink, createCheckout } from '@/lib/payments/stripe-connect'
 import {
-  db, newToken, toCents, nextNumber, ensureAccountRow, findAccount, refreshAccount, onboardingUrl, accountReady,
+  db, newToken, toCents, nextNumber, settleInvoiceNumber, companyName, ensureAccountRow, findAccount, refreshAccount, onboardingUrl, accountReady,
   sendBatchTransfers, type PaymentAccountRow, type InvoiceRow,
 } from '@/lib/payments/service'
 import type { FinKey } from '@/lib/i18n/dict/finance'
@@ -211,6 +211,7 @@ export async function listInvoices() {
   const invoiced = new Set((inv.data ?? []).filter(i => i.change_order_id && i.status !== 'void').map(i => i.change_order_id as string))
   const stagesOf = new Map((contracts.data ?? []).map(c => [c.id as string, ((c.milestones as unknown[]) ?? []).length]))
   return {
+    companyName: await companyName(u.company_id),
     invoices: (inv.data ?? []).map(i => ({ ...i, stage_count: i.contract_id ? stagesOf.get(i.contract_id as string) ?? 0 : 0 })),
     projects: projs.data ?? [],
     changeOrders: (cos.data ?? []).filter(c => !invoiced.has(c.id as string)),
@@ -225,6 +226,8 @@ export async function previewInvoiceFee(amountUsd: number) {
 }
 
 export async function saveInvoice(input: {
+  /** A draft being edited. Sent invoices never change. */
+  id?: string | null
   projectId: string | null
   changeOrderId: string | null
   title: string
@@ -234,7 +237,7 @@ export async function saveInvoice(input: {
   clientName: string
   clientEmail: string
   send: boolean
-}): Promise<Err | { ok: true; token: string }> {
+}): Promise<Err | { ok: true; id: string; token: string; number: number }> {
   const u = admin()
   if (!u) return ERR('errGeneric')
   const title = input.title.trim().slice(0, 200)
@@ -251,25 +254,45 @@ export async function saveInvoice(input: {
     const { data: co } = await db().from('change_orders').select('id').eq('id', changeOrderId).eq('company_id', u.company_id).eq('status', 'approved').maybeSingle()
     if (!co) changeOrderId = null
   }
+  if (changeOrderId) {
+    // Another tab or phone may have billed this change order already.
+    let q = db().from('invoices').select('id').eq('company_id', u.company_id).eq('change_order_id', changeOrderId).neq('status', 'void')
+    if (input.id) q = q.neq('id', input.id)
+    const { data: billed } = await q.limit(1)
+    if (billed?.length) return ERR('errAlreadyBilled')
+  }
   const now = new Date().toISOString()
-  const { data, error } = await db().from('invoices').insert({
-    company_id: u.company_id,
+  const fields = {
     project_id: projectId,
     change_order_id: changeOrderId,
-    number: await nextNumber('invoices', u.company_id),
     title,
     notes: input.notes.trim().slice(0, 4000) || null,
     amount_cents: amount,
     due_date: /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate ?? '') ? input.dueDate : null,
     client_name: input.clientName.trim().slice(0, 200) || null,
     client_email: input.clientEmail.trim().toLowerCase().slice(0, 200) || null,
-    status: input.send ? 'sent' : 'draft',
-    sent_at: input.send ? now : null,
+    ...(input.send ? { status: 'sent', sent_at: now } : {}),
+  }
+  if (input.id) {
+    const { data: cur } = await db().from('invoices').select('contract_id, amount_cents').eq('id', input.id).eq('company_id', u.company_id).eq('status', 'draft').maybeSingle()
+    if (!cur) return ERR('errGeneric')
+    // A contract stage keeps the amount the client signed.
+    if (cur.contract_id) fields.amount_cents = Number(cur.amount_cents)
+    const { data, error } = await db().from('invoices').update(fields).eq('id', input.id).eq('company_id', u.company_id).eq('status', 'draft')
+      .select('id, public_token, number').maybeSingle()
+    if (error || !data) return ERR('errGeneric')
+    return { ok: true, id: data.id as string, token: data.public_token as string, number: Number(data.number) }
+  }
+  const { data, error } = await db().from('invoices').insert({
+    ...fields,
+    company_id: u.company_id,
+    number: await nextNumber('invoices', u.company_id),
     public_token: newToken(),
     created_by: u.id,
-  }).select('public_token').single()
+  }).select('id, public_token, number').single()
   if (error || !data) return ERR('errGeneric')
-  return { ok: true, token: data.public_token as string }
+  const number = await settleInvoiceNumber(u.company_id, data.id as string, Number(data.number))
+  return { ok: true, id: data.id as string, token: data.public_token as string, number }
 }
 
 export async function sendInvoice(id: string) {
@@ -547,9 +570,9 @@ export async function getClientFinance() {
   const d = db()
   const [con, inv] = await Promise.all([
     d.from('contracts').select('id, number, title, total_cents, status, public_token, sent_at, client_signed_at, client_signed_name, project:project_id(name)')
-      .eq('company_id', u.company_id).ilike('client_email', email).in('status', ['sent', 'signed']).order('created_at', { ascending: false }),
+      .eq('company_id', u.company_id).eq('client_email', email).in('status', ['sent', 'signed']).order('created_at', { ascending: false }),
     d.from('invoices').select('id, number, title, amount_cents, status, public_token, due_date, paid_at, project:project_id(name)')
-      .eq('company_id', u.company_id).ilike('client_email', email).in('status', ['sent', 'processing', 'paid']).order('created_at', { ascending: false }),
+      .eq('company_id', u.company_id).eq('client_email', email).in('status', ['sent', 'processing', 'paid']).order('created_at', { ascending: false }),
   ])
   return { contracts: con.data ?? [], invoices: (inv.data ?? []) as unknown as (Pick<InvoiceRow, 'id' | 'number' | 'title' | 'amount_cents' | 'status' | 'public_token' | 'due_date' | 'paid_at'> & { project: { name: string } | null })[] }
 }

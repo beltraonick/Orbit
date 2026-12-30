@@ -3,6 +3,7 @@
 import { dateLocale } from '@/lib/date-locale'
 import { askConfirm, confirmDelete } from '@/lib/confirm'
 import { saveFile } from '@/lib/save-file'
+import type { PayrollPerson } from '@/lib/pdf/payroll-invoice'
 
 import { usePersistentState, oneOf } from '@/lib/use-persistent-state'
 import { T, Tr, useTx } from '@/lib/i18n/literal'
@@ -48,25 +49,6 @@ function downloadCSV(filename: string, csvContent: string) {
   const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
   // Download on a computer; iPhone share sheet in the app (see lib/save-file).
   void saveFile(blob, filename, 'text/csv')
-}
-
-// Renders the invoice HTML off-screen and turns it into a PDF to share.
-async function invoiceToPdf(html: string, fileName: string) {
-  const frame = document.createElement('iframe')
-  frame.setAttribute('style', 'position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0;visibility:hidden')
-  document.body.appendChild(frame)
-  try {
-    await new Promise<void>(resolve => { frame.onload = () => resolve(); frame.srcdoc = html })
-    const body = frame.contentDocument?.body
-    if (!body) throw new Error('no body')
-    const { buildPdf } = await import('@/components/SharePdfButton')
-    const file = await buildPdf(body, fileName)
-    await saveFile(file, fileName, 'application/pdf')
-  } catch (err) {
-    console.error('[invoice pdf]', err)
-  } finally {
-    frame.remove()
-  }
 }
 
 function escapeCSV(v: string | number | null | undefined): string {
@@ -192,6 +174,7 @@ export function PayrollManager() {
   const [finalizedAt, setFinalizedAt] = useState<string | null>(null)
   const [finalizedByName, setFinalizedByName] = useState<string | null>(null)
   const [finalizing, setFinalizing] = useState(false)
+  const [makingInvoice, setMakingInvoice] = useState(false)
   const [finalizeError, setFinalizeError] = useState('')
   // Shown right after "Mark as Paid": which period employees see next.
   const [nextPeriodNote, setNextPeriodNote] = useState('')
@@ -693,208 +676,61 @@ export function PayrollManager() {
     downloadCSV(`Payroll_${label}.csv`, csv)
   }
 
-  function printInvoice() {
-    const periodLabel = periodStart && periodEnd ? `${fmtDateLong(periodStart)} to ${fmtDateLong(periodEnd)}` : ''
-
-    const perPerson = summaries.map(s => {
-      const personRows = rows.filter(r => r.personId === s.personId)
-      const personManual = manualRows.filter(m => m.personId === s.personId)
-      const personReimbs = reimbRows.filter(r => r.personId === s.personId)
-      const hasOvertime = s.overtimePay > 0
-      const manualTotal = personManual.reduce((sum, m) => sum + m.amount, 0)
-      const reimbPersonTotal = personReimbs.reduce((sum, r) => sum + r.amount, 0)
-
-      const payrollRows = personRows.map(r =>
-        `<tr>
-          <td class="tag payroll">PAYROLL</td>
-          <td class="desc">${fmtDate(r.date)} · ${r.projectName}${r.notes ? ' · ' + r.notes : ''}${
-            r.payMode === 'daily'
-              ? ` · ${r.fullDay ? 'Full day' : 'Half day'}`
-              : r.hoursWorked ? ` · ${r.hoursWorked.toFixed(1)}h` : ''
-          }</td>
-          <td class="amount">${fmt$(r.totalPay)}</td>
-        </tr>`
-      ).join('')
-
-      const overtimeRow = hasOvertime
-        ? `<tr>
-            <td class="tag overtime">OVERTIME</td>
-            <td class="desc">Overtime - ${periodLabel}</td>
-            <td class="amount">${fmt$(s.overtimePay)}</td>
-          </tr>`
-        : ''
-
-      const manualCompRows = personManual.map(m =>
-        `<tr>
-          <td class="tag manual">MANUAL</td>
-          <td class="desc">${fmtDate(m.date)} · ${CATEGORY_LABELS[m.category]}${m.projectName ? ' · ' + m.projectName : ''} · ${m.description}</td>
-          <td class="amount">${fmt$(m.amount)}</td>
-        </tr>`
-      ).join('')
-
-      const reimbExpRows = personReimbs.map(r =>
-        `<tr>
-          <td class="tag reimb">REIMB</td>
-          <td class="desc">${fmtDate(r.date)}${r.projectName ? ' · ' + r.projectName : ''} · ${r.description}</td>
-          <td class="amount">${fmt$(r.amount)}</td>
-        </tr>`
-      ).join('')
-
-      return `
-        <div class="section">
-          <h2 class="name">${s.personName} <span class="pay-type">${s.payMode === 'daily' ? 'Daily Rate' : 'Hourly Rate'}</span></h2>
-          <table>
-            <thead>
-              <tr class="th-row">
-                <th>TYPE</th><th>DESCRIPTION</th><th>AMOUNT</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${payrollRows}
-              ${overtimeRow}
-              ${manualCompRows}
-              ${reimbExpRows}
-            </tbody>
-            <tfoot>
-              <tr class="subtotal">
-                <td colspan="2">SUBTOTAL</td>
-                <td class="amount">${fmt$(s.totalPay + s.overtimePay + manualTotal + reimbPersonTotal)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>`
-    }).join('')
-
-    // People who ONLY have manual compensation or reimbursements get their own
-    // section, since they never appear in `summaries`.
-    const extraPeopleIds = Array.from(new Set([
-      ...manualRows.filter(m => !summaries.some(s => s.personId === m.personId)).map(m => m.personId),
-      ...reimbRows.filter(r => !summaries.some(s => s.personId === r.personId)).map(r => r.personId),
-    ]))
-    const manualOnlyPeople = extraPeopleIds
-    const manualOnlySections = manualOnlyPeople.map(personId => {
-      const personManual = manualRows.filter(m => m.personId === personId)
-      const personReimbs2 = reimbRows.filter(r => r.personId === personId)
-      const personName = personManual[0]?.personName ?? personReimbs2[0]?.personName ?? 'Unknown'
-      const manualTotal = personManual.reduce((sum, m) => sum + m.amount, 0)
-      const reimbPersonTotal2 = personReimbs2.reduce((sum, r) => sum + r.amount, 0)
-      const manualCompRows = personManual.map(m =>
-        `<tr>
-          <td class="tag manual">MANUAL</td>
-          <td class="desc">${fmtDate(m.date)} · ${CATEGORY_LABELS[m.category]}${m.projectName ? ' · ' + m.projectName : ''} · ${m.description}</td>
-          <td class="amount">${fmt$(m.amount)}</td>
-        </tr>`
-      ).join('')
-      const reimbExpRows2 = personReimbs2.map(r =>
-        `<tr>
-          <td class="tag reimb">REIMB</td>
-          <td class="desc">${fmtDate(r.date)}${r.projectName ? ' · ' + r.projectName : ''} · ${r.description}</td>
-          <td class="amount">${fmt$(r.amount)}</td>
-        </tr>`
-      ).join('')
-      return `
-        <div class="section">
-          <h2 class="name">${personName} <span class="pay-type">Manual / Reimbursement</span></h2>
-          <table>
-            <thead>
-              <tr class="th-row">
-                <th>TYPE</th><th>DESCRIPTION</th><th>AMOUNT</th>
-              </tr>
-            </thead>
-            <tbody>${manualCompRows}${reimbExpRows2}</tbody>
-            <tfoot>
-              <tr class="subtotal">
-                <td colspan="2">SUBTOTAL</td>
-                <td class="amount">${fmt$(manualTotal + reimbPersonTotal2)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>`
-    }).join('')
-
-    const html = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Payroll Invoice – ${periodLabel}</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; color: #1c1c1e; padding: 32px; }
-  .header { margin-bottom: 28px; border-bottom: 2px solid #1c1c1e; padding-bottom: 16px; }
-  .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
-  .header .period { font-size: 13px; color: #6e6e73; }
-  .totals-bar { display: flex; gap: 12px; margin-bottom: 28px; }
-  .total-box { flex: 1; background: #f5f5f7; border-radius: 12px; padding: 14px 16px; }
-  .total-box .label { font-size: 10px; font-weight: 600; color: #6e6e73; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-  .total-box .value { font-size: 20px; font-weight: 700; color: #1c1c1e; }
-  .section { margin-bottom: 24px; page-break-inside: avoid; border-radius: 12px; overflow: hidden; border: 1px solid #d1d1d6; }
-  .section .name { background: #1c1c1e; color: white; padding: 10px 14px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-  .pay-type { font-size: 10px; font-weight: 500; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 20px; }
-  .section table { width: 100%; border-collapse: collapse; }
-  .th-row th { background: #f5f5f7; color: #6e6e73; text-align: left; padding: 7px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
-  .th-row th:last-child { text-align: right; }
-  .section table td { padding: 8px 12px; border-bottom: 1px solid #f5f5f7; }
-  .section table td.amount { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .tag { font-size: 10px; font-weight: 600; text-transform: uppercase; white-space: nowrap; padding: 3px 8px !important; border-radius: 6px; }
-  .tag.payroll { background: #e5f0ff; color: #0066cc; }
-  .tag.overtime { background: #fff3e0; color: #e65100; }
-  .tag.manual { background: #f0e5ff; color: #6600cc; }
-  .tag.reimb { background: #e5ffe5; color: #006600; }
-  .subtotal td { font-weight: 700; background: #f5f5f7; }
-  .subtotal td:first-child { text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6e6e73; }
-  .grand-total { margin-top: 20px; text-align: right; font-size: 18px; font-weight: 700; border-top: 2px solid #1c1c1e; padding-top: 12px; }
-  @media print { body { padding: 0; } }
-</style>
-</head>
-<body>
-<div class="header">
-  <h1>PAYROLL SUMMARY</h1>
-  <div class="period">Pay Period: ${periodLabel}</div>
-</div>
-<div class="totals-bar">
-  <div class="total-box">
-    <div class="label">Total People</div>
-    <div class="value">${new Set([...rows.map(r => r.personId), ...manualRows.map(r => r.personId)]).size}</div>
-  </div>
-  <div class="total-box">
-    <div class="label">Payroll Total</div>
-    <div class="value">${fmt$(calculatedTotal)}</div>
-  </div>
-  <div class="total-box">
-    <div class="label">Overtime Total</div>
-    <div class="value">${fmt$(overtimeTotal)}</div>
-  </div>
-  <div class="total-box">
-    <div class="label">Manual Comp Total</div>
-    <div class="value">${fmt$(manualCompTotal)}</div>
-  </div>
-  ${reimbTotal > 0 ? `<div class="total-box">
-    <div class="label">Reimbursements</div>
-    <div class="value">${fmt$(reimbTotal)}</div>
-  </div>` : ''}
-  <div class="total-box">
-    <div class="label">Invoice Total</div>
-    <div class="value">${fmt$(grandTotal + overtimeTotal)}</div>
-  </div>
-</div>
-${perPerson}
-${manualOnlySections}
-<div class="grand-total">TOTAL: ${fmt$(grandTotal + overtimeTotal)}</div>
-</body>
-</html>`
-
-    // iPhone app: no pop-up windows or printing there — turn the invoice
-    // into a real PDF file and open the share sheet instead.
-    if (typeof window !== 'undefined' && (window as unknown as { Capacitor?: unknown }).Capacitor) {
-      void invoiceToPdf(html, `invoice-${periodStart}.pdf`)
-      return
-    }
-    const win = window.open('', '_blank')
-    if (win) {
-      win.document.write(html)
-      win.document.close()
-      win.focus()
-      setTimeout(() => win.print(), 500)
+  // Builds a real PDF file (lib/pdf/payroll-invoice): download on a computer,
+  // share sheet on the iPhone. Only prints the numbers shown on this screen.
+  async function printInvoice() {
+    if (makingInvoice) return
+    setMakingInvoice(true)
+    try {
+      const { data: company } = await createClient().from('companies').select('name').eq('id', companyId).maybeSingle()
+      const byId = new Map<string, PayrollPerson>()
+      const person = (id: string, name: string, kind: string) => {
+        const p = byId.get(id) ?? { name, kind, lines: [], payroll: 0, extra: 0, reimbursed: 0 }
+        byId.set(id, p)
+        return p
+      }
+      for (const r of rows) {
+        const p = person(r.personId, r.personName, r.payMode === 'daily' ? 'Daily rate' : 'Hourly rate')
+        const worked = r.payMode === 'daily'
+          ? (r.dailyPayCapped ? 'Already counted in that day' : r.fullDay ? 'Full day' : 'Half day')
+          : r.hoursWorked ? `${r.hoursWorked.toFixed(2)} hours` : ''
+        p.lines.push({ date: fmtDate(r.date), type: 'Payroll', text: [r.projectName, worked, r.notes].filter(Boolean).join(' · '), amount: r.totalPay })
+        p.payroll += r.totalPay
+      }
+      for (const s of summaries) {
+        const p = byId.get(s.personId)
+        if (!p || !(s.overtimePay > 0)) continue
+        p.lines.push({ date: '', type: 'Overtime', text: 'Hours beyond a full day in this period', amount: s.overtimePay })
+        p.payroll += s.overtimePay
+      }
+      for (const m of manualRows) {
+        const p = person(m.personId, m.personName, 'Extras')
+        p.lines.push({ date: fmtDate(m.date), type: CATEGORY_LABELS[m.category], text: [m.projectName, m.description].filter(Boolean).join(' · '), amount: m.amount })
+        p.extra += m.amount
+      }
+      for (const r of reimbRows) {
+        const p = person(r.personId, r.personName, 'Reimbursement')
+        p.lines.push({ date: fmtDate(r.date), type: 'Reimbursement', text: [r.projectName, r.description].filter(Boolean).join(' · '), amount: r.amount })
+        p.reimbursed += r.amount
+      }
+      const { renderPayrollInvoicePdf } = await import('@/lib/pdf/payroll-invoice')
+      const pdf = renderPayrollInvoicePdf({
+        company: (company?.name as string | undefined) ?? '',
+        period: periodStart && periodEnd ? `${fmtDateLong(periodStart)} to ${fmtDateLong(periodEnd)}` : '',
+        issued: fmtDateLong(toDateStr(new Date())),
+        people: Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name)),
+        payrollTotal: calculatedTotal,
+        overtimeTotal,
+        extraTotal: manualCompTotal,
+        reimbursedTotal: reimbTotal,
+        total: grandTotal + overtimeTotal,
+      })
+      await saveFile(new Blob([pdf], { type: 'application/pdf' }), `invoice-${periodStart}.pdf`, 'application/pdf')
+    } catch (err) {
+      console.error('[invoice pdf]', err)
+      window.alert(t('common.pdf.error'))
+    } finally {
+      setMakingInvoice(false)
     }
   }
 
@@ -949,6 +785,7 @@ ${manualOnlySections}
               </button>
               <button
                 onClick={printInvoice}
+                disabled={makingInvoice}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-button bg-brand text-white text-sm hover:opacity-90 transition-opacity"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 flex-shrink-0">

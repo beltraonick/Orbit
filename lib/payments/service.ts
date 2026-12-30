@@ -3,7 +3,7 @@ import { randomBytes, createHash } from 'crypto'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { notifyProfiles } from '@/lib/push'
 import {
-  createAccount, getAccount, createOnboardingLink, createCheckout, getPaymentIntent, createTransfer,
+  connectConfigured, createAccount, getAccount, createOnboardingLink, createCheckout, getPaymentIntent, createTransfer,
   type ConnectAccount,
 } from './stripe-connect'
 import { invoiceFeeCents, type PayMethod } from './config'
@@ -44,6 +44,11 @@ export async function findAccount(companyId: string, ownerType: OwnerType, owner
   const { data } = await db().from('payment_accounts').select('*')
     .eq('company_id', companyId).eq('owner_type', ownerType).eq('owner_id', ownerId).maybeSingle()
   return (data as PaymentAccountRow | null) ?? null
+}
+
+/** The company finished its Stripe setup, so its clients can pay online. */
+export async function canPayOnline(companyId: string): Promise<boolean> {
+  return connectConfigured() && accountReady(await findAccount(companyId, 'company', companyId))
 }
 
 export async function ensureAccountRow(companyId: string, ownerType: OwnerType, ownerId: string, ownerName: string | null): Promise<PaymentAccountRow> {
@@ -112,6 +117,26 @@ export function contractHash(c: { title: string; body: string; total_cents: numb
 export async function nextNumber(table: 'contracts' | 'invoices', companyId: string): Promise<number> {
   const { data } = await db().from(table).select('number').eq('company_id', companyId).order('number', { ascending: false }).limit(1)
   return ((data?.[0]?.number as number | undefined) ?? 0) + 1
+}
+
+/** Two invoices created at the same moment get the same number: the later one moves to the next free number. */
+export async function settleInvoiceNumber(companyId: string, id: string, number: number): Promise<number> {
+  let n = number
+  for (let i = 0; i < 8; i++) {
+    const { data } = await db().from('invoices').select('id').eq('company_id', companyId).eq('number', n)
+      .order('created_at', { ascending: true }).order('id', { ascending: true }).limit(1)
+    if (!data?.length || data[0].id === id) return n
+    n = await nextNumber('invoices', companyId)
+    await db().from('invoices').update({ number: n }).eq('id', id)
+  }
+  return n
+}
+
+/** Time zone of the company (Settings), for dates printed on the server. */
+export async function companyTimeZone(companyId: string): Promise<string> {
+  const { data } = await db().from('company_document_settings').select('timezone').eq('company_id', companyId).maybeSingle()
+  const tz = (data?.timezone as string | undefined) || 'America/New_York'
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return tz } catch { return 'America/New_York' }
 }
 
 export async function companyAdmins(companyId: string) {

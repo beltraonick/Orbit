@@ -9,16 +9,20 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { askConfirm } from '@/lib/confirm'
 import { useFt } from '@/lib/i18n/use-ft'
 import { money, fmtDate } from '@/lib/i18n/dict/finance'
+import { toDateStr } from '@/lib/employee-period'
 import { listInvoices, saveInvoice, sendInvoice, voidInvoice, markInvoicePaidOutside, previewInvoiceFee } from '@/app/actions/finance'
-import { Modal, StatusBadge, LinkActions, Textarea } from './shared'
+import { Modal, StatusBadge, LinkActions, Textarea, SendLink } from './shared'
 
 type Data = NonNullable<Awaited<ReturnType<typeof listInvoices>>>
 type Invoice = Data['invoices'][number]
+type Ready = { token: string; number: number; title: string; cents: number; clientName: string; clientEmail: string }
 
 export function InvoicesTab() {
   const { t, locale } = useFt()
   const [data, setData] = useState<Data | null>(null)
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Invoice | null>(null)
+  const [ready, setReady] = useState<Ready | null>(null)
   const [paying, setPaying] = useState<Invoice | null>(null)
   const load = useCallback(() => listInvoices().then(setData), [])
   useEffect(() => { load() }, [load])
@@ -60,13 +64,25 @@ export function InvoicesTab() {
                         {i.outside_note ? ` · ${i.outside_note}` : ''}
                       </p>
                     )}
-                    {i.status === 'sent' && i.due_date && <p className="text-xs text-tertiary mt-1">{t('due', { date: fmtDate(i.due_date, locale) })}</p>}
+                    {i.status === 'sent' && i.due_date && (
+                      <p className={`text-xs mt-1 ${i.due_date < toDateStr(new Date()) ? 'text-danger' : 'text-tertiary'}`}>
+                        {t(i.due_date < toDateStr(new Date()) ? 'overdue' : 'due', { date: fmtDate(i.due_date, locale) })}
+                      </p>
+                    )}
                     {i.status === 'sent' && i.last_error && <p className="text-xs text-danger mt-1">{t('lastError')}</p>}
                     {(i.status === 'sent' || i.status === 'processing' || i.status === 'paid') && <div className="mt-2"><LinkActions url={url} title={i.title} /></div>}
                     {(i.status === 'draft' || i.status === 'sent') && (
                       <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2">
                         {i.status === 'draft' && (
-                          <button className="text-xs text-brand font-medium" onClick={async () => { await sendInvoice(i.id); load() }} data-testid="invoice-send">{t('sendToClient')}</button>
+                          <>
+                            <button className="text-xs text-brand font-medium" onClick={async () => {
+                              await sendInvoice(i.id)
+                              setReady({ token: i.public_token, number: i.number, title: i.title, cents: Number(i.amount_cents), clientName: i.client_name ?? '', clientEmail: i.client_email ?? '' })
+                              load()
+                            }} data-testid="invoice-send">{t('sendToClient')}</button>
+                            <button className="text-xs text-brand font-medium" onClick={() => setEditing(i)} data-testid="invoice-edit">{t('edit')}</button>
+                            <a className="text-xs text-secondary hover:text-primary" href={url} target="_blank" rel="noreferrer" data-testid="invoice-preview">{t('docPreview')}</a>
+                          </>
                         )}
                         <button className="text-xs text-secondary hover:text-primary" onClick={() => setPaying(i)}>{t('markPaidOutside')}</button>
                         <button className="text-xs text-tertiary hover:text-danger" onClick={async () => {
@@ -83,22 +99,41 @@ export function InvoicesTab() {
           </div>
         )}
       </Card>
-      {creating && <InvoiceForm data={data} onClose={() => setCreating(false)} onSaved={() => { setCreating(false); load() }} />}
+      {(creating || editing) && (
+        <InvoiceForm
+          data={data}
+          draft={editing}
+          onClose={() => { setCreating(false); setEditing(null) }}
+          onSaved={r => { setCreating(false); setEditing(null); setReady(r); load() }}
+        />
+      )}
+      {ready && (
+        <Modal title={t('linkReady', { n: ready.number })} onClose={() => setReady(null)}>
+          <SendLink
+            url={`${data.base}/pay/${ready.token}`}
+            title={ready.title}
+            text={t('inviteText', { name: ready.clientName ? ` ${ready.clientName}` : '', n: ready.number, company: data.companyName, amount: money(ready.cents) })}
+            email={ready.clientEmail}
+            onDone={() => setReady(null)}
+          />
+        </Modal>
+      )}
       {paying && <PaidOutsideForm invoice={paying} onClose={() => setPaying(null)} onSaved={() => { setPaying(null); load() }} />}
     </div>
   )
 }
 
-function InvoiceForm({ data, onClose, onSaved }: { data: Data; onClose: () => void; onSaved: () => void }) {
+function InvoiceForm({ data, draft, onClose, onSaved }: { data: Data; draft: Invoice | null; onClose: () => void; onSaved: (sent: Ready | null) => void }) {
   const { t } = useFt()
-  const [projectId, setProjectId] = useState('')
-  const [coId, setCoId] = useState('')
-  const [title, setTitle] = useState('')
-  const [amount, setAmount] = useState('')
-  const [due, setDue] = useState('')
-  const [notes, setNotes] = useState('')
-  const [clientName, setClientName] = useState('')
-  const [clientEmail, setClientEmail] = useState('')
+  const [projectId, setProjectId] = useState<string>(draft?.project_id ?? '')
+  const [coId, setCoId] = useState<string>(draft?.change_order_id ?? '')
+  const [title, setTitle] = useState<string>(draft?.title ?? '')
+  const [amount, setAmount] = useState(draft ? (Number(draft.amount_cents) / 100).toFixed(2) : '')
+  const [due, setDue] = useState<string>(draft?.due_date ?? '')
+  const [notes, setNotes] = useState<string>(draft?.notes ?? '')
+  const [clientName, setClientName] = useState<string>(draft?.client_name ?? '')
+  const [clientEmail, setClientEmail] = useState<string>(draft?.client_email ?? '')
+  const locked = !!draft?.contract_id
   const [fee, setFee] = useState<{ ach: number; card: number } | null>(null)
   const [busy, setBusy] = useState<'' | 'draft' | 'send'>('')
   const [error, setError] = useState('')
@@ -127,19 +162,25 @@ function InvoiceForm({ data, onClose, onSaved }: { data: Data; onClose: () => vo
   async function save(send: boolean) {
     setError('')
     setBusy(send ? 'send' : 'draft')
-    const res = await saveInvoice({
-      projectId: projectId || null, changeOrderId: coId || null, title, amountUsd: Number(amount), dueDate: due || null, notes, clientName, clientEmail, send,
-    })
-    setBusy('')
-    if ('error' in res) return setError(t(res.error))
-    onSaved()
+    try {
+      const res = await saveInvoice({
+        id: draft?.id ?? null, projectId: projectId || null, changeOrderId: coId || null, title, amountUsd: Number(amount), dueDate: due || null, notes, clientName, clientEmail, send,
+      })
+      if ('error' in res) return setError(t(res.error))
+      onSaved(send ? { token: res.token, number: res.number, title: title.trim(), cents: Math.round(Number(amount) * 100), clientName: clientName.trim(), clientEmail: clientEmail.trim() } : null)
+    } catch {
+      // No connection: keep what was typed and let them try again.
+      setError(t('errGeneric'))
+    } finally {
+      setBusy('')
+    }
   }
   const cents = Math.round((Number(amount) || 0) * 100)
 
   return (
-    <Modal title={t('newInvoice')} onClose={onClose}>
+    <Modal title={t(draft ? 'editInvoice' : 'newInvoice')} onClose={onClose}>
       <div className="space-y-4">
-        {data.changeOrders.length > 0 && (
+        {!draft && data.changeOrders.length > 0 && (
           <Select
             label={t('fromChangeOrder')}
             options={[{ value: '', label: t('none') }, ...data.changeOrders.map(c => ({ value: c.id as string, label: `${c.title} · ${money(Math.round(Number(c.amount) * 100))}` }))]}
@@ -155,9 +196,10 @@ function InvoiceForm({ data, onClose, onSaved }: { data: Data; onClose: () => vo
         />
         <Input label={t('invoiceTitle')} value={title} onChange={e => setTitle(e.target.value)} data-testid="i-title" />
         <div className="grid grid-cols-2 gap-3">
-          <Input label={t('amount')} type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} data-testid="i-amount" />
+          <Input label={t('amount')} type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} disabled={locked} data-testid="i-amount" />
           <Input label={t('dueDate')} type="date" value={due} onChange={e => setDue(e.target.value)} />
         </div>
+        {locked && <p className="text-xs text-tertiary -mt-2">{t('stageAmountLocked')}</p>}
         {fee && cents > 0 && (
           <p className="text-xs text-tertiary -mt-2">
             {t('payByBank')}: {t('youReceive', { net: money(cents - fee.ach), fee: money(fee.ach) })}<br />
